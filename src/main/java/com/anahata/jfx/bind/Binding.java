@@ -1,0 +1,569 @@
+package com.anahata.jfx.bind;
+
+import com.anahata.jfx.bind.converter.Converter;
+import com.anahata.jfx.bind.converter.ConverterFactory;
+import com.anahata.jfx.bind.filter.KeystrokeFilter;
+import com.anahata.jfx.bind.nodemodel.NodeModel;
+import com.anahata.jfx.bind.nodemodel.NodeModelFactory;
+import com.anahata.jfx.message.JfxMessage;
+import com.anahata.jfx.message.JfxMessages;
+import com.anahata.jfx.validator.FieldValidator;
+import com.anahata.jfx.validator.FieldValidatorFactory;
+import com.anahata.util.metamodel.MetaModelProperty;
+import com.anahata.util.model.Activatable;
+import com.anahata.util.reflect.AnahataPropertyUtils;
+import com.anahata.util.reflect.ReflectionUtils;
+import com.anahata.util.validation.ConditionalValidation;
+import com.anahata.util.validation.ValidationUtils;
+import java.lang.annotation.Annotation;
+import java.util.*;
+import javafx.beans.binding.ListExpression;
+import javafx.beans.binding.SetExpression;
+import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.*;
+import javafx.event.EventHandler;
+import javafx.scene.Node;
+import javafx.scene.input.KeyEvent;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validator;
+import javax.validation.constraints.NotNull;
+import javax.validation.metadata.BeanDescriptor;
+import javax.validation.metadata.ConstraintDescriptor;
+import javax.validation.metadata.PropertyDescriptor;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+import org.hibernate.validator.constraints.NotBlank;
+import org.hibernate.validator.constraints.NotEmpty;
+
+/**
+ * Binds a JavaFX node to an attribute of a bean.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+@EqualsAndHashCode(of = "node")
+@Getter(AccessLevel.PACKAGE)
+@Slf4j
+class Binding {
+    private Validator validator;
+
+    private Object node;
+    
+    private Class nodeType;
+    
+    @Setter(AccessLevel.PACKAGE)
+    private ObjectProperty<?> targetBean;
+
+    private Class beanClass;
+
+    private String propertyName;
+
+    private Class propertyType;
+
+    private PropertyDescriptor valPropDesc;
+
+    private Converter converter;
+    
+    private KeystrokeFilter filter;
+
+    private boolean writeable;
+
+    private NodeModel nodeModel;
+
+    private JfxMessages jfxMessages;
+
+    private boolean childValidation;
+
+    private boolean block = false;
+
+    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
+    public boolean isEnabled() {
+        return enabled.get();
+    }
+    
+    void setEnabled(boolean enabled) {
+        this.enabled.set(enabled);
+    }
+    
+    public BooleanProperty enabledProperty() {
+        return enabled;
+    }
+    //</editor-fold>
+    private BooleanProperty enabled = new SimpleBooleanProperty(true);
+    
+    private BooleanProperty valid = new SimpleBooleanProperty(true);
+
+    private Binder binder;
+
+    private boolean collection;
+
+    private boolean set;
+
+    private boolean conditional;
+    
+    private FieldValidator fieldValidator;
+    
+    private boolean nodeIsBindForm;
+    
+    /**
+     * Construct a binding between a JavaFX node (usually a control) and a model field.
+     *
+     * @param binder          The parent binder.
+     * @param validator       The bean validator in this context.
+     * @param node            The JavaFX node (control) being bound to.
+     * @param nodeGenericType The generic type of the JavaFX node, if present. If not, this is null.
+     * @param targetBean      The target model bean being bound to.
+     * @param property        The MetaModelField describing the attribute or method being accessed.
+     * @param converter       The converter for the binding, null if there is none.
+     * @param filter          Keystroke filter.
+     * @param jfxMessages     Global messages for error messaging.
+     * @param enabled         Whether the binding is currently enabled.
+     * @param readOnly        Whether the binding is read only or not.
+     * @throws NullPointerException If any arg except converter is null.
+     */
+    @SuppressWarnings("unchecked")
+    Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
+            MetaModelProperty property, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
+            boolean enabled, boolean readOnly) {
+        Validate.notNull(binder);
+        Validate.notNull(validator);
+        Validate.notNull(node, "node was null when binding %s.%s; Is the field public and does it match the fx:id?",
+                property.getDeclaringClass().getSimpleName(), property.getName());
+
+        if (enabled) {
+            Validate.notNull(targetBean);
+        }
+
+        Validate.notNull(property);
+        Validate.notNull(jfxMessages);
+        
+        this.binder = binder;
+        this.enabled.set(enabled);
+        this.validator = validator;
+        this.node = node;
+        this.targetBean = targetBean;
+        this.beanClass = property.getDeclaringClass();
+        this.propertyType = property.getType();
+        this.propertyName = property.getName();
+        this.filter = filter;
+        java.beans.PropertyDescriptor beanPropDesc = AnahataPropertyUtils.getPropertyDescriptor(beanClass,
+                propertyName);
+        this.writeable = beanPropDesc.getWriteMethod() != null && !readOnly;
+        
+        final BeanDescriptor valBeanDesc = validator.getConstraintsForClass(beanClass);
+        this.valPropDesc = valBeanDesc.getConstraintsForProperty(propertyName);
+        this.jfxMessages = jfxMessages;
+        childValidation = valPropDesc != null && valPropDesc.isCascaded();
+        conditional = ConditionalValidation.class.isAssignableFrom(beanClass);
+        nodeModel = NodeModelFactory.getNodeModel(node);
+        
+        if (nodeModel == null) {
+            throw new IllegalArgumentException("Unsupported node type: " + node.getClass().getName());
+        }
+        
+        // If there is a required field validation, style the node for it.
+        
+        if (valPropDesc != null && node instanceof Node) {
+            for (ConstraintDescriptor cd : valPropDesc.getConstraintDescriptors()) {
+                if (isRequiredValidation(cd.getAnnotation())) {
+                    Node n = (Node)node;
+                    n.getStyleClass().add("requiredField");
+                    break;
+                }
+            }
+        }
+        
+        final Property value = nodeModel.getNodeModelValueProperty(node);
+        Validate.notNull(value, "nodeMode %s returned null value Property for node %s", nodeModel, node);
+        nodeIsBindForm = node instanceof BindForm;
+        
+        if (writeable) {
+            if (value instanceof ObservableList) {
+                ObservableList list = (ObservableList)value;
+                list.addListener(new ListPropertyChangeListener());
+            } else if (value instanceof ObservableSet) {
+                ObservableSet oset = (ObservableSet)value;
+                oset.addListener(new SetPropertyChangeListener());
+            } else if (!(nodeIsBindForm)) {
+                value.addListener(new PropertyChangeListener());
+
+                if (node instanceof Node) {
+                    final Node n = (Node)node;
+                    n.focusedProperty().addListener(new LostFocusListener());
+                }
+            }
+
+            if (filter != null && node instanceof Node) {
+                ((Node)node).addEventFilter(KeyEvent.KEY_TYPED, new StringControlFilter());
+            }
+        }
+        
+        // Work out the node type.
+        
+        Class[] args = ReflectionUtils.getGenericArgs(Property.class, nodeModel.getNodeModelValueProperty(node).getClass());
+        Validate.notNull(args, "Could not get generic args for the node model of property %s", propertyName);
+        Validate.isTrue(args.length == 1,
+                "Invalid generic args for the node model of property %s, required only 1, had %d",
+                propertyName, args.length);
+        nodeType = args[0];
+
+        if (Object.class.equals(nodeType) && nodeGenericType != null) {
+            nodeType = nodeGenericType;
+        }
+        
+        if (converter == null) {
+            this.converter = ConverterFactory.getDefaultConverter(propertyType, nodeType);
+        } else {
+            this.converter = converter;
+        }
+        
+        collection = Collection.class.isAssignableFrom(propertyType) && value instanceof ListExpression;
+        set = Set.class.isAssignableFrom(propertyType) && value instanceof SetExpression;
+        fieldValidator = FieldValidatorFactory.getFieldValidator(propertyType);
+    }
+    
+    /**
+     * Indicates if the field is currently valid (has passed validation).
+     *
+     * @return The boolean property.
+     */
+    public BooleanProperty validProperty() {
+        return valid;
+    }
+
+    /**
+     * Bind from the model to the UI.
+     */
+    @SuppressWarnings("unchecked")
+    void bindFromModel() {
+        if (!isEnabled() || targetBean.getValue() == null) {
+            return;
+        }
+
+        block = true;
+        final Object modelValue = getModelValue();
+        
+        log.debug("BINDING MODEL -> UI: {}.{} = {}", beanClass.getSimpleName(), propertyName, modelValue);
+
+        if (collection) {
+            final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
+            ObservableList list = value.get();
+            
+            if (list == null) {
+                list = FXCollections.observableArrayList();
+                value.set(list);
+            }
+            
+            list.setAll((Collection)modelValue);
+        } else if (set) {
+            SetPropertyBase value = (SetPropertyBase)nodeModel.getNodeModelValueProperty(node);
+            ObservableSet oset = value.get();
+            
+            if (oset == null) {
+                oset = FXCollections.observableSet();
+                value.set(oset);
+            }
+            
+            oset.clear();
+            oset.addAll((Set)modelValue);
+        } else {
+            try {
+                nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
+            } catch (Exception e) {
+                throw new RuntimeException("Exception binding " + propertyName + " from model", e);
+            }
+            
+        }
+
+        block = false;
+    }
+
+    void clearMessages() {
+        valid.set(true);
+        binder.setValid(propertyName);
+
+        if (node instanceof Node) {
+            jfxMessages.clearMessage((Node)node);
+        }
+    }
+    
+    void validate(boolean publishError) {
+        // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
+        // from Binder#validate(boolean).
+        
+        if (!isEnabled() || targetBean.getValue() == null || nodeIsBindForm) {
+            return;
+        }
+        
+        final Object value = targetBean.getValue();
+        
+        // If the object is Activatable, and inactive, ignore validations as it's "deleted".
+        
+        if (isInactive(value)) {
+            clearMessages();
+            return;
+        }
+        
+        // Look for class level, field specific validators, which have access to the entire object to validate
+        // across other fields. The validators must generate a property path that matches the property name. If
+        // found, these will be processed as a field level error.
+
+        final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
+        final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
+                ValidationUtils.getValidationGroups(value));
+        
+        for (ConstraintViolation<Object> cv : classViolations) {
+            String valPropName = ValidationUtils.getValidationPropertyName(cv);
+
+            if (Objects.equals(propertyName, valPropName)) {
+                cvs.add(cv);
+            }
+        }
+        
+        if (!cvs.isEmpty()) {
+            if (log.isDebugEnabled()) {
+                log.debug("VALIDATION ERRORS:");
+                
+                for (ConstraintViolation<Object> cv : cvs) {
+                    log.debug("  Root={} Leaf={} Path={} Message={}",
+                            cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
+                            cv.getPropertyPath(), cv.getMessage());
+                }
+            }
+            
+            if (publishError) {
+                setInvalidError(cvs);
+            } else {
+                valid.set(false);
+                binder.setInvalid(propertyName);
+            }
+        } else {
+            clearMessages();
+        }
+    }
+    
+    //== private methods ==============================================================================================
+    /**
+     * Get a value from the model being bound to. This will auto-cast the return value. Converters handle the case of
+     * model values that need translation.
+     *
+     * @param <T> The return type.
+     * @return The model value.
+     */
+    @SuppressWarnings("unchecked")
+    private <T> T getModelValue() {
+        Object value;
+        try {
+            value = AnahataPropertyUtils.getProperty(targetBean.getValue(), propertyName);
+        } catch (Exception e) {
+            throw new RuntimeException("Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
+        }
+        
+        
+          if (converter != null) {
+            try {
+                value = converter.getAsNodeModelValue(node, value);
+            } catch (Throwable e) {
+                throw new RuntimeException("Exception converting model value to node value for : " + propertyName, e);
+            }
+        }
+
+        return (T)value;
+    }
+
+    /**
+     * Prepare a value to bind from the UI to the model. This will invoke a converter if necessary.
+     *
+     * @param value The UI value to bind.
+     * @return The model value to bind.
+     */
+    @SuppressWarnings("unchecked")
+    private Object prepareModelValue(Object value) {
+        if (converter != null) {
+            value = converter.getAsDomainModelValue(node, value);
+        }
+
+        return value;
+    }
+
+    private void setInvalidError(Set<ConstraintViolation<Object>> cvs) {
+        valid.set(false);
+        binder.setInvalid(propertyName);
+
+        for (ConstraintViolation cv : cvs) {
+            jfxMessages.addMessage((Node)node, JfxMessage.error(cv.getMessage()));
+        }
+    }
+
+    private void setInvalidWarn(String message) {
+        jfxMessages.addMessage((Node)node, JfxMessage.warn(message));
+    }
+    
+    private boolean isRequiredValidation(Annotation annotation) {
+        return annotation instanceof NotNull || annotation instanceof NotEmpty || annotation instanceof NotBlank;
+    }
+    
+    /**
+     * Check if a given object is an Activatable and inactive.
+     * 
+     * @param object The object.
+     * @return true if inactive, false if null or active.
+     */
+    private boolean isInactive(Object object) {
+        if (object == null) {
+            return false;
+        }
+        
+        if (object instanceof Activatable) {
+            Activatable activatable = (Activatable)object;
+            
+            if (!activatable.isActive()) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    //== classes ======================================================================================================
+    
+    /**
+     * Filter keystrokes.
+     */
+    private class StringControlFilter implements EventHandler<KeyEvent> {
+        @Override
+        public void handle(KeyEvent keyEvent) {
+            if (!isEnabled()) {
+                return;
+            }
+            
+            char c = keyEvent.getCharacter().charAt(0);
+            boolean defined = Character.isDefined(c) && c != 8 && c != 9;
+
+            if (defined && !keyEvent.isAltDown() && !keyEvent.isControlDown() && !keyEvent.isMetaDown()
+                    && !keyEvent.isShiftDown() && !keyEvent.isShortcutDown()) {
+                final String message = filter.filterKeystrokes(keyEvent.getCharacter());
+
+                if (message != null) {
+                    keyEvent.consume();
+                    setInvalidWarn(message);
+                }
+            }
+        }
+    }
+
+    private class PropertyChangeListener implements ChangeListener {
+        @Override
+        public void changed(ObservableValue ov, Object oldValue, Object newValue) {
+            if (!isEnabled() || block || binder.isBlock()) {
+                return;
+            }
+            
+            // UI level data type validation.
+            
+            if (fieldValidator != null && newValue instanceof String) {
+                final String message = fieldValidator.validate((String)newValue);
+                
+                if (message != null) {
+                    valid.set(false);
+                    binder.setInvalid(propertyName);
+                    jfxMessages.addMessage((Node)node, JfxMessage.error(message));
+                    return;
+                }
+            }
+            
+            // Domain model validation.
+            
+            final Object value = prepareModelValue(newValue);
+            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
+                    value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
+            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, value);
+            validate(true);
+            binder.setFormModified(Binding.this);
+        }
+    }
+    
+    /**
+     * The LostFocusListener is executed when a user tabs out of the field. It executes class level validators which
+     * will run all of the validations. Only class level validations are reported since field level ones are taken care
+     * of by validation as the user types.
+     */
+    private class LostFocusListener implements ChangeListener<Boolean> {
+        @Override
+        public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+            if (!isEnabled()) {
+                return;
+            }
+
+            if (!newValue) {
+                boolean hasViolation = false;
+                final Object modelValue = targetBean.getValue();
+                
+                if (!isInactive(modelValue)) {
+                    final Set<ConstraintViolation<Object>> cvs = validator.validate(modelValue,
+                            ValidationUtils.getValidationGroups(modelValue));
+
+                    if (!cvs.isEmpty()) {
+                        for (ConstraintViolation cv : cvs) {
+                            // Only add root class validations.
+
+                            if (StringUtils.isBlank(cv.getPropertyPath().toString())) {
+                                hasViolation = true;
+                                jfxMessages.addMessage(null, JfxMessage.error(cv.getMessage()));
+                            }
+                        }
+                    }
+                }
+                
+                if (hasViolation) {
+                    binder.setGlobalInvalid();
+                } else {
+                    binder.setGlobalValid();
+                    jfxMessages.clearMessages();
+                }
+                
+                // Rebind to the UI so formatting gets refreshed.
+                
+                bindFromModel();
+            }
+        }
+    }
+
+    private class ListPropertyChangeListener implements ListChangeListener {
+        @Override
+        public void onChanged(Change change) {
+            if (!isEnabled() || block || binder.isBlock()) {
+                return;
+            }
+
+            @SuppressWarnings("unchecked")
+            final List list = new ArrayList(change.getList());
+            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
+            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, list);
+            validate(true);
+            binder.setFormModified(Binding.this);
+        }
+    }
+
+    private class SetPropertyChangeListener implements SetChangeListener {
+        @Override
+        public void onChanged(Change change) {
+            if (!isEnabled() || block || binder.isBlock()) {
+                return;
+            }
+
+            @SuppressWarnings("unchecked")
+            final Set set = new HashSet(change.getSet());
+            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
+            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, set);
+            validate(true);
+            binder.setFormModified(Binding.this);
+        }
+    }
+}

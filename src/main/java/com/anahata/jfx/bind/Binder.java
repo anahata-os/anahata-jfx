@@ -1,0 +1,454 @@
+package com.anahata.jfx.bind;
+
+import com.anahata.jfx.JfxUtils;
+import com.anahata.jfx.bind.converter.Converter;
+import com.anahata.jfx.bind.filter.KeystrokeFilter;
+import com.anahata.jfx.binding.BooleanArrayBinding;
+import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
+import com.anahata.jfx.message.JfxMessages;
+import com.anahata.util.metamodel.MetaModelProperty;
+import com.anahata.util.reflect.ReflectionUtils;
+import java.lang.reflect.Field;
+import java.util.Map.Entry;
+import java.util.*;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
+import javafx.beans.binding.BooleanExpression;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.event.Event;
+import javafx.event.EventHandler;
+import javafx.scene.control.Button;
+import javafx.scene.input.MouseEvent;
+import javax.enterprise.context.Dependent;
+import javax.inject.Inject;
+import javax.validation.Validator;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.Validate;
+
+/**
+ * Manages binding a set of properties from a bean to multiple destination model beans.
+ * 
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+@Dependent
+@Slf4j
+public class Binder implements BindForm {
+    @Inject
+    private JfxMessages jfxMessages;
+    
+    @Inject
+    private Validator validator;
+    
+    private Object controller;
+    
+    private List<Field> controllerFields;
+    
+    private Map<Class<?>, TargetBean> targetBeans = new HashMap<>();
+    
+    private List<Binding> bindings = new ArrayList<>(40);
+    
+    private Map<Object, Binding> bindingsByNode;
+    
+    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+
+    private BooleanProperty thisFormValid = new SimpleBooleanProperty(true);
+    
+    private BooleanProperty globalValid = new SimpleBooleanProperty(true);
+    
+    private BooleanArrayBinding childValid;
+    
+    private BooleanProperty formModified = new SimpleBooleanProperty(false);
+    
+    private BooleanProperty thisFormModified = new SimpleBooleanProperty(false);
+    
+    private BooleanArrayBinding childModified;
+    
+    private Set<String> invalidProperties = new HashSet<>(20);
+    
+    private ObjectProperty<BindingPhase> bindingPhase = new SimpleObjectProperty<>(BindingPhase.INIT);
+    
+    private List<BindForm> bindForms = new ArrayList<>();
+    
+    @Getter
+    @Setter
+    private boolean block;
+    
+    //== public methods ===============================================================================================
+    
+    /**
+     * Initialise a controller with target beans.
+     * 
+     * @param controller The controller. Required.
+     */
+    public void init(Object controller) {
+        Validate.notNull(controller);
+        this.controller = controller;
+        controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
+        int i = 0;
+        
+        for (final Field field : controllerFields) {
+            BindModel bindModel = field.getAnnotation(BindModel.class);
+            
+            if (bindModel != null) {
+                if (!ObjectProperty.class.isAssignableFrom(field.getType())) {
+                    throw new IllegalStateException("@BindModel field " + field.getName() + " is not an ObjectProperty");
+                }
+                
+                final Class<?>[] genericClasses = ReflectionUtils.getGenericArgs(field);
+                Validate.notNull(genericClasses, "Could not find a generic type for the BindModel field %s", field.getName());
+                final ObjectProperty targetBean = ReflectionUtils.readField(controller, ObjectProperty.class, field);
+                Validate.validState(targetBean != null, "@BindModel field " + field.getName() + " is null");
+                targetBeans.put(genericClasses[0], new TargetBean(i++, targetBean, bindModel.autoBind()));
+            }
+        }
+        
+        Validate.validState(!targetBeans.isEmpty(), "At least one target bean is required");
+        
+        for (final Field field : controllerFields) {
+            Bind bind = field.getAnnotation(Bind.class);
+            
+            if (bind != null) {
+                final MetaModelProperty mmField = ReflectionUtils.getInstance(bind.property());
+                final Class declaringClass = mmField.getDeclaringClass();
+                final ObjectProperty<?> targetBean = getTargetBean(declaringClass);
+                
+                if (bind.mandatory()) {
+                    Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s", declaringClass.getName(), controller);
+                }
+                
+                boolean subclass = getPolymorphBean(declaringClass) != null;
+                
+                if (targetBean != null || subclass) {
+                    final Class<? extends Converter> converterClass = bind.converter();
+                    final Converter converter = getIfNotBase(Converter.class, converterClass);
+                    final Class<? extends KeystrokeFilter> filterClass = bind.keystrokeFilter();
+                    final KeystrokeFilter filter = getIfNotBase(KeystrokeFilter.class, filterClass);
+                    final Object node = ReflectionUtils.readField(controller, Object.class, field);
+                    final Class[] args = ReflectionUtils.getGenericArgs(field);
+                    final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
+                            targetBean, mmField, converter, filter, jfxMessages, !subclass || (targetBean != null),
+                            bind.readOnly());
+                    bindings.add(binding);
+                    
+                    if (BindForm.class.isAssignableFrom(field.getType())) {
+                        final BindForm bindForm = ReflectionUtils.readField(controller, BindForm.class, field);
+                        bindForms.add(bindForm);
+                    }
+                }
+            }
+            
+            // Bind the valid and modified properties to any child BindForm implementations.
+            
+            if (!bindForms.isEmpty()) {
+                final int bindFormsSize = bindForms.size();
+                final BooleanExpression[] validArray = new BooleanExpression[bindFormsSize];
+                final BooleanExpression[] modifiedArray = new BooleanExpression[bindFormsSize];
+                
+                for (int j = 0; j < bindFormsSize; j++) {
+                    validArray[j] = bindForms.get(j).formValidProperty();
+                    modifiedArray[j] = bindForms.get(j).formModifiedProperty();
+                }
+                
+                childValid = new BooleanArrayBinding(BindingMode.AND, validArray);
+                childModified = new BooleanArrayBinding(BindingMode.OR, modifiedArray);
+                formValid.bind(childValid.and(thisFormValid).and(globalValid));
+                formModified.bind(childModified.or(thisFormModified));
+            } else {
+                formValid.bind(thisFormValid.and(globalValid));
+                formModified.bind(thisFormModified);
+            }
+            
+            BindSave bindSave = field.getAnnotation(BindSave.class);
+
+            if (bindSave != null) {
+                Button button = ReflectionUtils.readField(controller, Button.class, field);
+                JfxUtils.bindStyleClass(button, formValid, null, BindStyles.SAVE_INVALID);
+                
+                button.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<Event>() {
+                    @Override
+                    public void handle(Event event) {
+                        if (!formValid.get()) {
+                            validate(true);
+                            event.consume();
+                        }
+                    }
+                });
+            }
+
+            BindRevert bindDiscard = field.getAnnotation(BindRevert.class);
+
+            if (bindDiscard != null) {
+                Button button = ReflectionUtils.readField(controller, Button.class, field);
+                button.disableProperty().bind(formModified.not());
+            }
+        }
+        
+        for (final TargetBean targetBean : targetBeans.values()) {
+            targetBean.getTargetBean().addListener(new InvalidationListener() {
+                @Override
+                public void invalidated(Observable o) {
+                    refreshBindings(targetBean);
+                    
+                    if (targetBean.isAutoBind()) {
+                        // FIXME if there are multiple beans, this will redo all of the bindings multiple times
+                        bindFromModel();
+                    }
+                }
+            });
+        }
+        
+        // Map controls to bindings.
+        
+        bindingsByNode = new HashMap<>(bindings.size());
+        
+        for (Binding binding : bindings) {
+            bindingsByNode.put(binding.getNode(), binding);
+        }
+        
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    /**
+     * Bind model values to the view.
+     */
+    @Override
+    public void bindFromModel() {
+        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+        
+        for (Binding binding : bindings) {
+            binding.clearMessages();
+        }
+        
+        thisFormValid.set(true);
+        globalValid.set(true);
+        thisFormModified.set(false);
+        invalidProperties.clear();
+        
+        for (Binding binding : bindings) {
+            binding.bindFromModel();
+        }
+        
+        validate(false);
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    /**
+     * Bind a specific set of nodes.
+     * 
+     * @param nodes The nodes. Required.
+     * @throws NullPointerException If nodes is null.
+     */
+    public void bindFromModel(Object... nodes) {
+        Validate.notNull(nodes);
+        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+        globalValid.set(true);
+        
+        for (Object node : nodes) {
+            Binding binding = bindingsByNode.get(node);
+            
+            if (binding != null) {
+                binding.bindFromModel();
+            }
+        }
+        
+        validate(false);
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    /**
+     * A property indicating if the form is valid.
+     * 
+     * @return The form valid property.
+     */
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+    
+    /**
+     * A property indicating if the form was modified.
+     * 
+     * @return The form modified property.
+     */
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+    
+    /**
+     * Get the valid property of a property name. Returns null if not found.
+     * 
+     * @param node The node.
+     * @return The valid or invalid property value.
+     */
+    public BooleanProperty getValidProperty(Object node) {
+        Binding binding = bindingsByNode.get(node);
+        return binding != null ? binding.validProperty() : null;
+    }
+    
+    /**
+     * Get the enabled property of a property name. Returns null if not found.
+     * 
+     * @param node The node.
+     * @return The enabled or disabled property value.
+     */
+    public BooleanProperty getEnabledProperty(Object node) {
+        Binding binding = bindingsByNode.get(node);
+        return binding != null ? binding.enabledProperty() : null;
+    }
+    
+    /**
+     * Validate the full state of the bean.
+     * 
+     * @param publishError Set to true to display validation errors on fields, false not to.
+     */
+    @Override
+    public void validate(boolean publishError) {
+        for (Binding binding : bindings) {
+            binding.validate(publishError);
+        }
+        
+        for (BindForm bindForm : bindForms) {
+            bindForm.validate(publishError);
+        }
+    }
+    
+    //== package methods ==============================================================================================
+    
+    void setValid(String propertyName) {
+        invalidProperties.remove(propertyName);
+        thisFormValid.set(invalidProperties.isEmpty());
+    }
+
+    void setInvalid(String propertyName) {
+        invalidProperties.add(propertyName);
+        thisFormValid.set(invalidProperties.isEmpty());
+    }
+    
+    void setGlobalValid() {
+        globalValid.set(true);
+    }
+    
+    void setGlobalInvalid() {
+        globalValid.set(false);
+    }
+    
+    void setFormModified(Binding binding) {
+        if (bindingPhase.get() == BindingPhase.USER_INPUT) {
+            thisFormModified.set(true);
+        }
+        
+        bindFromModelExcluding(binding);
+    }
+    
+    void resetFormModified() {
+        thisFormModified.set(false);
+    }
+    
+    //== private methods ==============================================================================================
+    
+    private void bindFromModelExcluding(Binding excludeBinding) {
+        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+        globalValid.set(true);
+        
+        for (Binding binding : bindings) {
+            if (!binding.equals(excludeBinding)) {
+                binding.bindFromModel();
+            }
+        }
+        
+        validate(false);
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    /**
+     * Refresh target beans to check the runtime type which may have been updated.
+     */
+    private void refreshBindings(TargetBean targetBean) {
+        Object bean = targetBean.targetBean.get();
+        
+        if (bean != null) {
+            // Modify the class associated with the mapping.
+            
+            for (Entry<Class<?>, TargetBean> entry : targetBeans.entrySet()) {
+                if (entry.getValue().equals(targetBean)) {
+                    targetBeans.remove(entry.getKey());
+                    targetBeans.put(bean.getClass(), targetBean);
+                    break;
+                }
+            }
+            
+            for (Binding binding : bindings) {
+                ObjectProperty<?> tb = getTargetBean(binding.getBeanClass());
+                binding.setEnabled(tb != null);
+                binding.setTargetBean(tb);
+            }
+        }
+    }
+    
+    /**
+     * Given the declaring model class of a bound property, get the model bean being bound to if it is the same class
+     * or a superclass.
+     * 
+     * @param declaringClass The declaring model class.
+     * @return The target bean, or null if not found.
+     */
+    private ObjectProperty<?> getTargetBean(Class<?> declaringClass) {
+        for (Entry<Class<?>, TargetBean> entry : targetBeans.entrySet()) {
+            if (declaringClass.isAssignableFrom(entry.getKey())) {
+                return entry.getValue().getTargetBean();
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Given the declaring model class of a bound property, get the model bean that it can possibly bind to, if that
+     * bean is the same class or a subclass. This is used in the situation where a bind model can possibly be a base
+     * class, but the runtime implementation is a subclass.
+     * 
+     * @param declaringClass The declaring model class.
+     * @return The target bean, or null if not found.
+     */
+    private TargetBean getPolymorphBean(Class<?> declaringClass) {
+        for (Entry<Class<?>, TargetBean> entry : targetBeans.entrySet()) {
+            if (entry.getKey().isAssignableFrom(declaringClass)) {
+                return entry.getValue();
+            }
+        }
+        
+        return null;
+    }
+    
+    private <T, V extends T> T getIfNotBase(Class<T> baseClass, Class<V> clazz) {
+        return clazz.equals(baseClass) ? null : ReflectionUtils.getInstance(clazz);
+    }
+    
+    //== private classes ==============================================================================================
+    
+    @AllArgsConstructor
+    @EqualsAndHashCode(of = "id")
+    @Getter
+    private static class TargetBean {
+        private int id;
+        
+        private ObjectProperty<?> targetBean;
+        
+        private boolean autoBind;
+    }
+    
+    private static enum BindingPhase {
+            INIT,
+            BIND_FROM_MODEL,
+            USER_INPUT,
+            BIND_TO_MODEL;
+    }
+}

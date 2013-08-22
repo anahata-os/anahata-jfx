@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style type="text/css">
+            html { height: 100% }
+            body { height: 100%; margin: 0px; padding: 0px }
+            #map_canvas { height: 100%; background-color: #666970; }
+        </style>
+        <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?v=3&?key=AIzaSyCtZ-leZn9A4T841tFvFXdXePGRylBRWvc&sensor=false">
+        </script>
+        <script type="text/javascript" src="./markerclusterer_packed.js">
+        </script>
+        <script>
+            //---------------------------
+            //javascript only functions
+            //--------------------------
+            /**
+             * Logs a debug message to the slf4j logger or causes an alert if the slf4j java member has not been bound to the window.
+             *
+             * http://javafx-jira.kenai.com/browse/RT-28879
+             *
+             * @param {any} msg the msg
+             * @returns {undefined}
+             */
+            function debug(msg) {
+                if (typeof slf4j !== 'undefined') {
+                    if (slf4j.isDebugEnabled()) {
+                        slf4j.debug('javascript: ' + msg);
+                    }
+                } else {
+                    alert('log debug: ' + msg);
+                }
+            }
+
+            /**
+             * Logs a debug message to the slf4j logger or causes an alert if the slf4j java member has not been bound to the window.
+             *
+             * http://javafx-jira.kenai.com/browse/RT-28879
+             *
+             * @param {any} msg the msg
+             * @returns {undefined}
+             */
+            function trace(msg) {
+                if (typeof slf4j !== 'undefined') {
+                    if (slf4j.isTraceEnabled()) {
+                        slf4j.trace('javascript: ' + msg);
+                    }
+                } else {
+                    alert('log trace: ' + msg);
+                }
+            }
+
+            /**
+             * Adds a marker to the map using markerIcon as a shade of the original google marker.
+             *
+             * @param {type} markerId the id used for callback
+             * @param {google.maps.LatLng} markerPosition the lat long
+             * @param {type} markerTitle the tooltip
+             * @param {type} markerIcon the icon to be used as shade
+             * @returns {undefined}
+             */
+            function addMarkerImpl(markerId, markerPosition, markerTitle, markerIcon) {
+                var shadowVar = {
+                    url: markerIcon,
+                    anchor: new google.maps.Point(-5, 14)
+                };
+                var marker = new google.maps.Marker({
+                    shadow: shadowVar,
+                    title: markerTitle,
+                    position: markerPosition,
+                    map: document.map,
+                    desc: markerId
+                });
+                trace('adding marker to cluster /spiderfier ' + markerTitle);
+                document.mc.addMarker(marker);
+                //document.oms.addMarker(marker);
+
+                trace('adding marker to array' + markerTitle);
+                document.markersArray.push(marker);
+                trace('adding listener to marker');
+                //standard google map event registration (without spiderfier)
+                google.maps.event.addListener(marker, 'click', function() {
+                    debug('marker clicked ' + markerTitle);
+                    java.markerClicked(markerId);
+                });
+                debug('marker added for ' + markerTitle);
+            }
+
+            //------------------------------------
+            //Interface (invoked from java)
+            //------------------------------------
+            trace("inititalising initialise function");
+            /**
+             * Initialises document members (map, clusterer, etc)
+             * @returns {Boolean} true
+             */
+            document.initialise = function() {
+                debug('initialise begins');
+                trace('initialising document attributes');
+                var mapOptions = {
+                    zoom: 7,
+                    //center: new google.maps.LatLng(-21.957868, 135.095881),
+                    mapTypeId: google.maps.MapTypeId.HYBRID,
+                    mapTypeControl: false,
+                    scaleControl: true,
+                    zoomControl: true,
+                    navigationControl: true,
+                    streetViewControl: true,
+                    backgroundColor: "#666970"
+                };
+                var mcOptions = {gridSize: 25, maxZoom: 14};
+                trace('initialising map');
+                document.map = new google.maps.Map(document.getElementById("map_canvas"), mapOptions);
+                trace('initialising geocoder');
+                document.geocoder = new google.maps.Geocoder();
+                trace('initialising marker clusterer');
+                document.mc = new MarkerClusterer(document.map, [], mcOptions);
+                trace('initialising marker array');
+                document.markersArray = [];
+                trace('initialising dom listener');
+                google.maps.event.addDomListener(window, 'resize', function() {
+                    var center = document.map.center;
+                    trace('window resize, center was' + center + ' triggering resize. new div size is ' + document.map.getDiv().offsetWidth + ' ' + document.map.getDiv().offsetHeight);
+                    google.maps.event.trigger(document.map, "resize");
+                    trace('updating  center to ' + center);
+                    document.map.setCenter(center);
+                    trace('map center center updated to ' + document.map.getCenter());
+                    if (document.adjustBounds !== null) {
+                        //#CTS-231 - google map zoom level incorrect when the map is first displayed
+                        //see fitBounds() function below
+                        trace('adjusting bounds to ' + document.adjustBounds)
+                        fitBounds(document.adjustBounds);
+                        document.adjustBounds = null;
+                    }
+                });
+                debug('initialise ok');
+                return true;
+            };
+
+            //------------------
+            //Marker functions
+            //------------------
+
+            trace("inititalising marker functions");
+
+            /**
+             * Adds a marker to the map specifying the coordinates.
+             *
+             * @param {Object} markerId an id which will be used for callbacks
+             * @param {string or number} lat latitude
+             * @param {string or number} long longitude
+             * @param {String} markerTitle title (tooltip)
+             * @param {String} markerIcon icon url
+             * @returns {undefined}
+             */
+            document.addMarkerByCoords = function addMarkerByCoords(markerId, lat, long, markerTitle, markerIcon) {
+                addMarkerImpl(markerId, new google.maps.LatLng(lat, long), markerTitle, markerIcon);
+            };
+
+            /**
+             * Adds a marker to the map specifying the coordinates performing a geolocation lookup.
+             *
+             * * @param {Object} markerId an id which will be used for callbacks
+             * @param {string or number} markerLocation the address
+             * @param {String} markerTitle title (tooltip)
+             * @param {String} markerIcon icon url
+             * @returns {undefined}
+             */
+            document.addMarkerByLocation = function addMarkerByLocation(markerId, markerLocation, markerTitle, markerIcon) {
+                debug('addMarkerByLocation ' + markerId);
+                document.geocoder.geocode({'address': markerLocation}, function(results, status) {
+                    if (status === google.maps.GeocoderStatus.OK) {
+                        addMarkerImpl(markerId, results[0].geometry.location, markerTitle, markerIcon);
+                    } else {
+                        debug('marker geocoding failed ( ' + status + ') for ' + markerLocation);
+                    }
+                });
+            };
+
+            /**
+             * Deletes all markers in the array by removing references to them
+             * @returns {undefined}
+             */
+            document.clearMarkers = function clearMarkers() {
+                debug('deleting markers');
+                if (document.markersArray) {
+                    for (i in document.markersArray) {
+                        document.markersArray[i].setMap(null);
+                        //document.oms.removeMarker(document.markersArray[i]);
+                        //remove from cluster, false means no redraw
+                        document.mc.removeMarker(document.markersArray[i], false);
+                    }
+                    document.markersArray.length = 0;
+                }
+                debug('markers deleted');
+            };
+            //------------------
+            //Zoom functions
+            //------------------
+            trace("inititalising zoom functions");
+            /**
+             * Increases zoom by 1.
+             * @returns {int} new zoom leevel
+             */
+            document.zoomIn = function zoomIn() {
+                var zoomLevel = document.map.getZoom();
+                if (zoomLevel <= 20)
+                    document.map.setZoom(zoomLevel + 1);
+                return map.getZoom();
+            };
+            /**
+             * Decreases zoom by 1.
+             * @returns {int} new zoom leevel
+             */
+            document.zoomOut = function zoomOut() {
+                var zoomLevel = document.map.getZoom();
+                if (zoomLevel > 0)
+                    document.map.setZoom(zoomLevel - 1);
+                return map.getZoom();
+            };
+
+            /**
+             * Sets the map zoom.
+             * @param {int} zoomLevel the zoom level to set
+             * @returns {int} updated zoom leevel
+             */
+            document.setZoom = function setZoom(zoomLevel) {
+                document.map.setZoom(zoomLevel);
+                return document.map.getZoom();
+            };
+
+            /**
+             * Gets the map zoom level
+             * @returns {undefined} the map zoom level
+             */
+            document.getZoom = function getZoom() {
+                return document.map.getZoom();
+            };
+            //------------------
+            //Map type
+            //------------------
+            trace("inititalising map type functions");
+            document.setMapTypeRoad = function setMapTypeRoad() {
+                document.map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
+            };
+            document.setMapTypeSatellite = function setMapTypeSatellite() {
+                document.map.setMapTypeId(google.maps.MapTypeId.SATELLITE);
+            };
+            document.setMapTypeHybrid = function setMapTypeHybrid() {
+                document.map.setMapTypeId(google.maps.MapTypeId.HYBRID);
+            };
+            document.setMapTypeTerrain = function setMapTypeTerrain() {
+                document.map.setMapTypeId(google.maps.MapTypeId.TERRAIN);
+            };
+            //------------------
+            //Navigation
+            //------------------
+            trace("inititalising nav functions");
+
+            /**
+             * Retrieves the URL for the map center.
+             *
+             * @returns {@exp;document@pro;map@pro;getCenter@call;@call;toUrlValue|@exp;@exp;document@pro;map@pro;getCenter@call;@call;toUrlValue}
+             */
+            document.getCenterURL = function getCenterURL() {
+                return document.map.getCenter().toUrlValue();
+            };
+
+
+            /**
+             * Private function to adjust the map bounds that checks if the JavaFX WebView has been initialized (rendered)
+             *
+             * @param {LatLng} bounds
+             * @returns {undefined}
+             */
+            function fitBounds(bounds) {
+                //#CTS-231 - google map zoom level incorrect when the map is first displayed
+                //so if the div is at size 0 (meaning the javafx node containing the map has not been redered)
+                //we are going to store the bounds and leave the fitBounds call for whenever the div is first resized
+                if (document.map.getDiv().offsetWidth === 0) {
+                    trace('div width is zero, storing bounds in adjustBounds ' + bounds);
+                    document.adjustBounds = bounds;
+                } else {
+                    trace('calling fitBounds with ' + bounds);
+                    document.map.fitBounds(bounds);
+                    trace('fitBounds OK');
+                }
+            }
+
+            /**
+             * Sets the map center at the given coordinates optionally updating the viewport (if specified).
+             *
+             * @param {double} centerLat
+             * @param {double} centerLong
+             * @param {double} swLat viewport sw lat
+             * @param {double} swLong viewport sw long
+             * @param {double} neLat viewport ne lat
+             * @param {double} neLong viewport ne long
+             * @returns {undefined}
+             */
+            document.goToCoords = function goToCoords(centerLat, centerLong, swLat, swLong, neLat, neLong) {
+                debug('goToLocationByCoords' + centerLat + ", " + centerLong);
+                //document.getElementById("map_canvas").style.display = "block";
+                document.map.setCenter(new google.maps.LatLng(centerLat, centerLong));
+                if (typeof swLat !== 'undefined') {
+                    var bounds = new google.maps.LatLngBounds(new google.maps.LatLng(swLat, swLong), new google.maps.LatLng(neLat, neLong));
+                    fitBounds(bounds);
+                }
+            };
+
+            /**
+             * Sets the map center at the given address optionally adjusting the bounds of the map.
+             *
+             * @param {string} searchString the address
+             * @param {boolean} fitbounds flag to indicate whether the map viewport should be updated to fit the bounds of the location
+             * @returns {undefined}
+             */
+            document.goToLocation = function goToLocation(searchString, fitbounds) {
+                debug('javascript geolocation ' + searchString + " fitBounds = " + fitbounds);
+                var ts = Date.now();
+                document.geocoder.geocode({'address': searchString}, function(results, status) {
+                    var ellapsed = Date.now() - ts;
+                    debug('javascript geolocation took ' + ellapsed + " ms, for " + searchString + " returned " + results + " status =" + status);
+                    if (status === google.maps.GeocoderStatus.OK) {
+                        //document.getElementById("map_canvas").style.display = "block";
+                        document.map.setCenter(results[0].geometry.location);
+                        if (fitbounds) {
+                            trace('Setting view port to ' + results[0].geometry.viewport);
+                            fitBounds(results[0].geometry.viewport);
+                        }
+                    } else {
+                        debug("goToLocation geocoding failed for " + searchString + " invoking java " + java + "to hide map div");
+                        java.locationGecodingError();
+                        //document.getElementById("map_canvas").style.display = "none";
+                    }
+                });
+            };
+            trace('all document functions initialised');
+            debug('document loaded');
+        </script>
+    </head>
+    <body>
+        <div id="map_canvas" style="width:100%; height:100%"></div>
+    </body>
+</html>

@@ -1,0 +1,102 @@
+package com.anahata.jfx.scene.control;
+
+import com.anahata.util.formatting.Displayable;
+import com.anahata.jfx.bind.nodemodel.NodeModel;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import javafx.beans.property.SetProperty;
+import javafx.beans.property.SimpleSetProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableSet;
+import javafx.scene.Node;
+import javafx.scene.control.CheckBox;
+import static javafx.scene.layout.Region.*;
+import javafx.scene.layout.VBox;
+import org.apache.commons.lang3.Validate;
+
+/**
+ * A JavaFX control that presents a list of checkbox (boolean) choices for a set of possible.
+ *
+ * @param <T> Must instantiate with a concrete type.
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, SetProperty> {
+    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
+    public ObservableSet<T> getValue() {
+        return value.get();
+    }
+
+    public void setValue(ObservableSet<T> value) {
+        this.value.set(value);
+    }
+
+    public SetProperty<T> valueProperty() {
+        return value;
+    }
+    //</editor-fold>
+
+    private SetProperty<T> value = new SimpleSetProperty<>();
+
+    public void init(T[] values) {
+        init(Arrays.asList(values));
+    }
+
+    public void init(Collection<T> values) {
+        Validate.notNull(values);
+        super.setPrefHeight(USE_COMPUTED_SIZE);
+        super.setMinHeight(USE_PREF_SIZE);
+        super.setSpacing(8);
+        value.set(FXCollections.observableSet(new HashSet<T>()));
+
+        for (T currValue : values) {
+            String description;
+
+            if (currValue instanceof Displayable) {
+                description = ((Displayable)currValue).getDisplayValue();
+            } else {
+                description = currValue.toString();
+            }
+
+            final CheckBox cb = new CheckBox(description);
+            cb.setUserData(currValue);
+            getChildren().add(cb);
+
+            cb.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+                    @SuppressWarnings("unchecked")
+                    final T eValue = (T)cb.getUserData();
+
+                    if (newValue) {
+                        value.get().add(eValue);
+                    } else {
+                        value.get().remove(eValue);
+                    }
+                }
+            });
+        }
+
+        value.addListener(new ChangeListener<Set<T>>() {
+            @Override
+            public void changed(ObservableValue<? extends Set<T>> ov, Set<T> oldValue, Set<T> newValue) {
+                for (Node node : CheckboxList.this.getChildren()) {
+                    CheckBox cb = (CheckBox)node;
+                    @SuppressWarnings("unchecked")
+                    T currValue = (T)cb.getUserData();
+                    cb.setSelected(newValue != null && newValue.contains(currValue));
+                }
+            }
+        });
+
+        setStyle("-fx-border: solid 2px red;");
+    }
+
+    @Override
+    public SetProperty getNodeModelValueProperty(CheckboxList node) {
+        return node.valueProperty();
+    }
+}

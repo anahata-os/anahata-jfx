@@ -1,0 +1,418 @@
+package com.anahata.jfx;
+
+import com.anahata.util.cdi.Cdi;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.net.URL;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Control;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import javax.imageio.ImageIO;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.Validate;
+
+/**
+ * JavaFX helpers.
+ *
+ * @author Robert Nagajek
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
+public class JfxUtils {
+    private static final String PATH_PREFIX = "/fxml";
+
+    /**
+     * Creates a CDI enabled FXMLLoader.
+     *
+     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
+     *             required).
+     * @return The loader.
+     * @throws NullPointerException     If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException         If the loading fails.
+     */
+    public static FXMLLoader loader(String path) {
+        Validate.notNull(path, "The path is required");
+        Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
+        URL url = JfxUtils.class.getResource(PATH_PREFIX + path);
+        Validate.notNull(url, "Could not locate fxml with path %s", path);
+        log.debug("loading from URL {} ", url);
+        FXMLLoader loader = new FXMLLoader(url);
+        loader.setControllerFactory(CdiControllerFactory.INSTANCE);
+        return loader;
+    }
+
+    /**
+     * Load an FXML scene through CDI.
+     *
+     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
+     *             required).
+     * @return The loaded scene.
+     * @throws NullPointerException     If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException         If the loading fails.
+     */
+    public static FXMLLoader load(String path) {
+
+        try {
+            FXMLLoader loader = loader(path);
+            loader.load();
+            return loader;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Load an FXML scene through CDI.
+     *
+     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
+     *             required).
+     * @return The loaded scene.
+     * @throws NullPointerException     If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException         If the loading fails.
+     */
+    /**
+     * Loads a custom JavaFX control
+     *
+     * @param <T>             the type of the controller.
+     * @param path            the path to the xml file as per {@link #loadControl(java.lang.String) } semantics.
+     *                        required.
+     * @param root            the root node of the control. required.
+     * @param controllerClass the controller class required.
+     * @return the controller instance
+     */
+    public static <T> T loadControl(String path, Node root, Class<T> controllerClass) {
+        Validate.notNull(path);
+        Validate.notNull(root);
+        Validate.notNull(controllerClass);
+
+        FXMLLoader loader = loader(path);
+        loader.setRoot(root);
+        T controller = Cdi.get(controllerClass);
+        loader.setController(controller);
+        try {
+            loader.load();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return controller;
+    }
+
+    /**
+     * Construct an ImageView from an application resource path.
+     *
+     * @param path The resource path. Required.
+     * @return The ImageView.
+     * @throws NullPointerException If path is null.
+     */
+    public static ImageView makeImageView(String path) {
+        Validate.notNull(path);
+        ImageView iv = new ImageView();
+        Image i = new Image(JfxUtils.class.getResource(path).toString());
+        iv.setImage(i);
+        return iv;
+    }
+
+    /**
+     * Take a snapshot of a node in PNG format and return a byte array of the data.
+     *
+     * @param node The node. Required.
+     * @return The PNG format image byte array.
+     * @throws NullPointerException If node is null.
+     */
+    public static byte[] snapshot(Node node) {
+        WritableImage snapshot = node.snapshot(null, null);
+        BufferedImage fromFXImage = SwingFXUtils.fromFXImage(snapshot, null);
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+
+        try {
+            ImageIO.write(fromFXImage, "png", os);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        byte[] result = os.toByteArray();
+        log.debug("snapshot: Returning image size={}", result.length);
+        return result;
+    }
+
+    /**
+     * Displays a tooltip next to a control.
+     *
+     * @param control the control
+     * @param tooltip the tooltip
+     */
+    public static void showTooltipRightOfControl(Control control, Tooltip tooltip) {
+        Point2D p = control.localToScene(0.0, 0.0);
+        Tooltip.install(control, tooltip);
+        tooltip.setAutoFix(true);
+        tooltip.show(control,
+                p.getX() + control.getScene().getX() + control.getScene().getWindow().getX() + control.getWidth(),
+                p.getY() + control.getScene().getY() + control.getScene().getWindow().getY());
+    }
+
+    /**
+     * Ensures the runnable is executed in the FX thread.
+     *
+     * @param runnable the code to be executed in FX Thread
+     */
+    public static void ensureFXThread(Runnable runnable) {
+        if (Platform.isFxApplicationThread()) {
+            runnable.run();
+        } else {
+            Platform.runLater(runnable);
+        }
+    }
+
+    /**
+     * Invokes a Runnable in JFX Thread and waits while it's finished. Like SwingUtilities.invokeAndWait does for EDT.
+     *
+     * @param run The Runnable that has to be called on JFX thread.
+     * @throws InterruptedException f the execution is interrupted.
+     * @throws ExecutionException   If a exception is occurred in the run method of the Runnable
+     */
+    public static void runAndWait(final Runnable run)
+            throws InterruptedException, ExecutionException {
+        if (Platform.isFxApplicationThread()) {
+            try {
+                run.run();
+            } catch (Exception e) {
+                throw new ExecutionException(e);
+            }
+        } else {
+            final Lock lock = new ReentrantLock();
+            final Condition condition = lock.newCondition();
+            final ThrowableWrapper throwableWrapper = new ThrowableWrapper();
+            lock.lock();
+            try {
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        lock.lock();
+                        try {
+                            run.run();
+                        } catch (Throwable e) {
+                            throwableWrapper.t = e;
+                        } finally {
+                            try {
+                                condition.signal();
+                            } finally {
+                                lock.unlock();
+                            }
+                        }
+                    }
+                });
+                condition.await();
+                if (throwableWrapper.t != null) {
+                    throw new ExecutionException(throwableWrapper.t);
+                }
+            } finally {
+                lock.unlock();
+            }
+        }
+    }
+
+    /**
+     * Make an icon from an image, resized to a given maximum size.
+     *
+     * @param image   The image. Required.
+     * @param maxSize The maximum size.
+     * @return The image view.
+     * @throws NullPointerException If image is null.
+     */
+    public static ImageView makeIcon(Image image, int maxSize) {
+        Validate.notNull(image);
+        ImageView iv = new ImageView(image);
+        iv.setFitHeight(maxSize);
+        iv.setFitWidth(maxSize);
+        iv.setCache(true);
+        iv.setPreserveRatio(true);
+        iv.setSmooth(true);
+        return iv;
+    }
+
+    /**
+     * Make an Image from a a byte array returning null if the byte array is null.
+     *
+     * @param image The image data.
+     * @return The image .
+     */
+    public static Image makeImage(byte[] image) {
+        if (image == null) {
+            return null;
+        }
+        Image i = new Image(new ByteArrayInputStream(image));
+        return i;
+    }
+
+    /**
+     * Finds the first parent node of a given type.
+     *
+     * @param <T>        the type
+     * @param n          the node
+     * @param parentType the type's class
+     * @return the first parent of type T or null if there isn't such parent in the hierarchy,
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T findParent(Node n, Class<T> parentType) {
+        Parent p = n.getParent();
+
+        while (p != null && !parentType.isAssignableFrom(p.getClass())) {
+            p = n.getParent();
+        }
+
+        return (T)p;
+    }
+
+    /**
+     * Bind a node's display status - which is defined as it's visibility that will make other nodes collapse around it
+     * if it's hidden - to the given boolean observable.
+     *
+     * @param node The node. Required.
+     * @param ov   The ObservableValue. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void bindDisplayed(Node node, ObservableValue<? extends Boolean> ov) {
+        Validate.notNull(node);
+        Validate.notNull(ov);
+        node.visibleProperty().bind(ov);
+        node.managedProperty().bind(node.visibleProperty());
+    }
+
+    /**
+     * Bind the style class of an observable boolean to the given styles. If any of the styles are null, it means never
+     * set one.
+     *
+     * @param node         The node. Required.
+     * @param ov           The observable value. Required.
+     * @param validStyle   The valid style, set when the boolean value is true. Can be null.
+     * @param invalidStyle The invalid style, set when the boolean value is false. Can be null.
+     * @throws NullPointerException If node or ov are null.
+     */
+    public static void bindStyleClass(final Node node, final ObservableValue<? extends Boolean> ov,
+            final String validStyle, final String invalidStyle) {
+        Validate.notNull(node);
+        Validate.notNull(ov);
+
+        ov.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+                if (newValue) {
+                    if (invalidStyle != null) {
+                        node.getStyleClass().remove(invalidStyle);
+                    }
+
+                    if (validStyle != null && !node.getStyleClass().contains(validStyle)) {
+                        node.getStyleClass().add(validStyle);
+                    }
+                } else {
+                    if (validStyle != null) {
+                        node.getStyleClass().remove(validStyle);
+                    }
+
+                    if (invalidStyle != null && !node.getStyleClass().contains(invalidStyle)) {
+                        node.getStyleClass().add(invalidStyle);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Set focus on a node in the next refresh cycle.
+     *
+     * @param node The node. Required.
+     * @throws NullPointerException If node is null.
+     */
+    public static void focus(final Node node) {
+        Validate.notNull(node);
+
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                node.requestFocus();
+            }
+        });
+    }
+
+    /**
+     * Set focus to a TextArea and position the caret to the end in the next refresh cycle.
+     *
+     * @param textField The text field. Required.
+     * @throws NullPointerException If textField is null.
+     */
+    public static void focusAndPositionToEnd(final TextField textField) {
+        Validate.notNull(textField);
+
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                textField.requestFocus();
+                final String text = textField.getText();
+                textField.positionCaret(text == null ? 0 : text.length());
+            }
+        });
+    }
+
+    /**
+     * Add a styleclass to a list of nodes.
+     *
+     * @param styleClass The styleclass. Required.
+     * @param nodes      The nodes.
+     * @throws NullPointerException If styleClass is null.
+     */
+    public static void addStyleClass(String styleClass, Node... nodes) {
+        Validate.notNull(styleClass);
+
+        for (Node node : nodes) {
+            node.getStyleClass().add(styleClass);
+        }
+    }
+
+    /**
+     * Gets the stage of a given node if the node belongs to a stage.
+     *
+     * @param node the node
+     * @return the stage or null if there the node is not part of a stage.
+     */
+    public static Stage getStage(Node node) {
+        Validate.notNull(node, "node is required");
+        Window window = node.getScene().getWindow();
+        Stage stage = window instanceof Stage ? (Stage)window : null;
+        return stage;
+    }
+
+    //== private classes ==============================================================================================
+    /**
+     * Simple helper class.
+     *
+     * @author hendrikebbers
+     *
+     */
+    private static class ThrowableWrapper {
+        Throwable t;
+    }
+}

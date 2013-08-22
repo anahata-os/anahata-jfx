@@ -1,0 +1,36 @@
+package com.anahata.jfx.scene.control;
+
+import javafx.scene.control.TreeCell;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ *
+ * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
+ */
+@NoArgsConstructor
+@Slf4j
+public class EntityTreeItemCell extends TreeCell<String> {
+    /**
+     * Callback method to updates the item's display.
+     *
+     * @param item  the text of the item
+     * @param empty true if rendering an empty cell
+     */
+    @Override
+    protected void updateItem(String item, boolean empty) {
+        super.updateItem(item, empty);
+
+        if (!empty) {
+            AbstractEntityTreeItem treeItem = (AbstractEntityTreeItem)super.getTreeItem();
+            super.setGraphic(treeItem.makeGraphic());
+            super.setText(treeItem.getDisplayName());
+
+            if (treeItem.isActive()) {
+                setStyle("-fx-text-fill:white");
+            } else {
+                setStyle("-fx-text-fill:gray");
+            }
+        }
+    }
+}
