@@ -40,15 +40,15 @@ public class Growl {
     
     private static final double MIN_HEIGHT = 60;
 
-    private static Image NOTIFY_INFO = new Image("/com/anahata/util/jfx/dialog/info16.png");
+    private static Image NOTIFY_INFO = new Image("/com/anahata/jfx/dialog/info16.png");
 
-    private static Image NOTIFY_WARN = new Image("/com/anahata/util/jfx/dialog/warning16.png");
+    private static Image NOTIFY_WARN = new Image("/com/anahata/jfx/dialog/warning16.png");
 
-    private static Image NOTIFY_ERROR = new Image("/com/anahata/util/jfx/dialog/error16.png");
+    private static Image NOTIFY_ERROR = new Image("/com/anahata/jfx/dialog/error16.png");
 
-    private static Image NOTIFY_FATAL = new Image("/com/anahata/util/jfx/dialog/error16.png");
+    private static Image NOTIFY_FATAL = new Image("/com/anahata/jfx/dialog/error16.png");
     
-    private static Image CLOSE = new Image("/com/anahata/util/jfx/close12.png");
+    private static Image CLOSE = new Image("/com/anahata/jfx/close12.png");
     
     @Inject
     private JavaFXConfig config;

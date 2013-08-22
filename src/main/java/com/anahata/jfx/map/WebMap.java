@@ -45,9 +45,9 @@ import org.apache.commons.lang3.Validate;
  */
 @Slf4j
 final public class WebMap extends BorderPane {
-    private static final Image ACTION_DIRECTIONS = new Image("/com/anahata/util/jfx/map/directions.png");
+    private static final Image ACTION_DIRECTIONS = new Image("/com/anahata/jfx/map/directions.png");
 
-    private static final Image ACTION_WEB = new Image("/com/anahata/util/jfx/map/web.png");
+    private static final Image ACTION_WEB = new Image("/com/anahata/jfx/map/web.png");
 
     /**
      * Geo Coordinates for the center of Australia.
