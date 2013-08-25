@@ -1,9 +1,10 @@
 package com.anahata.jfx.scene.control;
 
-import com.anahata.util.cdi.Cdi;
+import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.BindingController;
+import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
 import javafx.beans.property.BooleanProperty;
 import javafx.fxml.FXMLLoader;
@@ -16,7 +17,7 @@ import lombok.Getter;
  * @param <T> The controller type.
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public abstract class FxmlVBoxControl<T extends BindingController> extends VBox implements BindForm {
+public abstract class FxmlVBoxControl<T extends BindingController> extends VBox implements BindForm, DelegatingControl {
     @Getter
     private final T controller;
     
@@ -57,5 +58,15 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     @Override
     public void bindFromModel() {
         controller.getBinder().bindFromModel();
+    }
+    
+    @Override
+    public void setParentBindForm(BindForm parentBindForm) {
+        controller.getBinder().setParentBindForm(parentBindForm);
+    }
+
+    @Override
+    public void bindFromModelExcludingNode(Object node) {
+        controller.getBinder().bindFromModelExcludingNode(node);
     }
 }

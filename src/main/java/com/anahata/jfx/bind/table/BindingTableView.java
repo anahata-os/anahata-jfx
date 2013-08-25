@@ -1,0 +1,144 @@
+package com.anahata.jfx.bind.table;
+
+import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.binding.BooleanArrayBinding;
+import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
+import com.anahata.jfx.scene.control.ControlTableCellFactory;
+import com.anahata.util.cdi.Cdi;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.beans.binding.BooleanExpression;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.ObservableList;
+import javafx.scene.Node;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableColumn.CellDataFeatures;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.util.Callback;
+import lombok.Getter;
+import lombok.Setter;
+import org.apache.commons.lang3.Validate;
+
+/**
+ * This class is used internally by the binder to keep track of TableRow instances created for a TableView.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+public class BindingTableView implements BindForm {
+    @Getter
+    private TableView tableView;
+    
+    private Class<? extends BindingTableRow> tableRowClass;
+    
+    private List<BindingTableRow> tableRows;
+    
+    private List<BooleanExpression> tableValids = new ArrayList<>();
+    
+    private List<BooleanExpression> tableModifieds = new ArrayList<>();
+    
+    /** Whether the form can be saved. */
+    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+
+    /** Has the form been modified. */
+    private BooleanProperty formModified = new SimpleBooleanProperty(false);
+    
+    @Setter
+    private BindForm parentBindForm = null;
+    
+    @SuppressWarnings("unchecked")
+    public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
+        Validate.notNull(tableView);
+        Validate.isTrue(tableView.getUserData() == null, "userData for the passed TableView is not null: %s",
+                tableView.getUserData());
+        Validate.notNull(tableRowClass);
+        
+        this.tableView = tableView;
+        this.tableRowClass = tableRowClass;
+        this.tableRows = new ArrayList<>();
+        
+        tableView.setRowFactory(new Callback<TableView, TableRow>() {
+            @Override
+            public TableRow call(TableView tv) {
+                BindingTableRow tableRow = Cdi.get(BindingTableView.this.tableRowClass);
+                tableRow.setParentBindForm(BindingTableView.this);
+                addTableRow(tableRow);
+                return tableRow;
+            }
+        });
+        
+        final ObservableList<TableColumn> columns = tableView.getColumns();
+        final BindingTableRow tempRow = Cdi.get(tableRowClass);
+        
+        for (int i = 0; i < columns.size(); i++) {
+            final TableColumn column = columns.get(i);
+            Validate.validState(column.getId() != null,
+                    "TableColumn is missing an id, which is required for table binding: %s", column.toString());
+            
+            column.setCellFactory(new ControlTableCellFactory() {
+                @Override
+                public Node getGraphic(TableRow tableRow) {
+                    BindingTableRow bindingTableRow = (BindingTableRow)tableRow;
+                    return bindingTableRow.getNode(column.getId());
+                }
+            });
+            
+            column.setCellValueFactory(new Callback<CellDataFeatures, ObservableValue>() {
+                @Override
+                public ObservableValue call(CellDataFeatures features) {
+                    return new ReadOnlyObjectWrapper<>(tempRow.getModelValue(features.getValue(), column.getId()));
+                }
+            });
+        }
+    }
+
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+
+    @Override
+    public void validate(boolean publishError) {
+        for (BindingTableRow tableRow : tableRows) {
+            tableRow.validate(publishError);
+        }
+    }
+
+    @Override
+    public void bindFromModel() {
+        for (BindingTableRow tableRow : tableRows) {
+            tableRow.bindFromModel();
+        }
+    }
+
+    @Override
+    public void bindFromModelExcludingNode(Object excludeNode) {
+        if (parentBindForm != null) {
+            parentBindForm.bindFromModelExcludingNode(this);
+        }
+        
+        for (BindingTableRow tableRow : tableRows) {
+            if (excludeNode != tableRow) {
+                tableRow.bindFromModel();
+            }
+        }
+    }
+    
+    private void addTableRow(BindingTableRow tableRow) {
+        tableRows.add(tableRow);
+        tableValids.add(tableRow.formValidProperty());
+        tableModifieds.add(tableRow.formModifiedProperty());
+        formValid.unbind();
+        formModified.unbind();
+        formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
+        formModified.bind(new BooleanArrayBinding(BindingMode.OR, tableModifieds));
+    }
+}

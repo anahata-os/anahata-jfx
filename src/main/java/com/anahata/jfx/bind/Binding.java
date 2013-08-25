@@ -10,6 +10,7 @@ import com.anahata.jfx.message.JfxMessages;
 import com.anahata.jfx.validator.FieldValidator;
 import com.anahata.jfx.validator.FieldValidatorFactory;
 import com.anahata.util.metamodel.MetaModelProperty;
+import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.model.Activatable;
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
@@ -59,7 +60,9 @@ class Binding {
     
     @Setter(AccessLevel.PACKAGE)
     private ObjectProperty<?> targetBean;
-
+    
+    private MetaModelProperty[] properties;
+    
     private Class beanClass;
 
     private String propertyName;
@@ -100,7 +103,9 @@ class Binding {
     private BooleanProperty valid = new SimpleBooleanProperty(true);
 
     private Binder binder;
-
+    
+    private boolean observableList;
+    
     private boolean collection;
 
     private boolean set;
@@ -119,7 +124,7 @@ class Binding {
      * @param node            The JavaFX node (control) being bound to.
      * @param nodeGenericType The generic type of the JavaFX node, if present. If not, this is null.
      * @param targetBean      The target model bean being bound to.
-     * @param property        The MetaModelField describing the attribute or method being accessed.
+     * @param properties      The MetaModelField describing the attribute or method being accessed.
      * @param converter       The converter for the binding, null if there is none.
      * @param filter          Keystroke filter.
      * @param jfxMessages     Global messages for error messaging.
@@ -129,18 +134,18 @@ class Binding {
      */
     @SuppressWarnings("unchecked")
     Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
-            MetaModelProperty property, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
+            MetaModelProperty[] properties, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
             boolean enabled, boolean readOnly) {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node, "node was null when binding %s.%s; Is the field public and does it match the fx:id?",
-                property.getDeclaringClass().getSimpleName(), property.getName());
+                properties[0].getDeclaringClass().getSimpleName(), properties[0].getName());
 
         if (enabled) {
             Validate.notNull(targetBean);
         }
 
-        Validate.notNull(property);
+        Validate.notNull(properties);
         Validate.notNull(jfxMessages);
         
         this.binder = binder;
@@ -148,16 +153,18 @@ class Binding {
         this.validator = validator;
         this.node = node;
         this.targetBean = targetBean;
-        this.beanClass = property.getDeclaringClass();
-        this.propertyType = property.getType();
-        this.propertyName = property.getName();
+        final MetaModelProperty rootProp = properties[0];
+        final MetaModelProperty leafProp = properties[properties.length - 1];
+        this.beanClass = rootProp.getDeclaringClass();
+        this.propertyType = leafProp.getType(); // lowest level has type
+        this.propertyName = MetaModelUtils.getNestedPropertyName(properties);
         this.filter = filter;
-        java.beans.PropertyDescriptor beanPropDesc = AnahataPropertyUtils.getPropertyDescriptor(beanClass,
-                propertyName);
+        java.beans.PropertyDescriptor beanPropDesc = AnahataPropertyUtils.getPropertyDescriptor(
+                leafProp.getDeclaringClass(), leafProp.getName());
         this.writeable = beanPropDesc.getWriteMethod() != null && !readOnly;
         
         final BeanDescriptor valBeanDesc = validator.getConstraintsForClass(beanClass);
-        this.valPropDesc = valBeanDesc.getConstraintsForProperty(propertyName);
+        this.valPropDesc = valBeanDesc.getConstraintsForProperty(leafProp.getName());
         this.jfxMessages = jfxMessages;
         childValidation = valPropDesc != null && valPropDesc.isCascaded();
         conditional = ConditionalValidation.class.isAssignableFrom(beanClass);
@@ -206,7 +213,7 @@ class Binding {
         
         // Work out the node type.
         
-        Class[] args = ReflectionUtils.getGenericArgs(Property.class, nodeModel.getNodeModelValueProperty(node).getClass());
+        Class[] args = ReflectionUtils.getGenericArgs(Property.class, value.getClass());
         Validate.notNull(args, "Could not get generic args for the node model of property %s", propertyName);
         Validate.isTrue(args.length == 1,
                 "Invalid generic args for the node model of property %s, required only 1, had %d",
@@ -223,6 +230,7 @@ class Binding {
             this.converter = converter;
         }
         
+        observableList = Collection.class.isAssignableFrom(propertyType) && value instanceof ObjectProperty;
         collection = Collection.class.isAssignableFrom(propertyType) && value instanceof ListExpression;
         set = Set.class.isAssignableFrom(propertyType) && value instanceof SetExpression;
         fieldValidator = FieldValidatorFactory.getFieldValidator(propertyType);
@@ -250,8 +258,18 @@ class Binding {
         final Object modelValue = getModelValue();
         
         log.debug("BINDING MODEL -> UI: {}.{} = {}", beanClass.getSimpleName(), propertyName, modelValue);
-
-        if (collection) {
+        
+        if (observableList) {
+            final ObjectProperty<ObservableList> value = (ObjectProperty<ObservableList>)nodeModel.getNodeModelValueProperty(node);
+            ObservableList list = value.get();
+            
+            if (list == null) {
+                list = FXCollections.observableArrayList();
+                value.set(list);
+            }
+            
+            list.setAll((Collection)modelValue);
+        } else if (collection) {
             final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
             ObservableList list = value.get();
             
@@ -359,14 +377,16 @@ class Binding {
     @SuppressWarnings("unchecked")
     private <T> T getModelValue() {
         Object value;
+        
         try {
             value = AnahataPropertyUtils.getProperty(targetBean.getValue(), propertyName);
         } catch (Exception e) {
-            throw new RuntimeException("Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
+            throw new RuntimeException(
+                    "Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
         }
-        
-        
-          if (converter != null) {
+
+
+        if (converter != null) {
             try {
                 value = converter.getAsNodeModelValue(node, value);
             } catch (Throwable e) {

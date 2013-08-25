@@ -1,0 +1,196 @@
+package com.anahata.jfx.bind.table;
+
+import com.anahata.jfx.bind.Bind;
+import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.bind.Binder;
+import com.anahata.util.metamodel.MetaModelProperty;
+import com.anahata.util.metamodel.MetaModelUtils;
+import com.anahata.util.reflect.AnahataPropertyUtils;
+import com.anahata.util.reflect.ReflectionUtils;
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.scene.Node;
+import javafx.scene.control.TableRow;
+import javax.annotation.PostConstruct;
+import javax.inject.Inject;
+import lombok.AccessLevel;
+import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
+
+/**
+ * Support for binding to a TableView row.
+ *
+ * @param <T> The model type.
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm {
+    //== attributes ===================================================================================================
+    
+    /** Binder. */
+    @Inject
+    @Getter(AccessLevel.PROTECTED)
+    private Binder binder;
+    
+    /** Custom form valid property. */
+    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+    
+    /** Custom form modified property. */
+    private BooleanProperty formModified = new SimpleBooleanProperty(false);
+    
+    /** Use this to track if binding should be called. */
+    private BooleanProperty hasValue = new SimpleBooleanProperty(false);
+    
+    /** Nodes defined for each column. */
+    private Map<String, Node> nodes = new HashMap<>();
+    
+    /** For each column, a property path for fetching the value. */
+    private Map<String, String> columnFields = new HashMap<>();
+    
+    //== initialization ===============================================================================================
+    
+    @PostConstruct
+    public void initBindingTableRow() {
+        binder.init(this);
+        formValid.bind(binder.formValidProperty().or(hasValue.not()));
+        formModified.bind(binder.formModifiedProperty().and(hasValue));
+        
+        // Store all columns.
+        final List<Field> fields = ReflectionUtils.getAllDeclaredFields(getClass());
+        
+        for (Field field : fields) {
+            BindTableColumn column = field.getAnnotation(BindTableColumn.class);
+            
+            if (column != null) {
+                Validate.validState(StringUtils.isNotBlank(column.id()),
+                        "An id must be provided for @BindTableColumn for field %s on object %s",
+                        field.getName(), getClass().getName());
+                Node node = ReflectionUtils.readField(this, Node.class, field);
+                nodes.put(column.id(), node);
+                
+                // Obtain binding information to work out model field to fetch.
+                
+                Bind bind = field.getAnnotation(Bind.class);
+                Validate.validState(bind != null, "@Bind missing with @BindTableColumn for field %s on object %s",
+                        field.getName(), getClass().getName());
+                final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
+                
+                for (int j = 0; j < bind.property().length; j++) {
+                    mmFields[j] = ReflectionUtils.getInstance(bind.property()[j]);
+                }
+                
+                final String path = MetaModelUtils.getNestedPropertyName(mmFields);
+                columnFields.put(column.id(), path);
+            }
+        }
+    }
+
+    //== public methods ===============================================================================================
+    
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+    
+    @Override
+    public void validate(boolean publishError) {
+        binder.validate(publishError);
+    }
+    
+    @Override
+    public void bindFromModel() {
+        binder.bindFromModel();
+    }
+    
+    @Override
+    public void setParentBindForm(BindForm parentBindForm) {
+        binder.setParentBindForm(parentBindForm);
+    }
+    
+    @Override
+    public void bindFromModelExcludingNode(Object node) {
+        binder.bindFromModelExcludingNode(node);
+    }
+
+    /**
+     * Determine if this row has a value.
+     * 
+     * @return true if it has a value, false if not.
+     */
+    public boolean isHasValue() {
+        return hasValue.get();
+    }
+    
+    /**
+     * Get a JavaFX node given a column id.
+     * 
+     * @param columnId The column id.
+     * @return The node.
+     */
+    public final Node getNode(String columnId) {
+        return nodes.get(columnId);
+    }
+    
+    /**
+     * Get a model value of a given model for a column id. This uses a passed in model since it is called from a
+     * CellValueFactory which only has access to the model.
+     * 
+     * @param model  The model.
+     * @param columnId The column id.
+     * @return The model value.
+     */
+    public final Object getModelValue(Object model, String columnId) {
+        return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
+    }
+    
+    /**
+     * The model property.
+     * 
+     * @return The model property.
+     */
+    public abstract ObjectProperty<T> modelProperty();
+    
+    /**
+     * Get the model.
+     * 
+     * @return The model.
+     */
+    public T getModel() {
+        return modelProperty().getValue();
+    }
+    
+    //== protected methods ============================================================================================
+    
+    @Override
+    protected final void updateItem(T item, boolean empty) {
+        super.updateItem(item, empty);
+        hasValue.set(item != null && !empty);
+        
+        if (hasValue.get()) {
+            setTableRowItem(item);
+        } else {
+            clearTableRowItem(item);
+        }
+    }
+    
+    //== private methods ==============================================================================================
+    
+    private void setTableRowItem(T item) {
+        modelProperty().setValue(item);
+        getBinder().bindFromModel();
+    }
+    
+    private void clearTableRowItem(T item) {
+        modelProperty().setValue(null);
+    }
+}

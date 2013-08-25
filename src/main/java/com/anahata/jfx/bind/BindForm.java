@@ -33,4 +33,19 @@ public interface BindForm {
      * Bind all fields from the model to the UI.
      */
     void bindFromModel();
+    
+    /**
+     * Bind from model to UI excluding the given node. This is used when a child performs binding and indicates its
+     * parent to rebind excluding itself.
+     * 
+     * @param node The node to rebind. Required.
+     */
+    void bindFromModelExcludingNode(Object node);
+    
+    /**
+     * Set the parent binder.
+     * 
+     * @param parentBindForm The parent binder. Optional, if null it is the top level binder.
+     */
+    void setParentBindForm(BindForm parentBindForm);
 }

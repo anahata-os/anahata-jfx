@@ -1,8 +1,11 @@
 package com.anahata.jfx.bind;
 
+import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
+import com.anahata.jfx.bind.table.BindTable;
+import com.anahata.jfx.bind.table.BindingTableView;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.message.JfxMessages;
@@ -21,6 +24,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.scene.control.Button;
+import javafx.scene.control.TableView;
 import javafx.scene.input.MouseEvent;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
@@ -76,6 +80,9 @@ public class Binder implements BindForm {
     
     private List<BindForm> bindForms = new ArrayList<>();
     
+    @Setter
+    private BindForm parentBindForm = null;
+    
     @Getter
     @Setter
     private boolean block;
@@ -105,6 +112,7 @@ public class Binder implements BindForm {
                 Validate.notNull(genericClasses, "Could not find a generic type for the BindModel field %s", field.getName());
                 final ObjectProperty targetBean = ReflectionUtils.readField(controller, ObjectProperty.class, field);
                 Validate.validState(targetBean != null, "@BindModel field " + field.getName() + " is null");
+                log.debug("Registering target bean: {}", genericClasses[0].getName());
                 targetBeans.put(genericClasses[0], new TargetBean(i++, targetBean, bindModel.autoBind()));
             }
         }
@@ -113,14 +121,27 @@ public class Binder implements BindForm {
         
         for (final Field field : controllerFields) {
             Bind bind = field.getAnnotation(Bind.class);
+            BindTable bindTable = field.getAnnotation(BindTable.class);
+            
+            Validate.validState(bind == null || bindTable == null,
+                    "Both @Bind and @BindTable cannot be declared on the same property: %s", field.getName());
             
             if (bind != null) {
-                final MetaModelProperty mmField = ReflectionUtils.getInstance(bind.property());
-                final Class declaringClass = mmField.getDeclaringClass();
+                Validate.validState(!TableView.class.isAssignableFrom(field.getType()),
+                        "Property for @Bind cannot be a TableView: %s", field.getName());
+                
+                final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
+                
+                for (int j = 0; j < bind.property().length; j++) {
+                    mmFields[j] = ReflectionUtils.getInstance(bind.property()[j]);
+                }
+                
+                final Class declaringClass = mmFields[0].getDeclaringClass();
                 final ObjectProperty<?> targetBean = getTargetBean(declaringClass);
                 
                 if (bind.mandatory()) {
-                    Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s", declaringClass.getName(), controller);
+                    Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s",
+                            declaringClass.getName(), controller);
                 }
                 
                 boolean subclass = getPolymorphBean(declaringClass) != null;
@@ -133,15 +154,42 @@ public class Binder implements BindForm {
                     final Object node = ReflectionUtils.readField(controller, Object.class, field);
                     final Class[] args = ReflectionUtils.getGenericArgs(field);
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
-                            targetBean, mmField, converter, filter, jfxMessages, !subclass || (targetBean != null),
+                            targetBean, mmFields, converter, filter, jfxMessages, !subclass || (targetBean != null),
                             bind.readOnly());
                     bindings.add(binding);
                     
                     if (BindForm.class.isAssignableFrom(field.getType())) {
-                        final BindForm bindForm = ReflectionUtils.readField(controller, BindForm.class, field);
+                        final BindForm bindForm = (BindForm)node;
+                        bindForm.setParentBindForm(this);
                         bindForms.add(bindForm);
                     }
                 }
+            } else if (bindTable != null) {
+                Validate.validState(TableView.class.isAssignableFrom(field.getType()),
+                        "Property for @BindTable must be a TableView: %s", field.getName());
+                final MetaModelProperty[] mmFields = new MetaModelProperty[bindTable.property().length];
+                
+                for (int j = 0; j < bindTable.property().length; j++) {
+                    mmFields[j] = ReflectionUtils.getInstance(bindTable.property()[j]);
+                }
+                
+                final Class declaringClass = mmFields[0].getDeclaringClass();
+                final ObjectProperty<?> targetBean = getTargetBean(declaringClass);
+                final TableView tableView = ReflectionUtils.readField(controller, TableView.class, field);
+                
+                if (bindTable.mandatory()) {
+                    Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s",
+                            declaringClass.getName(), controller);
+                }
+                
+                boolean subclass = getPolymorphBean(declaringClass) != null;
+                final Binding binding = new Binding(this, validator, tableView, null,
+                        targetBean, mmFields, null, null, jfxMessages, !subclass || (targetBean != null),
+                        true);
+                bindings.add(binding);
+                BindingTableView bindingTableView = new BindingTableView(tableView, bindTable.tableRow());
+                bindingTableView.setParentBindForm(this);
+                bindForms.add(bindingTableView);
             }
             
             // Bind the valid and modified properties to any child BindForm implementations.
@@ -320,6 +368,24 @@ public class Binder implements BindForm {
         }
     }
     
+    @Override
+    public void bindFromModelExcludingNode(Object node) {
+        log.debug("bindFromModelExcludingNode: ENTRY node={}", node);
+        
+        Validate.notNull(node);
+        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+        Object controller = node instanceof DelegatingControl ? ((DelegatingControl)node).getController() : null;
+        
+        for (Binding binding : bindings) {
+            if (!node.equals(binding.getNode()) && node != controller) {
+                binding.bindFromModel();
+            }
+        }
+        
+        validate(false);
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -355,6 +421,13 @@ public class Binder implements BindForm {
     //== private methods ==============================================================================================
     
     private void bindFromModelExcluding(Binding excludeBinding) {
+        log.debug("bindFromModelExcluding: ENTRY excludeBinding.propertyName={}",
+                excludeBinding != null ? excludeBinding.getPropertyName() : "{null}");
+        
+        if (parentBindForm != null) {
+            parentBindForm.bindFromModelExcludingNode(controller);
+        }
+        
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
         

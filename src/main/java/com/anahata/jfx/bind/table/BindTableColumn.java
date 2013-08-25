@@ -1,0 +1,20 @@
+package com.anahata.jfx.bind.table;
+
+import java.lang.annotation.Retention;
+import java.lang.annotation.Target;
+import static java.lang.annotation.ElementType.*;
+import static java.lang.annotation.RetentionPolicy.*;
+
+/**
+ * Identify a TableColumn for binding.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+@Target(FIELD)
+@Retention(RUNTIME)
+public @interface BindTableColumn {
+    /**
+     * @return The id of the TableColumn to map to. Required.
+     */
+    String id();
+}

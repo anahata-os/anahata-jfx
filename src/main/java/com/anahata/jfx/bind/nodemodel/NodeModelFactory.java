@@ -35,6 +35,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
+        DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
     }
     
     /**
