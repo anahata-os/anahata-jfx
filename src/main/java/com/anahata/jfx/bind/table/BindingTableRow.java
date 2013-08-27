@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -137,7 +138,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * Get a JavaFX node given a column id.
      * 
      * @param columnId The column id.
-     * @return The node.
+     * @return The node, or null if not found.
      */
     public final Node getNode(String columnId) {
         return nodes.get(columnId);
@@ -172,6 +173,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
     
     //== package methods ==============================================================================================
+    
+    /**
+     * Get all defined column id's.
+     * 
+     * @return The column id's.
+     */
+    final Set<String> getColumnIds() {
+        return nodes.keySet();
+    }
     
     /**
      * BindingTableView will set this if it's userData property changes.
