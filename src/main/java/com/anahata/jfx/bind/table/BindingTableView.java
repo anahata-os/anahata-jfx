@@ -7,10 +7,10 @@ import com.anahata.jfx.scene.control.ControlTableCellFactory;
 import com.anahata.util.cdi.Cdi;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
@@ -29,11 +29,14 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public class BindingTableView implements BindForm {
+    //== attributes ===================================================================================================
+    
     @Getter
     private TableView tableView;
     
     private Class<? extends BindingTableRow> tableRowClass;
     
+    @Getter
     private List<BindingTableRow> tableRows;
     
     private List<BooleanExpression> tableValids = new ArrayList<>();
@@ -49,6 +52,10 @@ public class BindingTableView implements BindForm {
     @Setter
     private BindForm parentBindForm = null;
     
+    private ObjectProperty userData = new SimpleObjectProperty();
+    
+    //== initialization ===============================================================================================
+    
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
         Validate.notNull(tableView);
@@ -57,6 +64,7 @@ public class BindingTableView implements BindForm {
         Validate.notNull(tableRowClass);
         
         this.tableView = tableView;
+        tableView.setUserData(this);
         this.tableRowClass = tableRowClass;
         this.tableRows = new ArrayList<>();
         
@@ -93,8 +101,19 @@ public class BindingTableView implements BindForm {
                 }
             });
         }
+        
+        userData.addListener(new InvalidationListener() {
+            @Override
+            public void invalidated(Observable o) {
+                for (BindingTableRow row : tableRows) {
+                    row.updateUserData(userData.get());
+                }
+            }
+        });
     }
 
+    //== public methods ===============================================================================================
+    
     @Override
     public BooleanProperty formValidProperty() {
         return formValid;
@@ -131,6 +150,21 @@ public class BindingTableView implements BindForm {
             }
         }
     }
+    
+    public ObjectProperty userDataProperty() {
+        return userData;
+    }
+    
+    public Object getUserData() {
+        return userData.get();
+    }
+    
+    @SuppressWarnings("unchecked")
+    public void setUserData(Object userData) {
+        this.userData.set(userData);
+    }
+    
+    //== private methods ==============================================================================================
     
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);

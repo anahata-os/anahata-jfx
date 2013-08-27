@@ -20,6 +20,7 @@ import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -29,6 +30,7 @@ import org.apache.commons.lang3.Validate;
  * @param <T> The model type.
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm {
     //== attributes ===================================================================================================
     
@@ -169,6 +171,19 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return modelProperty().getValue();
     }
     
+    //== package methods ==============================================================================================
+    
+    /**
+     * BindingTableView will set this if it's userData property changes.
+     * 
+     * @param userData The userData object.
+     */
+    final void updateUserData(Object userData) {
+        log.debug("updateUserData");
+        setUserData(userData);
+        userDataChanged(userData);
+    }
+    
     //== protected methods ============================================================================================
     
     @Override
@@ -177,20 +192,19 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         hasValue.set(item != null && !empty);
         
         if (hasValue.get()) {
-            setTableRowItem(item);
+            modelProperty().setValue(item);
+            getBinder().bindFromModel();
         } else {
-            clearTableRowItem(item);
+            modelProperty().setValue(null);
         }
     }
     
-    //== private methods ==============================================================================================
-    
-    private void setTableRowItem(T item) {
-        modelProperty().setValue(item);
-        getBinder().bindFromModel();
-    }
-    
-    private void clearTableRowItem(T item) {
-        modelProperty().setValue(null);
+    /**
+     * This is invoked when userData changes on the parent BindingTableView, and is propogated to all child
+     * BindingTableRow objects.
+     * 
+     * @param userData The new userData value.
+     */
+    protected void userDataChanged(Object userData) {
     }
 }

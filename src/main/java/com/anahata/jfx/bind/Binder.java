@@ -44,6 +44,8 @@ import org.apache.commons.lang3.Validate;
 @Dependent
 @Slf4j
 public class Binder implements BindForm {
+    //== attributes ===================================================================================================
+    
     @Inject
     private JfxMessages jfxMessages;
     
