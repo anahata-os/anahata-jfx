@@ -75,7 +75,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * Control skin.
      */
     private AutoCompleteTextFieldSkin<T> skin;
-    
+
     /**
      * Temporary text used to display focused item in textfield.
      */
@@ -85,9 +85,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * A background task to use when fetching data from the data provider.
      */
     private DataProviderTask dataProviderTask = null;
-    
+
     private Timeline dataProviderTaskLauncher = new Timeline();
-    
+
     /**
      * Control data list change listener.
      */
@@ -318,15 +318,15 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             //but the new value has not been processed, hence we explicitely call the value change listener.
             valueChangeListener.changed(null, null, getControl().getValue());
         }
-        
-        dataProviderTaskLauncher.getKeyFrames().add(new KeyFrame(new Duration(500),new EventHandler<ActionEvent>() {
+
+        dataProviderTaskLauncher.getKeyFrames().add(new KeyFrame(new Duration(500), new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
-                dataProviderTask = new DataProviderTask(skin.getTextField().getText(), getControl().getDataProvider());                
+                dataProviderTask = new DataProviderTask(skin.getTextField().getText(), getControl().getDataProvider());
                 dataProviderTask.launch();
             }
         }));
-        
+
     }
 
     /**
@@ -372,13 +372,16 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         dataProviderTaskLauncher.stop();
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         skin.hidePopup();
+        if (item == null) {
+            return;
+        }
+
         //updatingField = true;
         if (getControl().getMode() != Mode.STRING_ONLY) {
             getControl().setValue(item);
         } else {
             getControl().setValue(getControl().getDataFormatter().toTextFieldString(item));
         }
-
 
         skin.getTextField().requestFocus();
         skin.getTextField().requestLayout();
