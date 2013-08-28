@@ -140,10 +140,11 @@ class Binding {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node,
-                "bean attribute was null when binding %s.%s; If the field is a JavaFX node, It should match the fx:id "
+                "bean attribute was null when binding %s.%s on bean %s; If the field is a JavaFX node, It should match the fx:id "
                 + "on the fxml if loading from FXML file. If the field is a JavaFX property or it is not loaded "
                 + "from fxml, then it should be programatically instantiated iether at the field level or on the init() method.",
-                properties[0].getDeclaringClass().getSimpleName(), properties[0].getName());
+                properties[0].getDeclaringClass().getSimpleName(), properties[0].getName(),
+                (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
 
         if (enabled) {
             Validate.notNull(targetBean);
