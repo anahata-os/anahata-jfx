@@ -4,6 +4,7 @@ import com.anahata.jfx.DelegatingControl;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import javafx.scene.control.TableView;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,25 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BindUtils {
+    /**
+     * Determine if an object has a BindForm representation. For a TableView, the BindForm (BindingTableView) will be
+     * in the userData field.
+     * 
+     * @param object The object, can be null.
+     * @return true if a BindForm, false if not.
+     */
+    public static boolean isBindForm(Object object) {
+        if (object == null) {
+            return false;
+        }
+        
+        if (object instanceof TableView && ((TableView)object).getUserData() != null) {
+            object = ((TableView)object).getUserData();
+        }
+        
+        return object instanceof BindForm;
+    }
+    
     /**
      * Given a set of objects, extract any controllers if present and also add the objects themselves to a set.
      * 

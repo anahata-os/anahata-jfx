@@ -196,13 +196,13 @@ public class Binder implements BindForm {
                 }
                 
                 boolean subclass = getPolymorphBean(declaringClass) != null;
+                BindingTableView bindingTableView = new BindingTableView(tableView, bindTable.tableRow());
+                bindingTableView.setParentBindForm(this);
+                bindForms.add(bindingTableView);
                 final Binding binding = new Binding(this, validator, tableView, null,
                         targetBean, mmFields, null, null, jfxMessages, !subclass || (targetBean != null),
                         true);
                 bindings.add(binding);
-                BindingTableView bindingTableView = new BindingTableView(tableView, bindTable.tableRow());
-                bindingTableView.setParentBindForm(this);
-                bindForms.add(bindingTableView);
             }
             
             // Bind the valid and modified properties to any child BindForm implementations.
