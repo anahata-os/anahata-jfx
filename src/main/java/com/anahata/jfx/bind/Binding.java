@@ -52,6 +52,8 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Getter(AccessLevel.PACKAGE)
 @Slf4j
 class Binding {
+    //== attributes ===================================================================================================
+    
     private Validator validator;
 
     private Object node;
@@ -115,6 +117,8 @@ class Binding {
     private FieldValidator fieldValidator;
     
     private boolean nodeIsBindForm;
+    
+    //== initialization ===============================================================================================
     
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
@@ -236,12 +240,14 @@ class Binding {
         fieldValidator = FieldValidatorFactory.getFieldValidator(propertyType);
     }
     
+    //== package methods ==============================================================================================
+    
     /**
      * Indicates if the field is currently valid (has passed validation).
      *
      * @return The boolean property.
      */
-    public BooleanProperty validProperty() {
+    BooleanProperty validProperty() {
         return valid;
     }
 
@@ -344,9 +350,12 @@ class Binding {
             }
         }
         
+        Set<Node> valNodes = new HashSet<>();
+        
         if (!cvs.isEmpty()) {
             if (log.isDebugEnabled()) {
-                log.debug("VALIDATION ERRORS:");
+                log.debug("Validation errors ({}) for {} {}.{}:", publishError ? "published" : "unpublished",
+                        objectToString(node), beanClass.getSimpleName(), propertyName);
                 
                 for (ConstraintViolation<Object> cv : cvs) {
                     log.debug("  Root={} Leaf={} Path={} Message={}",
@@ -355,18 +364,76 @@ class Binding {
                 }
             }
             
+            valid.set(false);
+            binder.setInvalid(propertyName);
+            
             if (publishError) {
-                setInvalidError(cvs);
-            } else {
-                valid.set(false);
-                binder.setInvalid(propertyName);
+                for (ConstraintViolation cv : cvs) {
+                    final Node valNode = (Node)node;
+                    jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
+                    valNodes.add(valNode);
+                }
             }
         } else {
             clearMessages();
         }
+        
+        // Validation groups.
+        
+        for (Class<?> validationGroup : binder.getValidations()) {
+            validateGroup(publishError, validationGroup, valNodes);
+        }
+        
+        if (node instanceof Node && valNodes.isEmpty() && publishError) {
+            log.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
+                    propertyName);
+            jfxMessages.clearMessage((Node)node);
+        }
     }
     
     //== private methods ==============================================================================================
+    
+    private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
+        final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
+        final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
+        
+        for (ConstraintViolation<Object> cv : classViolations) {
+            String valPropName = ValidationUtils.getValidationPropertyName(cv);
+
+            if (Objects.equals(propertyName, valPropName)) {
+                cvs.add(cv);
+            }
+        }
+        
+        if (!cvs.isEmpty()) {
+            if (log.isDebugEnabled()) {
+                log.debug("Validation errors ({}) for group {}, {} {}.{}:", publishError ? "published" : "unpublished",
+                        validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName);
+                
+                for (ConstraintViolation<Object> cv : cvs) {
+                    log.debug("  Root={} Leaf={} Path={} Message={}",
+                            cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(),
+                            cv.getPropertyPath(), cv.getMessage());
+                }
+            }
+            
+            binder.setInvalid(propertyName, validationGroup);
+            
+            if (publishError) {
+                for (ConstraintViolation cv : cvs) {
+                    final Node valNode = (Node)node;
+                    
+                    if (!valNodes.contains(valNode)) {
+                        jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
+                        valNodes.add(valNode);
+                    }
+                }
+            }
+        } else {
+            binder.setValid(propertyName, validationGroup);
+        }
+    }
+    
     /**
      * Get a value from the model being bound to. This will auto-cast the return value. Converters handle the case of
      * model values that need translation.
@@ -412,15 +479,6 @@ class Binding {
         return value;
     }
 
-    private void setInvalidError(Set<ConstraintViolation<Object>> cvs) {
-        valid.set(false);
-        binder.setInvalid(propertyName);
-
-        for (ConstraintViolation cv : cvs) {
-            jfxMessages.addMessage((Node)node, JfxMessage.error(cv.getMessage()));
-        }
-    }
-
     private void setInvalidWarn(String message) {
         jfxMessages.addMessage((Node)node, JfxMessage.warn(message));
     }
@@ -449,6 +507,27 @@ class Binding {
         }
         
         return false;
+    }
+    
+    private String objectToString(Object obj) {
+        if (obj == null) {
+            return "{null}";
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        sb.append(obj.getClass().getSimpleName());
+        
+        if (obj instanceof Node) {
+            Node n = (Node)obj;
+            
+            if (!StringUtils.isBlank(n.getId())) {
+                sb.append("[id=");
+                sb.append(n.getId());
+                sb.append("]");
+            }
+        }
+        
+        return sb.toString();
     }
     
     //== classes ======================================================================================================

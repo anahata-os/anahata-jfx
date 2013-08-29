@@ -1,6 +1,8 @@
 package com.anahata.jfx.bind.table;
 
 import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.bind.BindUtils;
+import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.scene.control.ControlTableCellFactory;
@@ -37,7 +39,7 @@ public class BindingTableView implements BindForm {
     private Class<? extends BindingTableRow> tableRowClass;
     
     @Getter
-    private List<BindingTableRow> tableRows;
+    private final List<BindingTableRow> tableRows = new ArrayList<>();
     
     private List<BooleanExpression> tableValids = new ArrayList<>();
     
@@ -45,14 +47,16 @@ public class BindingTableView implements BindForm {
     
     /** Whether the form can be saved. */
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
-
+    
     /** Has the form been modified. */
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
     
     @Setter
-    private BindForm parentBindForm = null;
+    private BindForm parentBindForm;
     
     private ObjectProperty userData = new SimpleObjectProperty();
+    
+    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
     //== initialization ===============================================================================================
     
@@ -66,7 +70,6 @@ public class BindingTableView implements BindForm {
         this.tableView = tableView;
         tableView.setUserData(this);
         this.tableRowClass = tableRowClass;
-        this.tableRows = new ArrayList<>();
         
         tableView.setRowFactory(new Callback<TableView, TableRow>() {
             @Override
@@ -125,25 +128,8 @@ public class BindingTableView implements BindForm {
         });
     }
 
-    //== public methods ===============================================================================================
+    //== BindForm =====================================================================================================
     
-    @Override
-    public BooleanProperty formValidProperty() {
-        return formValid;
-    }
-
-    @Override
-    public BooleanProperty formModifiedProperty() {
-        return formModified;
-    }
-
-    @Override
-    public void validate(boolean publishError) {
-        for (BindingTableRow tableRow : tableRows) {
-            tableRow.validate(publishError);
-        }
-    }
-
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -154,7 +140,7 @@ public class BindingTableView implements BindForm {
     @Override
     public void bindFromModelExcludingNode(Object excludeNode) {
         if (parentBindForm != null) {
-            parentBindForm.bindFromModelExcludingNode(this);
+            parentBindForm.bindFromModelExcludingNode(excludeNode);
         }
         
         for (BindingTableRow tableRow : tableRows) {
@@ -164,6 +150,59 @@ public class BindingTableView implements BindForm {
         }
     }
     
+    @Override
+    public void validate(boolean publishError, Object... excludeNodes) {
+        Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
+        
+        for (BindingTableRow tableRow : tableRows) {
+            if (!excluded.contains(tableRow)) {
+                tableRow.validate(publishError, excludeNodes);
+            }
+        }
+    }
+
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+
+    //== Validations ==================================================================================================
+    
+    @Override
+    public void addValidationGroup(Class<?> validationGroup) {
+        validations.addValidationGroup(validationGroup);
+    }
+
+    @Override
+    public void removeValidationGroup(Class<?> validationGroup) {
+        validations.removeValidationGroup(validationGroup);
+    }
+
+    @Override
+    public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
+        return validations.getFormValidProperty(validationGroup);
+    }
+
+    @Override
+    public void setValid(String propertyName, Class<?> validationGroup) {
+        validations.setValid(propertyName, validationGroup);
+    }
+
+    @Override
+    public void setInvalid(String propertyName, Class<?> validationGroup) {
+        validations.setInvalid(propertyName, validationGroup);
+    }
+
+    @Override
+    public Set<Class<?>> getValidations() {
+        return validations.getValidations();
+    }
+
     public ObjectProperty userDataProperty() {
         return userData;
     }
@@ -183,9 +222,10 @@ public class BindingTableView implements BindForm {
         tableRows.add(tableRow);
         tableValids.add(tableRow.formValidProperty());
         tableModifieds.add(tableRow.formModifiedProperty());
-        formValid.unbind();
         formModified.unbind();
-        formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
         formModified.bind(new BooleanArrayBinding(BindingMode.OR, tableModifieds));
+        formValid.unbind();
+        formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
+        validations.rebind(tableRows);
     }
 }
