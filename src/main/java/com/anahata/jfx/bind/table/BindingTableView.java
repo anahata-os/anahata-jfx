@@ -22,6 +22,7 @@ import javafx.scene.control.TableView;
 import javafx.util.Callback;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -30,47 +31,50 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public class BindingTableView implements BindForm {
     //== attributes ===================================================================================================
-    
     @Getter
     private TableView tableView;
-    
+
     private Class<? extends BindingTableRow> tableRowClass;
-    
+
     @Getter
     private final List<BindingTableRow> tableRows = new ArrayList<>();
-    
+
     private List<BooleanExpression> tableValids = new ArrayList<>();
-    
+
     private List<BooleanExpression> tableModifieds = new ArrayList<>();
-    
-    /** Whether the form can be saved. */
+
+    /**
+     * Whether the form can be saved.
+     */
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
     
-    /** Has the form been modified. */
+    /**
+     * Has the form been modified.
+     */
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
-    
+
     @Setter
     private BindForm parentBindForm;
-    
+
     private ObjectProperty userData = new SimpleObjectProperty();
-    
+
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
     //== initialization ===============================================================================================
-    
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
         Validate.notNull(tableView);
         Validate.isTrue(tableView.getUserData() == null, "userData for the passed TableView is not null: %s",
                 tableView.getUserData());
         Validate.notNull(tableRowClass);
-        
+
         this.tableView = tableView;
         tableView.setUserData(this);
         this.tableRowClass = tableRowClass;
-        
+
         tableView.setRowFactory(new Callback<TableView, TableRow>() {
             @Override
             public TableRow call(TableView tv) {
@@ -80,18 +84,21 @@ public class BindingTableView implements BindForm {
                 return tableRow;
             }
         });
-        
-        final ObservableList<TableColumn> columns = tableView.getColumns();
+
+        final List<TableColumn> leafColumns = getLeafColumns(tableView);
         final BindingTableRow tempRow = Cdi.get(tableRowClass);
         final Set<String> columnIds = new HashSet<>();
-        
-        for (int i = 0; i < columns.size(); i++) {
-            final TableColumn column = columns.get(i);
-            
+
+        log.debug("Processing columns of TableView {}, total leaf columns: {}", tableView.getId(), leafColumns.size());
+
+        for (int i = 0; i < leafColumns.size(); i++) {
+            final TableColumn column = leafColumns.get(i);
+            log.debug("Processing column #{} id={}", i, column.getId());
+
             if (column.getId() != null) {
                 columnIds.add(column.getId());
                 Node node = tempRow.getNode(column.getId());
-                
+
                 if (node != null) {
                     column.setCellFactory(new ControlTableCellFactory() {
                         @Override
@@ -104,20 +111,23 @@ public class BindingTableView implements BindForm {
                     column.setCellValueFactory(new Callback<CellDataFeatures, ObservableValue>() {
                         @Override
                         public ObservableValue call(CellDataFeatures features) {
-                            return new ReadOnlyObjectWrapper<>(tempRow.getModelValue(features.getValue(), column.getId()));
+                            return new ReadOnlyObjectWrapper<>(
+                                    tempRow.getModelValue(features.getValue(), column.getId()));
                         }
                     });
                 }
             }
         }
-        
+
         final Collection<String> missingIds = CollectionUtils.subtract(tempRow.getColumnIds(), columnIds);
-        
+
         // If there are BindTableColumn id's defined but no matching id in a TableColumn definition, throw an error.
-        
+
         Validate.validState(missingIds.isEmpty(),
-                "There are id's defined in the BindingTableRow without a corresponding TableColumn id: ", missingIds);
-        
+                "There are id's defined in the BindingTableRow [%s] of TableView [%s] without a corresponding "
+                + "leaf TableColumn id: %s. Available leaf TableColumn ids are: %s",
+                tableRowClass.getSimpleName(), tableView.getId(), missingIds, columnIds);
+
         userData.addListener(new InvalidationListener() {
             @Override
             public void invalidated(Observable o) {
@@ -129,7 +139,6 @@ public class BindingTableView implements BindForm {
     }
 
     //== BindForm =====================================================================================================
-    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -142,14 +151,14 @@ public class BindingTableView implements BindForm {
         if (parentBindForm != null) {
             parentBindForm.bindFromModelExcludingNode(excludeNode);
         }
-        
+
         for (BindingTableRow tableRow : tableRows) {
             if (excludeNode != tableRow) {
                 tableRow.bindFromModel();
             }
         }
     }
-    
+
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
@@ -206,18 +215,17 @@ public class BindingTableView implements BindForm {
     public ObjectProperty userDataProperty() {
         return userData;
     }
-    
+
     public Object getUserData() {
         return userData.get();
     }
-    
+
     @SuppressWarnings("unchecked")
     public void setUserData(Object userData) {
         this.userData.set(userData);
     }
-    
+
     //== private methods ==============================================================================================
-    
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
         tableValids.add(tableRow.formValidProperty());
@@ -227,5 +235,45 @@ public class BindingTableView implements BindForm {
         formValid.unbind();
         formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
         validations.rebind(tableRows);
+    }
+
+    /**
+     * Gets all the leaf columns of a table view.
+     *
+     * @param tableView the table view
+     * @return the leaf columns
+     */
+    private static List<TableColumn> getLeafColumns(TableView tableView) {
+        List<TableColumn> ret = new ArrayList<>();
+        for (TableColumn tc : (List<TableColumn>)tableView.getColumns()) {
+            List<TableColumn> leafs = getLeafColumns(tc);
+            ret.addAll(leafs);
+        }
+        return ret;
+    }
+
+    /**
+     * Gets all leaf columns for a given grouping column or if the column passed is a leaf column itself it returns a
+     * list with the given column.
+     *
+     * @param tc the table column
+     * @return all leaf columns or <code>tc</code> only if <code>tc</code> is a leaf column itsel
+     */
+    private static List<TableColumn> getLeafColumns(TableColumn tc) {
+
+        List<TableColumn> ret = new ArrayList<>();
+        if (tc.getColumns().isEmpty()) {
+            ret.add(tc);
+        } else {
+            for (Object child : tc.getColumns()) {
+                ret.addAll(getLeafColumns((TableColumn)child));
+            }
+        }
+        if (log.isDebugEnabled()) {
+            if (ret.size() > 1) {
+                log.debug("leaf colums of {}: {}", tc.getId(), ret.size());
+            }
+        }
+        return ret;
     }
 }
