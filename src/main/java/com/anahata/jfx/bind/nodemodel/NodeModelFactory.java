@@ -18,9 +18,9 @@ import org.apache.commons.lang3.Validate;
  */
 public class NodeModelFactory {
     private static final Map<Class<?>, Class<? extends NodeModel>> DEFAULT_MODELS = new HashMap<>();
-    
+
     private static final Map<Class<?>, Class<? extends NodeModel>> USER_MODELS = new HashMap<>();
-    
+
     static {
         DEFAULT_MODELS.put(TextField.class, TextInputControlNodeModel.class);
         DEFAULT_MODELS.put(TextArea.class, TextInputControlNodeModel.class);
@@ -36,12 +36,13 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
+        DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
     }
-    
+
     /**
      * Register a custom NodeModel.
-     * 
-     * @param nodeClass The node class it applies to.
+     *
+     * @param nodeClass      The node class it applies to.
      * @param nodeModelClass The NodeModel implementation.
      * @throws NullPointerException If any arg is null.
      */
@@ -50,30 +51,30 @@ public class NodeModelFactory {
         Validate.notNull(nodeModelClass);
         USER_MODELS.put(nodeClass, nodeModelClass);
     }
-    
+
     /**
      * Get a node model for the given node.
-     * 
+     *
      * @param node The node.
      * @return The node model. This will be null if there is none.
      */
     public static NodeModel getNodeModel(Object node) {
         // A node can implement NodeModel. In this case, return itself.
-        
+
         if (node instanceof NodeModel) {
             return (NodeModel)node;
         }
-        
+
         Class<? extends NodeModel> modelClass = USER_MODELS.get(node.getClass());
-        
+
         if (modelClass == null) {
             modelClass = DEFAULT_MODELS.get(node.getClass());
         }
-        
+
         if (modelClass == null && node instanceof Property) {
             modelClass = PropertyNodeModel.class;
         }
-        
+
         Validate.isTrue(modelClass != null, "Could not get a model class for node class %s", node.getClass());
         return ReflectionUtils.getInstance(modelClass, node);
     }
