@@ -7,27 +7,17 @@ import javafx.beans.property.BooleanProperty;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public interface BindForm {
-    /**
-     * A property indicating if the form is valid.
-     * 
-     * @return The form valid property.
-     */
-    BooleanProperty formValidProperty();
+public interface BindForm extends Validations {
+    //== general ======================================================================================================
     
     /**
-     * A property indicating if the form has been modified.
+     * Set the parent BindForm.
      * 
-     * @return The form modified property.
+     * @param parentBindForm The parent BindForm.
      */
-    BooleanProperty formModifiedProperty();
+    void setParentBindForm(BindForm parentBindForm);
     
-    /**
-     * Validate the full state of the bean.
-     * 
-     * @param publishError Set to true to display validation errors on fields, false not to.
-     */
-    void validate(boolean publishError);
+    //== binding ======================================================================================================
     
     /**
      * Bind all fields from the model to the UI.
@@ -42,10 +32,27 @@ public interface BindForm {
      */
     void bindFromModelExcludingNode(Object node);
     
+    //== validation ===================================================================================================
+    
     /**
-     * Set the parent binder.
+     * Validate the full state of the bean.
      * 
-     * @param parentBindForm The parent binder. Optional, if null it is the top level binder.
+     * @param publishError Set to true to display validation errors on fields, false not to.
+     * @param excludeNodes Optional list of nodes to be excluded from validation.
      */
-    void setParentBindForm(BindForm parentBindForm);
+    void validate(boolean publishError, Object... excludeNodes);
+    
+    /**
+     * A property indicating if the form is valid.
+     * 
+     * @return The form valid property.
+     */
+    BooleanProperty formValidProperty();
+    
+    /**
+     * A property indicating if the form has been modified.
+     * 
+     * @return The form modified property.
+     */
+    BooleanProperty formModifiedProperty();
 }

@@ -1,6 +1,8 @@
 package com.anahata.jfx.bind.table;
 
 import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.bind.BindUtils;
+import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.scene.control.ControlTableCellFactory;
@@ -11,7 +13,6 @@ import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
-import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellDataFeatures;
@@ -38,7 +39,7 @@ public class BindingTableView implements BindForm {
     private Class<? extends BindingTableRow> tableRowClass;
 
     @Getter
-    private List<BindingTableRow> tableRows;
+    private final List<BindingTableRow> tableRows = new ArrayList<>();
 
     private List<BooleanExpression> tableValids = new ArrayList<>();
 
@@ -48,18 +49,21 @@ public class BindingTableView implements BindForm {
      * Whether the form can be saved.
      */
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
-
+    
     /**
      * Has the form been modified.
      */
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
 
     @Setter
-    private BindForm parentBindForm = null;
+    private BindForm parentBindForm;
 
     private ObjectProperty userData = new SimpleObjectProperty();
 
+    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
+    
     //== initialization ===============================================================================================
+    
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
         Validate.notNull(tableView);
@@ -70,7 +74,6 @@ public class BindingTableView implements BindForm {
         this.tableView = tableView;
         tableView.setUserData(this);
         this.tableRowClass = tableRowClass;
-        this.tableRows = new ArrayList<>();
 
         tableView.setRowFactory(new Callback<TableView, TableRow>() {
             @Override
@@ -135,24 +138,8 @@ public class BindingTableView implements BindForm {
         });
     }
 
-    //== public methods ===============================================================================================
-    @Override
-    public BooleanProperty formValidProperty() {
-        return formValid;
-    }
-
-    @Override
-    public BooleanProperty formModifiedProperty() {
-        return formModified;
-    }
-
-    @Override
-    public void validate(boolean publishError) {
-        for (BindingTableRow tableRow : tableRows) {
-            tableRow.validate(publishError);
-        }
-    }
-
+    //== BindForm =====================================================================================================
+    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -163,7 +150,7 @@ public class BindingTableView implements BindForm {
     @Override
     public void bindFromModelExcludingNode(Object excludeNode) {
         if (parentBindForm != null) {
-            parentBindForm.bindFromModelExcludingNode(this);
+            parentBindForm.bindFromModelExcludingNode(excludeNode);
         }
 
         for (BindingTableRow tableRow : tableRows) {
@@ -171,6 +158,59 @@ public class BindingTableView implements BindForm {
                 tableRow.bindFromModel();
             }
         }
+    }
+
+    @Override
+    public void validate(boolean publishError, Object... excludeNodes) {
+        Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
+        
+        for (BindingTableRow tableRow : tableRows) {
+            if (!excluded.contains(tableRow)) {
+                tableRow.validate(publishError, excludeNodes);
+            }
+        }
+    }
+
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+
+    //== Validations ==================================================================================================
+    
+    @Override
+    public void addValidationGroup(Class<?> validationGroup) {
+        validations.addValidationGroup(validationGroup);
+    }
+
+    @Override
+    public void removeValidationGroup(Class<?> validationGroup) {
+        validations.removeValidationGroup(validationGroup);
+    }
+
+    @Override
+    public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
+        return validations.getFormValidProperty(validationGroup);
+    }
+
+    @Override
+    public void setValid(String propertyName, Class<?> validationGroup) {
+        validations.setValid(propertyName, validationGroup);
+    }
+
+    @Override
+    public void setInvalid(String propertyName, Class<?> validationGroup) {
+        validations.setInvalid(propertyName, validationGroup);
+    }
+
+    @Override
+    public Set<Class<?>> getValidations() {
+        return validations.getValidations();
     }
 
     public ObjectProperty userDataProperty() {
@@ -187,14 +227,16 @@ public class BindingTableView implements BindForm {
     }
 
     //== private methods ==============================================================================================
+    
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
         tableValids.add(tableRow.formValidProperty());
         tableModifieds.add(tableRow.formModifiedProperty());
-        formValid.unbind();
         formModified.unbind();
-        formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
         formModified.bind(new BooleanArrayBinding(BindingMode.OR, tableModifieds));
+        formValid.unbind();
+        formValid.bind(new BooleanArrayBinding(BindingMode.AND, tableValids));
+        validations.rebind(tableRows);
     }
 
     /**
@@ -203,8 +245,10 @@ public class BindingTableView implements BindForm {
      * @param tableView the table view
      * @return the leaf columns
      */
+    @SuppressWarnings("unchecked")
     private static List<TableColumn> getLeafColumns(TableView tableView) {
         List<TableColumn> ret = new ArrayList<>();
+        
         for (TableColumn tc : (List<TableColumn>)tableView.getColumns()) {
             List<TableColumn> leafs = getLeafColumns(tc);
             ret.addAll(leafs);
@@ -220,8 +264,8 @@ public class BindingTableView implements BindForm {
      * @return all leaf columns or <code>tc</code> only if <code>tc</code> is a leaf column itsel
      */
     private static List<TableColumn> getLeafColumns(TableColumn tc) {
-
         List<TableColumn> ret = new ArrayList<>();
+        
         if (tc.getColumns().isEmpty()) {
             ret.add(tc);
         } else {
@@ -229,11 +273,13 @@ public class BindingTableView implements BindForm {
                 ret.addAll(getLeafColumns((TableColumn)child));
             }
         }
+        
         if (log.isDebugEnabled()) {
             if (ret.size() > 1) {
                 log.debug("leaf colums of {}: {}", tc.getId(), ret.size());
             }
         }
+        
         return ret;
     }
 }

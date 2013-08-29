@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import javafx.scene.control.TableRow;
@@ -55,6 +56,8 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     /** For each column, a property path for fetching the value. */
     private Map<String, String> columnFields = new HashMap<>();
     
+    private Map<Class<?>, BooleanProperty> valids = new HashMap<>();
+    
     //== initialization ===============================================================================================
     
     @PostConstruct
@@ -93,7 +96,27 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         }
     }
 
-    //== public methods ===============================================================================================
+    //== BindForm =====================================================================================================
+    
+    @Override
+    public void setParentBindForm(BindForm parentBindForm) {
+        binder.setParentBindForm(parentBindForm);
+    }
+    
+    @Override
+    public void bindFromModel() {
+        binder.bindFromModel();
+    }
+    
+    @Override
+    public void bindFromModelExcludingNode(Object node) {
+        binder.bindFromModelExcludingNode(node);
+    }
+
+    @Override
+    public void validate(boolean publishError, Object... excludeNodes) {
+        binder.validate(publishError, excludeNodes);
+    }
     
     @Override
     public BooleanProperty formValidProperty() {
@@ -105,26 +128,54 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return formModified;
     }
     
-    @Override
-    public void validate(boolean publishError) {
-        binder.validate(publishError);
-    }
+    //== Validations ==================================================================================================
     
     @Override
-    public void bindFromModel() {
-        binder.bindFromModel();
-    }
-    
-    @Override
-    public void setParentBindForm(BindForm parentBindForm) {
-        binder.setParentBindForm(parentBindForm);
-    }
-    
-    @Override
-    public void bindFromModelExcludingNode(Object node) {
-        binder.bindFromModelExcludingNode(node);
+    public void addValidationGroup(Class<?> validationGroup) {
+        binder.addValidationGroup(validationGroup);
+        
+        if (!valids.containsKey(validationGroup)) {
+            final SimpleBooleanProperty valid = new SimpleBooleanProperty(true);
+            valids.put(validationGroup, valid);
+            valid.bind(binder.getFormValidProperty(validationGroup).or(hasValue.not()));
+        }
     }
 
+    @Override
+    public void removeValidationGroup(Class<?> validationGroup) {
+        binder.removeValidationGroup(validationGroup);
+        
+        if (valids.containsKey(validationGroup)) {
+            valids.get(validationGroup).unbind();
+            valids.remove(validationGroup);
+        }
+    }
+    
+    @Override
+    public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
+        Validate.notNull(validationGroup);
+        Validate.validState(valids.containsKey(validationGroup),
+                "The validation group %s has not been set in this class", validationGroup.getSimpleName());
+        return valids.get(validationGroup);
+    }
+
+    @Override
+    public void setValid(String propertyName, Class<?> validationGroup) {
+        binder.setValid(propertyName, validationGroup);
+    }
+
+    @Override
+    public void setInvalid(String propertyName, Class<?> validationGroup) {
+        binder.setInvalid(propertyName, validationGroup);
+    }
+
+    @Override
+    public Set<Class<?>> getValidations() {
+        return binder.getValidations();
+    }
+    
+    //== public methods ===============================================================================================
+    
     /**
      * Determine if this row has a value.
      * 

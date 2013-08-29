@@ -15,7 +15,7 @@ import org.apache.commons.lang3.Validate;
 public class BooleanArrayBinding extends BooleanBinding {
     private BindingMode bindingMode;
     
-    private List<BooleanExpression> booleans;
+    private List<? extends BooleanExpression> booleans;
     
     /**
      * Construct with booleans to bind to.
@@ -24,7 +24,7 @@ public class BooleanArrayBinding extends BooleanBinding {
      * @param booleans The booleans.
      * @throws NullPointerException If bindingMode is null.
      */
-    public BooleanArrayBinding(BindingMode bindingMode, BooleanExpression... booleans) {
+    public <T extends BooleanExpression> BooleanArrayBinding(BindingMode bindingMode, T... booleans) {
         Validate.notNull(bindingMode);
         this.bindingMode = bindingMode;
         
@@ -42,7 +42,7 @@ public class BooleanArrayBinding extends BooleanBinding {
      * @param booleans The booleans.
      * @throws NullPointerException If bindingMode is null.
      */
-    public BooleanArrayBinding(BindingMode bindingMode, List<BooleanExpression> booleans) {
+    public BooleanArrayBinding(BindingMode bindingMode, List<? extends BooleanExpression> booleans) {
         Validate.notNull(bindingMode);
         this.bindingMode = bindingMode;
         

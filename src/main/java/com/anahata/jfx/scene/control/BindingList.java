@@ -1,15 +1,19 @@
 package com.anahata.jfx.scene.control;
 
-import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.bind.BindUtils;
+import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
@@ -33,6 +37,9 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         implements BindForm, NodeModel<BindingList, SimpleListProperty<M>> {
     //== attributes ===================================================================================================
     
+    @Setter
+    private BindForm parentBindForm;
+    
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
 
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
@@ -49,8 +56,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Setter
     private boolean autoFocus = true;
     
-    @Setter
-    private BindForm parentBindForm = null;
+    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
     //== constructor ==================================================================================================
     
@@ -93,24 +99,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         items.add(createModel());
     }
 
-    @Override
-    public BooleanProperty formValidProperty() {
-        return formValid;
-    }
-
-    @Override
-    public BooleanProperty formModifiedProperty() {
-        return formModified;
-    }
-
-    @Override
-    public void validate(boolean publishError) {
-        for (Node node : getChildren()) {
-            @SuppressWarnings("unchecked")
-            final C control = (C)node;
-            control.validate(publishError);
-        }
-    }
+    //== BindForm =====================================================================================================
     
     @Override
     public void bindFromModel() {
@@ -124,19 +113,72 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Override
     public void bindFromModelExcludingNode(Object excludeNode) {
         if (parentBindForm != null) {
-            parentBindForm.bindFromModelExcludingNode(this);
+            parentBindForm.bindFromModelExcludingNode(excludeNode);
         }
         
-        for (Node node : getChildren()) {
-            Object controller = node instanceof DelegatingControl ? ((DelegatingControl)node).getController() : null;
-            
-            if (excludeNode != controller && excludeNode != node) {
-                @SuppressWarnings("unchecked")
-                final C control = (C)node;
+        Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
+        
+        for (C control : getChildItems()) {
+            if (!excluded.contains(control)) {
                 control.bindFromModelExcludingNode(excludeNode);
             }
         }
     }
+    
+    @Override
+    public void validate(boolean publishError, Object... excludeNodes) {
+        Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
+        
+        for (C control : getChildItems()) {
+            if (!excluded.contains(control)) {
+                control.validate(publishError, excludeNodes);
+            }
+        }
+    }
+    
+    @Override
+    public BooleanProperty formValidProperty() {
+        return formValid;
+    }
+
+    @Override
+    public BooleanProperty formModifiedProperty() {
+        return formModified;
+    }
+
+    //== Validations ==================================================================================================
+    
+    @Override
+    public void addValidationGroup(Class<?> validationGroup) {
+        validations.addValidationGroup(validationGroup);
+    }
+
+    @Override
+    public void removeValidationGroup(Class<?> validationGroup) {
+        validations.removeValidationGroup(validationGroup);
+    }
+
+    @Override
+    public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
+        return validations.getFormValidProperty(validationGroup);
+    }
+
+    @Override
+    public void setValid(String propertyName, Class<?> validationGroup) {
+        validations.setValid(propertyName, validationGroup);
+    }
+
+    @Override
+    public void setInvalid(String propertyName, Class<?> validationGroup) {
+        validations.setInvalid(propertyName, validationGroup);
+    }
+
+    @Override
+    public Set<Class<?>> getValidations() {
+        return validations.getValidations();
+    }
+    
+    //== NodeModel ====================================================================================================
     
     @Override
     @SuppressWarnings("unchecked")
@@ -190,12 +232,20 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     //== private methods ==============================================================================================
     
+    @SuppressWarnings("unchecked")
+    private List<C> getChildItems() {
+        List<?> childItems = getChildren();
+        return (List<C>)childItems;
+    }
+    
     private void rebind() {
         final ObservableList<Node> children = getChildren();
         final int arraySize = children.size();
         final BooleanExpression[] validArray = new BooleanExpression[arraySize];
         final BooleanExpression[] modifiedArray = new BooleanExpression[arraySize];
-
+        
+        validations.rebind(getChildItems());
+        
         for (int i = 0; i < arraySize; i++) {
             @SuppressWarnings("unchecked")
             C control = (C)children.get(i);
@@ -223,23 +273,19 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
     
     private void removeChild(M modelValue) {
-        for (Node node : getChildren()) {
-            @SuppressWarnings("unchecked")
-            final C control = (C)node;
+        for (C control : getChildItems()) {
             M controlValue = getModelValue(control);
             
             if (ObjectUtils.equals(modelValue, controlValue)) {
                 unbind(control);
-                getChildren().remove(node);
+                getChildren().remove(control);
                 break;
             }
         }
     }
     
     private void bindFromModelChild(M modelValue) {
-        for (Node node : getChildren()) {
-            @SuppressWarnings("unchecked")
-            final C control = (C)node;
+        for (C control : getChildItems()) {
             M controlValue = getModelValue(control);
             
             if (ObjectUtils.equals(modelValue, controlValue)) {

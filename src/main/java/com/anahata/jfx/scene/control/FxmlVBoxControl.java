@@ -6,7 +6,9 @@ import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.BindingController;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
+import java.util.Set;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.VBox;
 import lombok.Getter;
@@ -40,6 +42,18 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
         }
     }
     
+    //== BindForm =====================================================================================================
+    
+    @Override
+    public void setParentBindForm(BindForm parentBindForm) {
+        controller.getBinder().setParentBindForm(parentBindForm);
+    }
+    
+    @Override
+    public void validate(boolean publishError, Object... excludeNodes) {
+        controller.getBinder().validate(publishError, excludeNodes);
+    }
+    
     @Override
     public BooleanProperty formValidProperty() {
         return controller.getBinder().formValidProperty();
@@ -51,22 +65,44 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     }
 
     @Override
-    public void validate(boolean publishError) {
-        controller.getBinder().validate(publishError);
-    }
-    
-    @Override
     public void bindFromModel() {
         controller.getBinder().bindFromModel();
     }
     
     @Override
-    public void setParentBindForm(BindForm parentBindForm) {
-        controller.getBinder().setParentBindForm(parentBindForm);
+    public void bindFromModelExcludingNode(Object node) {
+        controller.getBinder().bindFromModelExcludingNode(node);
+    }
+
+    //== Validations ==================================================================================================
+    
+    @Override
+    public void addValidationGroup(Class<?> validationGroup) {
+        controller.getBinder().addValidationGroup(validationGroup);
     }
 
     @Override
-    public void bindFromModelExcludingNode(Object node) {
-        controller.getBinder().bindFromModelExcludingNode(node);
+    public void removeValidationGroup(Class<?> validationGroup) {
+        controller.getBinder().removeValidationGroup(validationGroup);
+    }
+
+    @Override
+    public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
+        return controller.getBinder().getFormValidProperty(validationGroup);
+    }
+
+    @Override
+    public void setValid(String propertyName, Class<?> validationGroup) {
+        controller.getBinder().setValid(propertyName, validationGroup);
+    }
+
+    @Override
+    public void setInvalid(String propertyName, Class<?> validationGroup) {
+        controller.getBinder().setInvalid(propertyName, validationGroup);
+    }
+
+    @Override
+    public Set<Class<?>> getValidations() {
+        return controller.getBinder().getValidations();
     }
 }
