@@ -1,8 +1,10 @@
 package com.anahata.jfx.bind;
 
 import com.anahata.jfx.bind.table.BindTable;
+import com.anahata.jfx.bind.table.BindTableColumn;
 import com.anahata.jfx.bind.table.BindingTableRow;
 import com.anahata.jfx.message.GrowlParent;
+import com.anahata.test.javafx.JavaFXJUnit4ClassRunner;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import com.anahata.util.metamodel.MetaModel;
@@ -12,10 +14,13 @@ import java.util.List;
 import java.util.Properties;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.scene.Group;
+import javafx.scene.Scene;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
 import javax.annotation.PostConstruct;
 import javax.enterprise.inject.Produces;
 import javax.inject.Inject;
@@ -27,12 +32,14 @@ import javax.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test validation group processing.
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@RunWith(JavaFXJUnit4ClassRunner.class)
 public class ValidationGroupTest {
     @Test
     public void testValidation() {
@@ -56,10 +63,16 @@ public class ValidationGroupTest {
         public void postConstruct() {
             // UI.
             
+            Stage stage = new Stage();
+            Group root = new Group();
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            root.getChildren().add(name);
             addresses = new TableView<>();
             TableColumn<Address, String> tc = new TableColumn<>();
             tc.setId("address");
             addresses.getColumns().add(tc);
+            root.getChildren().add(addresses);
             
             // Model.
             
@@ -73,11 +86,16 @@ public class ValidationGroupTest {
             
             binder.init(this);
             person.set(p);
+            
+            // Force a render without displaying any UI.
+            
+            scene.snapshot(null);
         }
     }
     
     public static class AddressRow extends BindingTableRow<Address> {
         @Bind(property = Address_mm.address.class)
+        @BindTableColumn(id = "address")
         private TextField address = new TextField();
         
         @BindModel(autoBind = false)
