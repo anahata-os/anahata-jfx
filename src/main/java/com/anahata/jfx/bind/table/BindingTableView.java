@@ -13,7 +13,6 @@ import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
-import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellDataFeatures;
@@ -64,6 +63,7 @@ public class BindingTableView implements BindForm {
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
     //== initialization ===============================================================================================
+    
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
         Validate.notNull(tableView);
@@ -139,6 +139,7 @@ public class BindingTableView implements BindForm {
     }
 
     //== BindForm =====================================================================================================
+    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -226,6 +227,7 @@ public class BindingTableView implements BindForm {
     }
 
     //== private methods ==============================================================================================
+    
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
         tableValids.add(tableRow.formValidProperty());
@@ -243,8 +245,10 @@ public class BindingTableView implements BindForm {
      * @param tableView the table view
      * @return the leaf columns
      */
+    @SuppressWarnings("unchecked")
     private static List<TableColumn> getLeafColumns(TableView tableView) {
         List<TableColumn> ret = new ArrayList<>();
+        
         for (TableColumn tc : (List<TableColumn>)tableView.getColumns()) {
             List<TableColumn> leafs = getLeafColumns(tc);
             ret.addAll(leafs);
@@ -260,8 +264,8 @@ public class BindingTableView implements BindForm {
      * @return all leaf columns or <code>tc</code> only if <code>tc</code> is a leaf column itsel
      */
     private static List<TableColumn> getLeafColumns(TableColumn tc) {
-
         List<TableColumn> ret = new ArrayList<>();
+        
         if (tc.getColumns().isEmpty()) {
             ret.add(tc);
         } else {
@@ -269,11 +273,13 @@ public class BindingTableView implements BindForm {
                 ret.addAll(getLeafColumns((TableColumn)child));
             }
         }
+        
         if (log.isDebugEnabled()) {
             if (ret.size() > 1) {
                 log.debug("leaf colums of {}: {}", tc.getId(), ret.size());
             }
         }
+        
         return ret;
     }
 }
