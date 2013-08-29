@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration scan="true" debug="false">
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%date  %-25.-25thread  %-5level  %-50.50logger{50}  %message%n</pattern>
+        </encoder>
+    </appender>
+    
+    <logger name="org.apache.commons" level="INFO" />
+    <logger name="org.jboss.weld" level="INFO" />
+    <logger name="org.hibernate.validator" level="INFO" />
+    
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>

@@ -1,7 +1,7 @@
 package com.anahata.jfx.scene.control;
 
 import com.anahata.util.cdi.Cdi;
-import com.anahata.util.config.internal.JavaFXConfig;
+import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.jfx.ImageUtils;
 import com.anahata.util.model.Activatable;
 import java.util.ArrayList;

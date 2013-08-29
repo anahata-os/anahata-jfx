@@ -1,6 +1,6 @@
 package com.anahata.jfx.message;
 
-import com.anahata.util.config.internal.JavaFXConfig;
+import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessage.Severity;
 import java.util.HashSet;
