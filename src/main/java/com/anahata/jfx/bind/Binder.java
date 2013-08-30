@@ -1,6 +1,5 @@
 package com.anahata.jfx.bind;
 
-import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
@@ -373,7 +372,7 @@ public class Binder implements BindForm {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
         
         for (Binding binding : bindings) {
-            if (!excluded.contains(binding)) {
+            if (!excluded.contains(binding.getNode())) {
                 binding.validate(publishError);
             }
         }
@@ -388,13 +387,13 @@ public class Binder implements BindForm {
     @Override
     public void bindFromModelExcludingNode(Object node) {
         log.debug("bindFromModelExcludingNode node={}", node);
-        
         Validate.notNull(node);
+        
+        Set<Object> excluded = BindUtils.getAllControllers(node);
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
-        Object dc = node instanceof DelegatingControl ? ((DelegatingControl)node).getController() : null;
         
         for (Binding binding : bindings) {
-            if (!node.equals(binding.getNode()) && node != dc) {
+            if (!excluded.contains(binding.getNode())) {
                 binding.bindFromModel();
             }
         }

@@ -1,6 +1,7 @@
 package com.anahata.jfx.bind;
 
 import com.anahata.jfx.DelegatingControl;
+import com.anahata.jfx.bind.table.BindingTableView;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -53,6 +54,14 @@ public class BindUtils {
             if (object instanceof DelegatingControl) {
                 DelegatingControl dc = (DelegatingControl)object;
                 controllers.add(dc.getController());
+            }
+            
+            if (object instanceof TableView) {
+                TableView tv = (TableView)object;
+                
+                if (tv.getUserData() != null && tv.getUserData() instanceof BindingTableView) {
+                    controllers.add(tv.getUserData());
+                }
             }
         }
         

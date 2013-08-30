@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Properties;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.TableColumn;
@@ -63,9 +65,23 @@ public class ValidationGroupTest {
         }
         
         controller.refresh();
+        assertFalse(controller.binder.getFormValidProperty(TestValidationGroup.class).get());
+        
+        BindingTableView btv2 = (BindingTableView)controller.addressLines.getUserData();
+        
+        for (BindingTableRow btr : btv2.getTableRows()) {
+            if (btr.isHasValue()) {
+                AddressLineRow alr = (AddressLineRow)btr;
+                alr.line.setText("Valid address");
+            }
+        }
+        
+        controller.refresh();
         assertTrue(controller.binder.getFormValidProperty(TestValidationGroup.class).get());
     }
-
+    
+    //== ui classes ===================================================================================================
+    
     public static class Controller {
         @Inject
         private Binder binder;
@@ -78,12 +94,14 @@ public class ValidationGroupTest {
         @BindTable(property = Person_mm.addresses.class, tableRow = AddressRow.class)
         private TableView<Address> addresses;
         
+        @BindTable(property = Address_mm.lines.class, tableRow = AddressLineRow.class)
+        private TableView<AddressLine> addressLines;
+        
         @BindModel
         private ObjectProperty<Person> person = new SimpleObjectProperty<>();
         
-        private Person personModel;
-        
-        private Address addressModel;
+        @BindModel(autoBind = false)
+        private ObjectProperty<Address> address = new SimpleObjectProperty<>();
         
         @PostConstruct
         public void postConstruct() {
@@ -94,25 +112,43 @@ public class ValidationGroupTest {
             scene = new Scene(root);
             stage.setScene(scene);
             root.getChildren().add(name);
+            
             addresses = new TableView<>();
-            TableColumn<Address, String> tc = new TableColumn<>();
-            tc.setId("address");
-            addresses.getColumns().add(tc);
+            TableColumn<Address, String> tc1 = new TableColumn<>();
+            tc1.setId("address");
+            addresses.getColumns().add(tc1);
             root.getChildren().add(addresses);
+            
+            addressLines = new TableView<>();
+            TableColumn<AddressLine, String> tc2 = new TableColumn<>();
+            tc2.setId("line");
+            addressLines.getColumns().add(tc2);
+            root.getChildren().add(addressLines);
+            
+            addresses.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<Address>() {
+                @Override
+                public void changed(ObservableValue<? extends Address> ov, Address oldValue, Address newValue) {
+                    address.set(newValue);
+                }
+            });
             
             // Model.
             
-            personModel = new Person();
-            personModel.setName("Unit Test");
-            addressModel = new Address();
-            addressModel.setAddress("Fail");
-            personModel.getAddresses().add(addressModel);
+            Person p = new Person();
+            p.setName("Unit Test");
+            Address a = new Address();
+            a.setAddress("Fail");
+            p.getAddresses().add(a);
+            AddressLine al = new AddressLine();
+            al.setLine("Fail");
+            a.getLines().add(al);
             
             // Bind.
             
             binder.init(this);
             binder.addValidationGroup(TestValidationGroup.class);
-            person.set(personModel);
+            person.set(p);
+            address.set(a);
             
             // Force a render without displaying any UI.
             
@@ -138,6 +174,22 @@ public class ValidationGroupTest {
         }
     }
     
+    public static class AddressLineRow extends BindingTableRow<AddressLine> {
+        @Bind(property = AddressLine_mm.line.class)
+        @BindTableColumn(id = "line")
+        private TextField line = new TextField();
+        
+        @BindModel(autoBind = false)
+        private ObjectProperty<AddressLine> model = new SimpleObjectProperty<>();
+        
+        @Override
+        public ObjectProperty<AddressLine> modelProperty() {
+            return model;
+        }
+    }
+    
+    //== model classes ================================================================================================
+    
     @Getter
     @Setter
     public static class Person {
@@ -155,7 +207,24 @@ public class ValidationGroupTest {
         @NotNull
         @Size(min = 5, groups = TestValidationGroup.class)
         private String address;
+        
+        @Valid
+        private List<AddressLine> lines = new ArrayList<>();
     }
+    
+    @ToString
+    @Getter
+    @Setter
+    public static class AddressLine {
+        @NotNull
+        @Size(min = 5, groups = TestValidationGroup.class)
+        private String line;
+    }
+    
+    public interface TestValidationGroup {
+    }
+    
+    //== metamodel classes ============================================================================================
     
     public static class Person_mm extends MetaModel {
         public static final Person_mm INSTANCE = new Person_mm();
@@ -195,7 +264,33 @@ public class ValidationGroupTest {
                 super(Address.class, String.class, "address");
             }
         }
+        
+        public static class lines extends MetaModelProperty {
+            public static final Address_mm.lines INSTANCE = new Address_mm.lines();
+            
+            public lines() {
+                super(Address.class, List.class, "lines");
+            }
+        }
     }
+    
+    public static class AddressLine_mm extends MetaModel {
+        public static final AddressLine_mm INSTANCE = new AddressLine_mm();
+        
+        public AddressLine_mm() {
+            super(AddressLine_mm.class);
+        }
+        
+        public static class line extends MetaModelProperty {
+            public static final AddressLine_mm.line INSTANCE = new AddressLine_mm.line();
+            
+            public line() {
+                super(AddressLine.class, String.class, "line");
+            }
+        }
+    }
+    
+    //== architecture classes =========================================================================================
     
     public static class TestGrowlProducer {
         @Produces
@@ -220,8 +315,5 @@ public class ValidationGroupTest {
             ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
             return factory.getValidator();
         }
-    }
-    
-    public interface TestValidationGroup {
     }
 }
