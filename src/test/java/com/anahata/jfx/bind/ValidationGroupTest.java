@@ -3,9 +3,9 @@ package com.anahata.jfx.bind;
 import com.anahata.jfx.bind.table.BindTable;
 import com.anahata.jfx.bind.table.BindTableColumn;
 import com.anahata.jfx.bind.table.BindingTableRow;
+import com.anahata.jfx.bind.table.BindingTableView;
 import com.anahata.jfx.message.GrowlParent;
-import com.anahata.test.javafx.JavaFXJUnit4ClassRunner;
-import com.anahata.util.cdi.Cdi;
+import com.anahata.test.runner.JavaFxCdiRunner;
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import com.anahata.util.metamodel.MetaModel;
 import com.anahata.util.metamodel.MetaModelProperty;
@@ -22,8 +22,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javax.annotation.PostConstruct;
+import javax.enterprise.inject.Instance;
 import javax.enterprise.inject.Produces;
 import javax.inject.Inject;
+import javax.validation.Valid;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -31,24 +33,44 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
 
 /**
  * Test validation group processing.
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-@RunWith(JavaFXJUnit4ClassRunner.class)
+@RunWith(JavaFxCdiRunner.class)
 public class ValidationGroupTest {
+    @Inject
+    private Instance<Controller> controllerFactory;
+    
     @Test
     public void testValidation() {
-        Controller controller = Cdi.get(Controller.class);
+        Controller controller = controllerFactory.get();
+        assertTrue(controller.binder.formValidProperty().get());
+        assertFalse(controller.binder.getFormValidProperty(TestValidationGroup.class).get());
+        BindingTableView btv = (BindingTableView)controller.addresses.getUserData();
+        
+        for (BindingTableRow btr : btv.getTableRows()) {
+            if (btr.isHasValue()) {
+                AddressRow ar = (AddressRow)btr;
+                ar.address.setText("Valid address");
+            }
+        }
+        
+        controller.refresh();
+        assertTrue(controller.binder.getFormValidProperty(TestValidationGroup.class).get());
     }
 
     public static class Controller {
         @Inject
         private Binder binder;
+        
+        private Scene scene;
         
         @Bind(property = Person_mm.name.class)
         private TextField name = new TextField();
@@ -59,13 +81,17 @@ public class ValidationGroupTest {
         @BindModel
         private ObjectProperty<Person> person = new SimpleObjectProperty<>();
         
+        private Person personModel;
+        
+        private Address addressModel;
+        
         @PostConstruct
         public void postConstruct() {
             // UI.
             
             Stage stage = new Stage();
             Group root = new Group();
-            Scene scene = new Scene(root);
+            scene = new Scene(root);
             stage.setScene(scene);
             root.getChildren().add(name);
             addresses = new TableView<>();
@@ -76,19 +102,24 @@ public class ValidationGroupTest {
             
             // Model.
             
-            Person p = new Person();
-            p.setName("Unit Test");
-            Address a = new Address();
-            a.setAddress("6 Somewhere Pl");
-            p.getAddresses().add(a);
+            personModel = new Person();
+            personModel.setName("Unit Test");
+            addressModel = new Address();
+            addressModel.setAddress("Fail");
+            personModel.getAddresses().add(addressModel);
             
             // Bind.
             
             binder.init(this);
-            person.set(p);
+            binder.addValidationGroup(TestValidationGroup.class);
+            person.set(personModel);
             
             // Force a render without displaying any UI.
             
+            refresh();
+        }
+        
+        public void refresh() {
             scene.snapshot(null);
         }
     }
@@ -112,15 +143,17 @@ public class ValidationGroupTest {
     public static class Person {
         @NotNull
         private String name;
-
+        
+        @Valid
         private List<Address> addresses = new ArrayList<>();
     }
-
+    
+    @ToString
     @Getter
     @Setter
     public static class Address {
         @NotNull
-        @Size(min = 3)
+        @Size(min = 5, groups = TestValidationGroup.class)
         private String address;
     }
     
@@ -187,5 +220,8 @@ public class ValidationGroupTest {
             ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
             return factory.getValidator();
         }
+    }
+    
+    public interface TestValidationGroup {
     }
 }
