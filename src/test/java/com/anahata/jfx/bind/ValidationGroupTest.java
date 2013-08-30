@@ -67,6 +67,11 @@ public class ValidationGroupTest {
         controller.refresh();
         assertFalse(controller.binder.getFormValidProperty(TestValidationGroup.class).get());
         
+        controller.address.set(controller.addressModel);
+        controller.refresh();
+        controller.binder.bindFromModel(controller.address);
+        controller.refresh();
+        
         BindingTableView btv2 = (BindingTableView)controller.addressLines.getUserData();
         
         for (BindingTableRow btr : btv2.getTableRows()) {
@@ -103,6 +108,12 @@ public class ValidationGroupTest {
         @BindModel(autoBind = false)
         private ObjectProperty<Address> address = new SimpleObjectProperty<>();
         
+        private Person personModel;
+        
+        private Address addressModel;
+        
+        private AddressLine addressLineModel;
+        
         @PostConstruct
         public void postConstruct() {
             // UI.
@@ -134,21 +145,21 @@ public class ValidationGroupTest {
             
             // Model.
             
-            Person p = new Person();
-            p.setName("Unit Test");
-            Address a = new Address();
-            a.setAddress("Fail");
-            p.getAddresses().add(a);
-            AddressLine al = new AddressLine();
-            al.setLine("Fail");
-            a.getLines().add(al);
+            personModel = new Person();
+            personModel.setName("Unit Test");
+            addressModel = new Address();
+            addressModel.setAddress("Fail");
+            personModel.getAddresses().add(addressModel);
+            addressLineModel = new AddressLine();
+            addressLineModel.setLine("Fail");
+            addressModel.getLines().add(addressLineModel);
             
             // Bind.
             
             binder.init(this);
             binder.addValidationGroup(TestValidationGroup.class);
-            person.set(p);
-            address.set(a);
+            person.set(personModel);
+//            address.set(addressModel);
             
             // Force a render without displaying any UI.
             
