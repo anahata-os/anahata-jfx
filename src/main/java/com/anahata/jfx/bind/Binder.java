@@ -443,6 +443,14 @@ public class Binder implements BindForm {
         return validations.getValidations();
     }
     
+    public ReadOnlyObjectProperty<BindingPhase> bindingPhaseProperty() {
+        return bindingPhase;
+    }
+    
+    public BindingPhase getBindingPhase() {
+        return bindingPhase.get();
+    }
+    
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -583,7 +591,7 @@ public class Binder implements BindForm {
         private boolean autoBind;
     }
     
-    private static enum BindingPhase {
+    public static enum BindingPhase {
             INIT,
             BIND_FROM_MODEL,
             USER_INPUT,

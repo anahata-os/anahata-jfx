@@ -336,7 +336,7 @@ class Binding {
         // from Binder#validate(boolean). This is only done when @Valid is not present. If @Valid is present
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
         
-        if (nodeIsBindForm && (!childValidation || !BindUtils.getBindForm(node).showContainerErrors().get())) {
+        if (nodeIsBindForm && !childValidation) {
             return;
         }
         
@@ -382,7 +382,7 @@ class Binding {
             valid.set(false);
             binder.setInvalid(propertyName);
             
-            if (publishError) {
+            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 for (ConstraintViolation cv : cvs) {
                     final Node valNode = (Node)node;
                     jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
@@ -434,7 +434,7 @@ class Binding {
             
             binder.setInvalid(propertyName, validationGroup);
             
-            if (publishError) {
+            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 for (ConstraintViolation cv : cvs) {
                     final Node valNode = (Node)node;
                     
