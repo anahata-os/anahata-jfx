@@ -224,19 +224,36 @@ public class BindingTableView implements BindForm {
         return validations.getValidations();
     }
 
+    //== public methods ===============================================================================================
+    
     public ObjectProperty userDataProperty() {
         return userData;
     }
-
+    
     public Object getUserData() {
         return userData.get();
     }
-
+    
     @SuppressWarnings("unchecked")
     public void setUserData(Object userData) {
         this.userData.set(userData);
     }
-
+    
+    /**
+     * Get the currently selected BindingTableRow.
+     * 
+     * @return The currently selected BindingTableRow, or null if none are selected.
+     */
+    public BindingTableRow getSelectedRow() {
+        for (BindingTableRow row : tableRows) {
+            if (row.isSelected()) {
+                return row;
+            }
+        }
+        
+        return null;
+    }
+    
     //== private methods ==============================================================================================
     
     private void addTableRow(BindingTableRow tableRow) {
