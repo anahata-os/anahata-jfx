@@ -58,6 +58,10 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
+    private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
+    
+    private Set<Object> excludes = Collections.emptySet();
+    
     //== constructor ==================================================================================================
     
     protected BindingList() {
@@ -146,6 +150,17 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         return formModified;
     }
 
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return containerErrors;
+    }
+
+    @Override
+    public void setExcludeNodes(Object... nodes) {
+        log.debug("Excluding nodes: {}", nodes);
+        excludes = BindUtils.getAllControllers(nodes);
+    }
+    
     //== Validations ==================================================================================================
     
     @Override
@@ -286,11 +301,15 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     private void bindFromModelChild(M modelValue) {
         for (C control : getChildItems()) {
-            M controlValue = getModelValue(control);
-            
-            if (ObjectUtils.equals(modelValue, controlValue)) {
-                control.bindFromModel();
-                break;
+            if (!excludes.contains(control)) {
+                M controlValue = getModelValue(control);
+
+                if (ObjectUtils.equals(modelValue, controlValue)) {
+                    control.bindFromModel();
+                    break;
+                }
+            } else {
+                log.debug("Excluded child from binding: {}", control);
             }
         }
     }

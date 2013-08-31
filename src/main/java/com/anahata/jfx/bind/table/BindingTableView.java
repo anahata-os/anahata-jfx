@@ -62,6 +62,8 @@ public class BindingTableView implements BindForm {
 
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
+    private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
+    
     //== initialization ===============================================================================================
     
     @SuppressWarnings("unchecked")
@@ -181,6 +183,15 @@ public class BindingTableView implements BindForm {
         return formModified;
     }
 
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return containerErrors;
+    }
+    
+    @Override
+    public void setExcludeNodes(Object... nodes) {
+    }
+    
     //== Validations ==================================================================================================
     
     @Override

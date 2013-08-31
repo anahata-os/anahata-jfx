@@ -36,6 +36,24 @@ public class BindUtils {
     }
     
     /**
+     * Return a BindForm if the object is one, or is a TableView with one set in userData.
+     * 
+     * @param object The object, can be null.
+     * @return The BindForm, or null if object was null or was not a BindForm.
+     */
+    public static BindForm getBindForm(Object object) {
+        if (object == null) {
+            return null;
+        }
+        
+        if (object instanceof TableView && ((TableView)object).getUserData() != null) {
+            object = ((TableView)object).getUserData();
+        }
+        
+        return object instanceof BindForm ? (BindForm)object : null;
+    }
+    
+    /**
      * Given a set of objects, extract any controllers if present and also add the objects themselves to a set.
      * 
      * @param objects The objects. Can be null.

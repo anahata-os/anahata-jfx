@@ -128,6 +128,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return formModified;
     }
     
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return binder.showContainerErrors();
+    }
+
+    @Override
+    public void setExcludeNodes(Object... nodes) {
+    }
+    
     //== Validations ==================================================================================================
     
     @Override

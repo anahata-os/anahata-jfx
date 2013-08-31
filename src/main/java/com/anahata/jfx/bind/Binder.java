@@ -88,6 +88,8 @@ public class Binder implements BindForm {
     
     private Validations validations;
     
+    private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
+    
     //== initialization ===============================================================================================
     
     public Binder() {
@@ -394,12 +396,21 @@ public class Binder implements BindForm {
         
         for (Binding binding : bindings) {
             if (!excluded.contains(binding.getNode())) {
-                binding.bindFromModel();
+                binding.bindFromModel(node);
             }
         }
         
         validate(false, node);
         bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return containerErrors;
+    }
+    
+    @Override
+    public void setExcludeNodes(Object... nodes) {
     }
     
     @Override

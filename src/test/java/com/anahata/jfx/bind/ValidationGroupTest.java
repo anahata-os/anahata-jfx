@@ -159,7 +159,7 @@ public class ValidationGroupTest {
             binder.init(this);
             binder.addValidationGroup(TestValidationGroup.class);
             person.set(personModel);
-//            address.set(addressModel);
+            address.set(addressModel);
             
             // Force a render without displaying any UI.
             

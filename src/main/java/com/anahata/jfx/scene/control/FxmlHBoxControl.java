@@ -74,6 +74,15 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
         return controller.getBinder().formModifiedProperty();
     }
 
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return controller.getBinder().showContainerErrors();
+    }
+    
+    @Override
+    public void setExcludeNodes(Object... nodes) {
+    }
+    
     //== Validations ==================================================================================================
     
     @Override
