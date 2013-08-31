@@ -23,6 +23,7 @@ import javafx.scene.layout.VBox;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 
 /**
@@ -123,7 +124,9 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
         
         for (C control : getChildItems()) {
-            if (!excluded.contains(control)) {
+            Set<Object> allControllers = BindUtils.getAllControllers(control);
+            
+            if (!CollectionUtils.containsAny(excluded, allControllers)) {
                 control.bindFromModelExcludingNode(excludeNode);
             }
         }
@@ -301,7 +304,9 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     private void bindFromModelChild(M modelValue) {
         for (C control : getChildItems()) {
-            if (!excludes.contains(control)) {
+            Set<Object> allControllers = BindUtils.getAllControllers(control);
+            
+            if (!CollectionUtils.containsAny(excludes, allControllers)) {
                 M controlValue = getModelValue(control);
 
                 if (ObjectUtils.equals(modelValue, controlValue)) {
