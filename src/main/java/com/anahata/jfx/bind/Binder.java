@@ -1,6 +1,5 @@
 package com.anahata.jfx.bind;
 
-import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
@@ -88,6 +87,8 @@ public class Binder implements BindForm {
     private BindForm parentBindForm;
     
     private Validations validations;
+    
+    private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
     //== initialization ===============================================================================================
     
@@ -373,7 +374,7 @@ public class Binder implements BindForm {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
         
         for (Binding binding : bindings) {
-            if (!excluded.contains(binding)) {
+            if (!excluded.contains(binding.getNode())) {
                 binding.validate(publishError);
             }
         }
@@ -388,19 +389,28 @@ public class Binder implements BindForm {
     @Override
     public void bindFromModelExcludingNode(Object node) {
         log.debug("bindFromModelExcludingNode node={}", node);
-        
         Validate.notNull(node);
+        
+        Set<Object> excluded = BindUtils.getAllControllers(node);
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
-        Object dc = node instanceof DelegatingControl ? ((DelegatingControl)node).getController() : null;
         
         for (Binding binding : bindings) {
-            if (!node.equals(binding.getNode()) && node != dc) {
-                binding.bindFromModel();
+            if (!excluded.contains(binding.getNode())) {
+                binding.bindFromModel(node);
             }
         }
         
         validate(false, node);
         bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return containerErrors;
+    }
+    
+    @Override
+    public void setExcludeNodes(Object... nodes) {
     }
     
     @Override
@@ -431,6 +441,14 @@ public class Binder implements BindForm {
     @Override
     public Set<Class<?>> getValidations() {
         return validations.getValidations();
+    }
+    
+    public ReadOnlyObjectProperty<BindingPhase> bindingPhaseProperty() {
+        return bindingPhase;
+    }
+    
+    public BindingPhase getBindingPhase() {
+        return bindingPhase.get();
     }
     
     //== package methods ==============================================================================================
@@ -573,7 +591,7 @@ public class Binder implements BindForm {
         private boolean autoBind;
     }
     
-    private static enum BindingPhase {
+    public static enum BindingPhase {
             INIT,
             BIND_FROM_MODEL,
             USER_INPUT,

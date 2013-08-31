@@ -260,7 +260,7 @@ class Binding {
      * Bind from the model to the UI.
      */
     @SuppressWarnings("unchecked")
-    void bindFromModel() {
+    void bindFromModel(Object... excludeNodes) {
         if (!isEnabled() || targetBean.getValue() == null) {
             return;
         }
@@ -269,7 +269,11 @@ class Binding {
         final Object modelValue = getModelValue();
 
         log.debug("BINDING MODEL -> UI: {}.{} = {}", beanClass.getSimpleName(), propertyName, modelValue);
-
+        
+        if (nodeIsBindForm) {
+            BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
+        }
+        
         if (observableList) {
             final ObjectProperty<ObservableList> value = (ObjectProperty<ObservableList>)nodeModel.getNodeModelValueProperty(
                     node);
@@ -322,15 +326,20 @@ class Binding {
             jfxMessages.clearMessage((Node)node);
         }
     }
-
+    
     void validate(boolean publishError) {
-        // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
-        // from Binder#validate(boolean).
-
-        if (!isEnabled() || targetBean.getValue() == null || nodeIsBindForm) {
+        if (!isEnabled() || targetBean.getValue() == null) {
             return;
         }
-
+        
+        // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
+        // from Binder#validate(boolean). This is only done when @Valid is not present. If @Valid is present
+        // (childValidation == true), we will still validate it to get a validation at this level of the model.
+        
+        if (nodeIsBindForm && !childValidation) {
+            return;
+        }
+        
         final Object value = targetBean.getValue();
 
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
@@ -373,7 +382,7 @@ class Binding {
             valid.set(false);
             binder.setInvalid(propertyName);
             
-            if (publishError) {
+            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 for (ConstraintViolation cv : cvs) {
                     final Node valNode = (Node)node;
                     jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
@@ -405,7 +414,7 @@ class Binding {
         
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
-
+            
             if (Objects.equals(propertyName, valPropName)) {
                 cvs.add(cv);
             }
@@ -425,7 +434,7 @@ class Binding {
             
             binder.setInvalid(propertyName, validationGroup);
             
-            if (publishError) {
+            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 for (ConstraintViolation cv : cvs) {
                     final Node valNode = (Node)node;
                     

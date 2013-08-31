@@ -55,4 +55,19 @@ public interface BindForm extends Validations {
      * @return The form modified property.
      */
     BooleanProperty formModifiedProperty();
+    
+    /**
+     * A property indicating whether the container should show errors at the top level.
+     * 
+     * @return The show container errors property.
+     */
+    BooleanProperty showContainerErrors();
+    
+    /**
+     * Set nodes to exclude in an implicit bind, e.g. the binder setting a list and a list control having to know
+     * which items in the list not to rebind.
+     * 
+     * @param nodes The nodes. Can be null.
+     */
+    void setExcludeNodes(Object... nodes);
 }

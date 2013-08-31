@@ -74,6 +74,15 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
         controller.getBinder().bindFromModelExcludingNode(node);
     }
 
+    @Override
+    public BooleanProperty showContainerErrors() {
+        return controller.getBinder().showContainerErrors();
+    }
+    
+    @Override
+    public void setExcludeNodes(Object... nodes) {
+    }
+    
     //== Validations ==================================================================================================
     
     @Override

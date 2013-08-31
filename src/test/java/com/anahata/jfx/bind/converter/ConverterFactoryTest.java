@@ -3,7 +3,7 @@ package com.anahata.jfx.bind.converter;
 import com.anahata.jfx.bind.converter.string.BigDecimalConverter;
 import com.anahata.jfx.bind.converter.string.IntegerConverter;
 import com.anahata.jfx.bind.converter.string.LongConverter;
-import com.anahata.jfx.bind.converter.string.StringConverter;
+import com.anahata.jfx.bind.converter.string.NullEmptyStringConverter;
 import java.math.BigDecimal;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 public class ConverterFactoryTest {
     @Test
     public void testGetDefaultConverter() {
-        assertEquals(StringConverter.INSTANCE, ConverterFactory.getDefaultConverter(String.class, String.class));
+        assertEquals(NullEmptyStringConverter.INSTANCE, ConverterFactory.getDefaultConverter(String.class, String.class));
         assertEquals(LongConverter.INSTANCE, ConverterFactory.getDefaultConverter(Long.class, String.class));
         assertEquals(LongConverter.INSTANCE, ConverterFactory.getDefaultConverter(long.class, String.class));
         assertEquals(IntegerConverter.INSTANCE, ConverterFactory.getDefaultConverter(Integer.class, String.class));
