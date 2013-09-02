@@ -320,7 +320,7 @@ public class JfxUtils {
 
         ov.addListener(new ChangeListener<Boolean>() {
             @Override
-            public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+            public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
                 if (newValue) {
                     if (invalidStyle != null) {
                         node.getStyleClass().remove(invalidStyle);
@@ -341,7 +341,36 @@ public class JfxUtils {
             }
         });
     }
-
+    
+    /**
+     * Set a stylesheet on a node based on an observable boolean value.
+     *
+     * @param parent     The parent node. Required.
+     * @param ov         The observable value. Required.
+     * @param stylesheet The stylesheet. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void bindStylesheet(final Parent parent, final ObservableValue<? extends Boolean> ov,
+            final String stylesheet) {
+        Validate.notNull(parent);
+        Validate.notNull(ov);
+        Validate.notNull(stylesheet);
+        final String stylesheetResource = getReference(stylesheet);
+        
+        ov.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
+                if (newValue) {
+                    if (!parent.getStylesheets().contains(stylesheetResource)) {
+                        parent.getStylesheets().add(stylesheetResource);
+                    }
+                } else {
+                    parent.getStylesheets().remove(stylesheetResource);
+                }
+            }
+        });
+    }
+    
     /**
      * Set focus on a node in the next refresh cycle.
      *
@@ -394,7 +423,7 @@ public class JfxUtils {
     }
     
     /**
-     * Add a list of stylesheets to a parent.
+     * Add a list of stylesheets to a parent. It will only add them if they aren't already there.
      * 
      * @param parent      The parent node to add to. Required.
      * @param stylesheets The stylesheets. Required.
@@ -408,13 +437,26 @@ public class JfxUtils {
             URL url = JfxUtils.class.getResource(stylesheet);
             String ret = url.toExternalForm();
             log.debug("resourcePath={} url={} externalForm={}", stylesheets, url, ret);
-
-            try {
-                parent.getStylesheets().add(ret);
-            } catch (Exception e) {
-                log.warn("Could not add styleSheet: {} at url={}", stylesheets, url);
+            
+            if (!parent.getStylesheets().contains(stylesheet)) {
+                try {
+                    parent.getStylesheets().add(ret);
+                } catch (Exception e) {
+                    log.warn("Could not add styleSheet: {} at url={}", stylesheets, url);
+                }
             }
         }
+    }
+    
+    /**
+     * Get an absolute reference to a resource.
+     * 
+     * @param resource The resource.
+     * @return The reference.
+     */
+    public static String getReference(String resource) {
+        URL url = JfxUtils.class.getResource(resource);
+        return url.toExternalForm();
     }
     
     /**
