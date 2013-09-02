@@ -18,6 +18,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Control;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
@@ -391,7 +392,31 @@ public class JfxUtils {
             node.getStyleClass().add(styleClass);
         }
     }
+    
+    /**
+     * Add a list of stylesheets to a parent.
+     * 
+     * @param parent      The parent node to add to. Required.
+     * @param stylesheets The stylesheets. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void addStyleSheets(Parent parent, String... stylesheets) {
+        Validate.notNull(parent);
+        Validate.notNull(stylesheets);
+        
+        for (String stylesheet : stylesheets) {
+            URL url = JfxUtils.class.getResource(stylesheet);
+            String ret = url.toExternalForm();
+            log.debug("resourcePath={} url={} externalForm={}", stylesheets, url, ret);
 
+            try {
+                parent.getStylesheets().add(ret);
+            } catch (Exception e) {
+                log.warn("Could not add styleSheet: {} at url={}", stylesheets, url);
+            }
+        }
+    }
+    
     /**
      * Gets the stage of a given node if the node belongs to a stage.
      *
