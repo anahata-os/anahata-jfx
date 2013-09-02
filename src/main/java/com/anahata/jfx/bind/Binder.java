@@ -422,6 +422,11 @@ public class Binder implements BindForm {
     public void removeValidationGroup(Class<?> validationGroup) {
         validations.removeValidationGroup(validationGroup);
     }
+
+    @Override
+    public void clearValidationGroups() {
+        validations.clearValidationGroups();
+    }
     
     @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {

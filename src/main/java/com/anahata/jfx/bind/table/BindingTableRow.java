@@ -56,6 +56,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     /** For each column, a property path for fetching the value. */
     private Map<String, String> columnFields = new HashMap<>();
     
+    /** Keep track of the valid status of each validation group, as we have other criteria. */
     private Map<Class<?>, BooleanProperty> valids = new HashMap<>();
     
     //== initialization ===============================================================================================
@@ -158,6 +159,18 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             valids.get(validationGroup).unbind();
             valids.remove(validationGroup);
         }
+    }
+    
+
+    @Override
+    public void clearValidationGroups() {
+        binder.clearValidationGroups();
+        
+        for (BooleanProperty prop : valids.values()) {
+            prop.unbind();
+        }
+        
+        valids.clear();
     }
     
     @Override

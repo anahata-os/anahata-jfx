@@ -96,6 +96,11 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     }
 
     @Override
+    public void clearValidationGroups() {
+        controller.getBinder().clearValidationGroups();
+    }
+    
+    @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return controller.getBinder().getFormValidProperty(validationGroup);
     }

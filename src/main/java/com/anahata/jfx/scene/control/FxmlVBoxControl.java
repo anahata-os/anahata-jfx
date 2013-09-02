@@ -96,6 +96,11 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     }
 
     @Override
+    public void clearValidationGroups() {
+        controller.getBinder().clearValidationGroups();
+    }
+
+    @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return controller.getBinder().getFormValidProperty(validationGroup);
     }

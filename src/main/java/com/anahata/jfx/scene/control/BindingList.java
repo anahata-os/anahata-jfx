@@ -177,6 +177,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
 
     @Override
+    public void clearValidationGroups() {
+        validations.clearValidationGroups();
+    }
+
+    @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return validations.getFormValidProperty(validationGroup);
     }

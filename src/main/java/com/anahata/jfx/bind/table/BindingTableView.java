@@ -205,6 +205,11 @@ public class BindingTableView implements BindForm {
     }
 
     @Override
+    public void clearValidationGroups() {
+        validations.clearValidationGroups();
+    }
+    
+    @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return validations.getFormValidProperty(validationGroup);
     }
