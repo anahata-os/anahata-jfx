@@ -23,10 +23,13 @@ public class ValidationStatusTest {
     
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
     
+    private BooleanProperty formActive = new SimpleBooleanProperty();
+    
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
         when(bindForm.getFormValidProperty(any(Class.class))).thenReturn(formValid);
+        when(bindForm.getValidationActive(any(Class.class))).thenReturn(formActive);
     }
     
     @Test
