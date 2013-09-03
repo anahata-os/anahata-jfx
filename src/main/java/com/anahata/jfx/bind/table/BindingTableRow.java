@@ -161,18 +161,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         }
     }
     
-
     @Override
-    public void clearValidationGroups() {
-        binder.clearValidationGroups();
-        
-        for (BooleanProperty prop : valids.values()) {
-            prop.unbind();
-        }
-        
-        valids.clear();
+    public BooleanProperty getValidationActive(Class<?> validationGroup) {
+        return binder.getValidationActive(validationGroup);
     }
-    
+
     @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         Validate.notNull(validationGroup);

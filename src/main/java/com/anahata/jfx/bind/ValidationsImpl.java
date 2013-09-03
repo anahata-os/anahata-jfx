@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import org.apache.commons.lang3.Validate;
 
@@ -57,21 +58,17 @@ public class ValidationsImpl implements Validations {
         status.unbind();
         
         for (BindForm bindForm : bindForms) {
+            bindForm.getValidationActive(validationGroup).unbind();
             bindForm.removeValidationGroup(validationGroup);
         }
     }
-    
+
     @Override
-    public void clearValidationGroups() {
-        for (ValidationStatus status : validations.values()) {
-            status.unbind();
-        }
-        
-        validations.clear();
-        
-        for (BindForm bindForm : bindForms) {
-            bindForm.clearValidationGroups();
-        }
+    public BooleanProperty getValidationActive(Class<?> validationGroup) {
+        Validate.notNull(validationGroup);
+        ValidationStatus status = validations.get(validationGroup);
+        Validate.isTrue(status != null, "The validation group %s was not defined", validationGroup.getSimpleName());
+        return status.activeProperty();
     }
     
     /**

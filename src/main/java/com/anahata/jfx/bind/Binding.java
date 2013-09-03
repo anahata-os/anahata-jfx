@@ -396,7 +396,9 @@ class Binding {
         // Validation groups.
         
         for (Class<?> validationGroup : binder.getValidations()) {
-            validateGroup(publishError, validationGroup, valNodes);
+            if (binder.getValidationActive(validationGroup).get()) {
+                validateGroup(publishError, validationGroup, valNodes);
+            }
         }
         
         if (node instanceof Node && valNodes.isEmpty() && publishError) {

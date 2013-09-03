@@ -24,34 +24,48 @@ public class ValidationStatus {
             FXCollections.observableSet(new HashSet<String>()));
 
     private BooleanProperty valid = new SimpleBooleanProperty(true);
-
-    public ValidationStatus(Class<?> validationGroup, Collection<? extends BindForm> bindForms) {
+    
+    private BooleanProperty active = new SimpleBooleanProperty(true);
+    
+    private Collection<? extends BindForm> bindForms;
+    
+    public ValidationStatus(Class<?> validationGroup, Collection<? extends BindForm> newBindForms) {
         Validate.notNull(validationGroup);
-        Validate.notNull(bindForms);
+        Validate.notNull(newBindForms);
         this.validationGroup = validationGroup;
+        bindForms = newBindForms;
         List<ReadOnlyBooleanProperty> binds = new ArrayList<>();
 
-        for (BindForm bindForm : bindForms) {
+        for (BindForm bindForm : newBindForms) {
             bindForm.addValidationGroup(validationGroup);
+            bindForm.getValidationActive(validationGroup).bind(active);
             binds.add(bindForm.getFormValidProperty(validationGroup));
         }
 
         BooleanArrayBinding binding = new BooleanArrayBinding(BindingMode.AND, binds);
-        valid.bind(invalidProperties.emptyProperty().and(binding));
+        valid.bind(active.not().or(invalidProperties.emptyProperty().and(binding)));
     }
     
-    public void rebind(Collection<? extends BindForm> bindForms) {
-        Validate.notNull(bindForms);
+    public void rebind(Collection<? extends BindForm> newBindForms) {
+        Validate.notNull(newBindForms);
         valid.unbind();
-        List<ReadOnlyBooleanProperty> binds = new ArrayList<>();
-
+        
         for (BindForm bindForm : bindForms) {
+            if (bindForm.getValidations().contains(validationGroup)) {
+                bindForm.getValidationActive(validationGroup).unbind();
+            }
+        }
+        
+        List<ReadOnlyBooleanProperty> binds = new ArrayList<>();
+        bindForms = newBindForms;
+
+        for (BindForm bindForm : newBindForms) {
             bindForm.addValidationGroup(validationGroup);
             binds.add(bindForm.getFormValidProperty(validationGroup));
         }
 
         BooleanArrayBinding binding = new BooleanArrayBinding(BindingMode.AND, binds);
-        valid.bind(invalidProperties.emptyProperty().and(binding));
+        valid.bind(active.not().or(invalidProperties.emptyProperty().and(binding)));
     }
     
     public ReadOnlyBooleanProperty validProperty() {
@@ -74,5 +88,9 @@ public class ValidationStatus {
     public void setInvalid(String propertyName) {
         Validate.notNull(propertyName);
         invalidProperties.add(propertyName);
+    }
+    
+    public BooleanProperty activeProperty() {
+        return active;
     }
 }

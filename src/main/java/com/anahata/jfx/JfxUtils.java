@@ -18,7 +18,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Control;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
@@ -304,38 +303,40 @@ public class JfxUtils {
     }
 
     /**
-     * Bind the style class of an observable boolean to the given styles. If any of the styles are null, it means never
-     * set one.
-     *
-     * @param node         The node. Required.
-     * @param ov           The observable value. Required.
-     * @param validStyle   The valid style, set when the boolean value is true. Can be null.
-     * @param invalidStyle The invalid style, set when the boolean value is false. Can be null.
+     * Bind a style to a node dependant on a boolean property. A true style is used for a true value, a false style is
+     * used for a false value.
+     * 
+     * @param node       The node. Required.
+     * @param ov         The observable value. Required.
+     * @param trueStyle  The true style, set when the boolean value is true. Can be null.
+     * @param falseStyle The false style, set when the boolean value is false. Can be null.
      * @throws NullPointerException If node or ov are null.
      */
     public static void bindStyleClass(final Node node, final ObservableValue<? extends Boolean> ov,
-            final String validStyle, final String invalidStyle) {
+            final String trueStyle, final String falseStyle) {
         Validate.notNull(node);
         Validate.notNull(ov);
 
         ov.addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
+                log.debug("bindStyleClass: node={} newValue={}", node, newValue);
+                
                 if (newValue) {
-                    if (invalidStyle != null) {
-                        node.getStyleClass().remove(invalidStyle);
+                    if (falseStyle != null) {
+                        node.getStyleClass().remove(falseStyle);
                     }
 
-                    if (validStyle != null && !node.getStyleClass().contains(validStyle)) {
-                        node.getStyleClass().add(validStyle);
+                    if (trueStyle != null && !node.getStyleClass().contains(trueStyle)) {
+                        node.getStyleClass().add(trueStyle);
                     }
                 } else {
-                    if (validStyle != null) {
-                        node.getStyleClass().remove(validStyle);
+                    if (trueStyle != null) {
+                        node.getStyleClass().remove(trueStyle);
                     }
 
-                    if (invalidStyle != null && !node.getStyleClass().contains(invalidStyle)) {
-                        node.getStyleClass().add(invalidStyle);
+                    if (falseStyle != null && !node.getStyleClass().contains(falseStyle)) {
+                        node.getStyleClass().add(falseStyle);
                     }
                 }
             }

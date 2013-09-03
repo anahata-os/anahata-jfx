@@ -424,10 +424,10 @@ public class Binder implements BindForm {
     }
 
     @Override
-    public void clearValidationGroups() {
-        validations.clearValidationGroups();
+    public BooleanProperty getValidationActive(Class<?> validationGroup) {
+        return validations.getValidationActive(validationGroup);
     }
-    
+
     @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return validations.getFormValidProperty(validationGroup);

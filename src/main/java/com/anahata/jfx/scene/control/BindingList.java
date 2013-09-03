@@ -177,8 +177,8 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
 
     @Override
-    public void clearValidationGroups() {
-        validations.clearValidationGroups();
+    public BooleanProperty getValidationActive(Class<?> validationGroup) {
+        return validations.getValidationActive(validationGroup);
     }
 
     @Override
