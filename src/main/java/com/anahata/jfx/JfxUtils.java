@@ -303,9 +303,25 @@ public class JfxUtils {
     }
 
     /**
+     * Binds the disableProperty() of a list of nodes.
+     *
+     * @param ov    The ObservableValue. Required.
+     * @param nodes The node. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void bindDisabled(ObservableValue<? extends Boolean> ov, Node... nodes) {
+        Validate.notNull(ov);
+        Validate.notNull(nodes);
+        Validate.notEmpty(nodes);
+        for (Node node : nodes) {
+            node.disableProperty().bind(ov);
+        }
+    }
+
+    /**
      * Bind a style to a node dependant on a boolean property. A true style is used for a true value, a false style is
      * used for a false value.
-     * 
+     *
      * @param node       The node. Required.
      * @param ov         The observable value. Required.
      * @param trueStyle  The true style, set when the boolean value is true. Can be null.
@@ -321,7 +337,7 @@ public class JfxUtils {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
                 log.debug("bindStyleClass: node={} newValue={}", node, newValue);
-                
+
                 if (newValue) {
                     if (falseStyle != null) {
                         node.getStyleClass().remove(falseStyle);
@@ -342,7 +358,7 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Set a stylesheet on a node based on an observable boolean value.
      *
@@ -357,7 +373,7 @@ public class JfxUtils {
         Validate.notNull(ov);
         Validate.notNull(stylesheet);
         final String stylesheetResource = getReference(stylesheet);
-        
+
         ov.addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
@@ -371,7 +387,7 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Set focus on a node in the next refresh cycle.
      *
@@ -422,10 +438,10 @@ public class JfxUtils {
             node.getStyleClass().add(styleClass);
         }
     }
-    
+
     /**
      * Add a list of stylesheets to a parent. It will only add them if they aren't already there.
-     * 
+     *
      * @param parent      The parent node to add to. Required.
      * @param stylesheets The stylesheets. Required.
      * @throws NullPointerException If any arg is null.
@@ -433,12 +449,12 @@ public class JfxUtils {
     public static void addStyleSheets(Parent parent, String... stylesheets) {
         Validate.notNull(parent);
         Validate.notNull(stylesheets);
-        
+
         for (String stylesheet : stylesheets) {
             URL url = JfxUtils.class.getResource(stylesheet);
             String ret = url.toExternalForm();
             log.debug("resourcePath={} url={} externalForm={}", stylesheets, url, ret);
-            
+
             if (!parent.getStylesheets().contains(stylesheet)) {
                 try {
                     parent.getStylesheets().add(ret);
@@ -448,10 +464,10 @@ public class JfxUtils {
             }
         }
     }
-    
+
     /**
      * Get an absolute reference to a resource.
-     * 
+     *
      * @param resource The resource.
      * @return The reference.
      */
@@ -459,7 +475,7 @@ public class JfxUtils {
         URL url = JfxUtils.class.getResource(resource);
         return url.toExternalForm();
     }
-    
+
     /**
      * Gets the stage of a given node if the node belongs to a stage.
      *
