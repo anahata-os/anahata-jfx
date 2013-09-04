@@ -106,17 +106,23 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     
     @Override
     public void bindFromModel() {
-        binder.bindFromModel();
+        if (isHasValue()) {
+            binder.bindFromModel();
+        }
     }
     
     @Override
     public void bindFromModelExcludingNode(Object node) {
-        binder.bindFromModelExcludingNode(node);
+        if (isHasValue()) {
+            binder.bindFromModelExcludingNode(node);
+        }
     }
 
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
-        binder.validate(publishError, excludeNodes);
+        if (isHasValue()) {
+            binder.validate(publishError, excludeNodes);
+        }
     }
     
     @Override
