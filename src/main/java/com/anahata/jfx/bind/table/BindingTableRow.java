@@ -22,6 +22,7 @@ import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -58,6 +59,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     
     /** Keep track of the valid status of each validation group, as we have other criteria. */
     private Map<Class<?>, BooleanProperty> valids = new HashMap<>();
+    
+    /** The parent BindingTableView. */
+    @Getter(AccessLevel.PROTECTED)
+    @Setter(AccessLevel.PACKAGE)
+    private BindingTableView bindingTableView;
     
     //== initialization ===============================================================================================
     
@@ -255,17 +261,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return nodes.keySet();
     }
     
-    /**
-     * BindingTableView will set this if it's userData property changes.
-     * 
-     * @param userData The userData object.
-     */
-    final void updateUserData(Object userData) {
-        log.debug("updateUserData");
-        setUserData(userData);
-        userDataChanged(userData);
-    }
-    
     //== protected methods ============================================================================================
     
     @Override
@@ -282,11 +277,10 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
     
     /**
-     * This is invoked when userData changes on the parent BindingTableView, and is propagated to all child
-     * BindingTableRow objects.
+     * Overridable updateItem, with a default noop implementation.
      * 
-     * @param userData The new userData value.
+     * @param item The updated item.
      */
-    protected void userDataChanged(Object userData) {
+    protected void updateItem(T item) {
     }
 }

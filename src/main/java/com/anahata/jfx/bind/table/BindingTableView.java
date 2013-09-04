@@ -8,8 +8,6 @@ import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.scene.control.ControlTableCellFactory;
 import com.anahata.util.cdi.Cdi;
 import java.util.*;
-import javafx.beans.InvalidationListener;
-import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
@@ -81,6 +79,7 @@ public class BindingTableView implements BindForm {
             @Override
             public TableRow call(TableView tv) {
                 BindingTableRow tableRow = Cdi.get(BindingTableView.this.tableRowClass);
+                tableRow.setBindingTableView(BindingTableView.this);
                 tableRow.setParentBindForm(BindingTableView.this);
                 addTableRow(tableRow);
                 return tableRow;
@@ -129,15 +128,6 @@ public class BindingTableView implements BindForm {
                 "There are id's defined in the BindingTableRow [%s] of TableView [%s] without a corresponding "
                 + "leaf TableColumn id: %s. Available leaf TableColumn ids are: %s",
                 tableRowClass.getSimpleName(), tableView.getId(), missingIds, columnIds);
-
-        userData.addListener(new InvalidationListener() {
-            @Override
-            public void invalidated(Observable o) {
-                for (BindingTableRow row : tableRows) {
-                    row.updateUserData(userData.get());
-                }
-            }
-        });
     }
 
     //== BindForm =====================================================================================================
