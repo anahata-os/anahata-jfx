@@ -17,6 +17,7 @@ import com.anahata.util.reflect.ReflectionUtils;
 import com.anahata.util.validation.ConditionalValidation;
 import com.anahata.util.validation.ValidationUtils;
 import java.lang.annotation.Annotation;
+import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import javafx.beans.binding.ListExpression;
 import javafx.beans.binding.SetExpression;
@@ -38,6 +39,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.NestedNullException;
+import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.hibernate.validator.constraints.NotBlank;
@@ -465,8 +468,11 @@ class Binding {
         Object value;
 
         try {
-            value = AnahataPropertyUtils.getProperty(targetBean.getValue(), propertyName);
-        } catch (Exception e) {
+            value = PropertyUtils.getProperty(targetBean.getValue(), propertyName);
+        } catch (NestedNullException e) {
+            // If there is a null along the nested properties, just return null.
+            value = null;
+        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(
                     "Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
         }
