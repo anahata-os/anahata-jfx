@@ -276,7 +276,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
     
     /**
-     * This is invoked when userData changes on the parent BindingTableView, and is propogated to all child
+     * This is invoked when userData changes on the parent BindingTableView, and is propagated to all child
      * BindingTableRow objects.
      * 
      * @param userData The new userData value.
