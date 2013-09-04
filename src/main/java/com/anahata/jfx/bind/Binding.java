@@ -39,7 +39,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -418,8 +417,9 @@ class Binding {
         
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
+            String firstProp = StringUtils.substringBefore(valPropName, ".");
             
-            if (Objects.equals(propertyName, valPropName)) {
+            if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
                 cvs.add(cv);
             }
         }
