@@ -61,6 +61,7 @@ public class ValidationStatus {
 
         for (BindForm bindForm : newBindForms) {
             bindForm.addValidationGroup(validationGroup);
+            bindForm.getValidationActive(validationGroup).bind(active);
             binds.add(bindForm.getFormValidProperty(validationGroup));
         }
 
