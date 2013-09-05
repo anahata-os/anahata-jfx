@@ -13,7 +13,7 @@ public class LongConverter implements Converter<Long, String> {
     
     @Override
     public Long getAsDomainModelValue(Object node, String string) {
-        return !StringUtils.isBlank(string) ? Long.valueOf(string) : null;
+        return !StringUtils.isBlank(string) ? Long.valueOf(StringUtils.trim(string)) : null;
     }
 
     @Override

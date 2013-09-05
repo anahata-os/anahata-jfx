@@ -16,7 +16,7 @@ public class PositiveNumericKeystrokeFilter implements KeystrokeFilter {
             return null;
         }
 
-        if (!StringUtils.containsOnly(value, ".0123456789")) {
+        if (!StringUtils.containsOnly(value, ".0123456789 ")) {
             return "The value can only contain numeric values";
         }
 

@@ -13,7 +13,7 @@ public class IntegerConverter implements Converter<Integer, String> {
     
     @Override
     public Integer getAsDomainModelValue(Object node, String string) {
-        return !StringUtils.isBlank(string) ? Integer.valueOf(string) : null;
+        return !StringUtils.isBlank(string) ? Integer.valueOf(StringUtils.trim(string)) : null;
     }
 
     @Override

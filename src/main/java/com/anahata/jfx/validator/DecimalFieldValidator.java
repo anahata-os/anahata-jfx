@@ -13,12 +13,12 @@ public class DecimalFieldValidator implements FieldValidator {
 
     @Override
     public String validate(String value) {
-        if (StringUtils.isEmpty(value)) {
+        if (StringUtils.isBlank(value)) {
             return null;
         }
 
         try {
-            BigDecimal bd = new BigDecimal(value);
+            BigDecimal bd = new BigDecimal(StringUtils.trim(value));
         } catch (NumberFormatException e) {
             return "The value is not a valid decimal number";
         }
