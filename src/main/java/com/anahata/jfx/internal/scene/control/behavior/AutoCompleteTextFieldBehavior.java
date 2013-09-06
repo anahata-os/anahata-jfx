@@ -18,15 +18,14 @@ package com.anahata.jfx.internal.scene.control.behavior;
 import com.anahata.jfx.concurrent.ApplicationTask;
 import com.anahata.jfx.internal.scene.control.skin.AutoCompleteTextFieldSkin;
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
-import com.anahata.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.DataFormatter;
+import com.anahata.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.Mode;
 import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import javafx.animation.Animation.Status;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.InvalidationListener;
@@ -126,6 +125,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                         throw new IllegalStateException("Only string values are supported");
                     }
 
+                    @SuppressWarnings("unchecked")
                     String text = getControl().getDataFormatter().toTextFieldString((T)newValue);
                     skin.getTextField().setText(text);
                 }
@@ -157,6 +157,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             //If there was a selected item, remove it as the user is now typing
             oldValue = oldValue != null ? oldValue : "";
             String refText = newValue != null ? newValue.trim().toLowerCase() : "";
+            
             if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
@@ -174,6 +175,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     extractMatchingItems(getControl().getItems(), refText);
                 }
             }
+            
             if (autoCompleteList.size() > 0) {
                 temporaryTxt = skin.getTextField().getText();
                 skin.showPopup();
@@ -182,6 +184,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             }
 
             updatingField = true;
+            
             if (getControl().getMode() != Mode.TYPED_ONLY) {
                 getControl().setValue(newValue);
             } else {
@@ -211,10 +214,12 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         @Override
         public void handle(KeyEvent event) {
             if (event.getEventType() == KeyEvent.KEY_PRESSED && event.getSource() == skin.getTextField()) {
-                KeyEvent t = (KeyEvent)event;
+                KeyEvent t = event;
+                
                 if (t.getCode() == KeyCode.DOWN) {
                     if (!skin.isPopupShowing()) {
                         String refText = skin.getTextField().getText().trim().toLowerCase();
+                        
                         if (refText.isEmpty() && autoCompleteList.isEmpty()) {
                             List<T> toAdd = getControl().getItems();
                             int limit = getControl().getLimit();
@@ -231,16 +236,19 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     }
                 }
             } else if (event.getEventType() == KeyEvent.KEY_RELEASED && event.getSource() == skin.getListView()) {
-                KeyEvent t = (KeyEvent)event;
+                KeyEvent t = event;
+                
                 switch (t.getCode()) {
                     case ENTER:
                         selectAutoCompleteItem();
                         break;
+                        
                     case UP:
                         if (skin.getListView().getSelectionModel().getSelectedIndex() == 0) {
                             skin.getTextField().requestFocus();
                         }
                         break;
+                        
                     case ESCAPE:
                         skin.getTextField().replaceText(skin.getTextField().getSelection(), "");
                         skin.getTextField().requestFocus();
@@ -256,7 +264,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      *
      * @param control
      */
-    public AutoCompleteTextFieldBehavior(AutoCompleteTextField control) {
+    public AutoCompleteTextFieldBehavior(AutoCompleteTextField<T> control) {
         super(control);
     }
 
@@ -265,11 +273,13 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      *
      * @param skin the control skin.
      */
+    @SuppressWarnings("unchecked")
     public void initialize(final AutoCompleteTextFieldSkin<T> skin) {
         this.skin = skin;
         final AutoCompleteTextField control = getControl();
         listComparator = new DataToStringComparator<>(control.getDataFormatter(), true);
         control.getItems().addListener(dataChangeListener);
+        
         control.itemsProperty().addListener(new ChangeListener<ObservableList<T>>() {
             @Override
             public void changed(ObservableValue<? extends ObservableList<T>> observable, ObservableList<T> oldValue,
@@ -282,6 +292,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
             }
         });
+        
         control.modeProperty().addListener(new ChangeListener() {
             @Override
             public void changed(ObservableValue observable, Object oldValue, Object newValue) {
@@ -290,6 +301,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
             }
         });
+        
         control.dataFormatterProperty().addListener(new ChangeListener<DataFormatter<T>>() {
             @Override
             public void changed(ObservableValue<? extends DataFormatter<T>> observable, DataFormatter<T> oldValue,
@@ -298,11 +310,13 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 FXCollections.sort(autoCompleteList, listComparator);
             }
         });
+        
         skin.getListView().setOnMouseReleased(mouseEventHandler);
         skin.getListView().setOnKeyReleased(keyEventHandler);
         skin.getListView().setItems(autoCompleteList);
         skin.getTextField().setOnKeyPressed(keyEventHandler);
         skin.getTextField().textProperty().addListener(textChangeListener);
+        
         skin.getTextField().focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
@@ -312,7 +326,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
             }
         });
+        
         getControl().valueProperty().addListener(valueChangeListener);
+        
         if (getControl().getValue() != null) {
             //As this object gets lazily instantiated after the control, the value property could have already been set
             //but the new value has not been processed, hence we explicitely call the value change listener.
@@ -326,7 +342,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 dataProviderTask.launch();
             }
         }));
-
     }
 
     /**
@@ -483,7 +498,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
         private DataProvider<T> dataProvider;
 
-        public DataProviderTask(String text, DataProvider dataProvider) {
+        public DataProviderTask(String text, DataProvider<T> dataProvider) {
             this.text = text;
             this.dataProvider = dataProvider;
         }

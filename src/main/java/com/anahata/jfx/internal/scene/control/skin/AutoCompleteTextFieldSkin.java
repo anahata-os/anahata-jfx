@@ -78,14 +78,15 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      *
      * @param control the skinned control.
      */
-    public AutoCompleteTextFieldSkin(final AutoCompleteTextField control) {
-        super(control, new AutoCompleteTextFieldBehavior(control));
+    public AutoCompleteTextFieldSkin(final AutoCompleteTextField<T> control) {
+        super(control, new AutoCompleteTextFieldBehavior<>(control));
         initialize();
     }
 
     /**
      * Initializes this skin.
      */
+    @SuppressWarnings("unchecked")
     private void initialize() {
         final AutoCompleteTextField control = getSkinnable();
 
@@ -143,8 +144,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                     }
 
                     @Override
-                    public void updateItem(T item,
-                            boolean empty) {
+                    public void updateItem(T item, boolean empty) {
                         super.updateItem(item, empty);
                         if (item != null) {
                             DataFormatter df = control.getDataFormatter();
@@ -206,10 +206,12 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     }
 
     private void showImage(T newValue) {
-        DataFormatter df = getSkinnable().getDataFormatter();
+        DataFormatter<T> df = getSkinnable().getDataFormatter();
+        
         if (df instanceof GraphicDataFormatter) {
-            GraphicDataFormatter gdf = (GraphicDataFormatter)df;
+            GraphicDataFormatter<T> gdf = (GraphicDataFormatter<T>)df;
             Node graphic = gdf.toImageGraphic(newValue);
+            
             if (graphic != null) {
                 image.getChildren().setAll(graphic);
             } else {
@@ -224,6 +226,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      */
     public void showPopup() {
         int itemsCount = listView.getItems().size();
+        
         if (itemsCount == 0) {
             return;
         }
@@ -277,8 +280,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                     window.getX() + fieldPosition.getX() + scene.getX(),
                     window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
         }
-
-
     }
 
     /**

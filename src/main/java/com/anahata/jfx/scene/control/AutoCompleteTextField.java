@@ -175,6 +175,7 @@ public class AutoCompleteTextField<T> extends Control {
         return value.get();
     }
 
+    @SuppressWarnings("unchecked")
     public void setValue(Object o) {
         value.setValue(o);
     }
@@ -309,7 +310,7 @@ public class AutoCompleteTextField<T> extends Control {
      * @return the {@link GraphicDataFormatter} or null if one hasn't been set.
      */
     public GraphicDataFormatter<T> getGraphicDataFormatter() {
-        return getDataFormatter() instanceof GraphicDataFormatter ? (GraphicDataFormatter) getDataFormatter() : null;
+        return getDataFormatter() instanceof GraphicDataFormatter ? (GraphicDataFormatter<T>)getDataFormatter() : null;
     }
 
     /**
