@@ -30,6 +30,8 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -78,9 +80,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private AutoCompleteTextFieldSkin<T> skin;
 
     /**
-     * Temporary text used to display focused item in textfield.
+     * Current text input value.
      */
-    private String temporaryTxt = "";
+    private StringProperty text = new SimpleStringProperty("");
 
     /**
      * A background task to use when fetching data from the data provider.
@@ -153,6 +155,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 return;
             }
 
+            text.set(skin.getTextField().getText());
+            
             if (getControl().getDataProvider() != null) {
                 dataProviderTaskLauncher.stop();
                 dataProviderTaskLauncher.play();
@@ -184,7 +188,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             }
             
             if (autoCompleteList.size() > 0) {
-                temporaryTxt = skin.getTextField().getText();
                 skin.showPopup();
             } else {
                 skin.hidePopup();
@@ -290,6 +293,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     public void initialize(final AutoCompleteTextFieldSkin<T> skin) {
         this.skin = skin;
         final AutoCompleteTextField control = getControl();
+        // Gross, but how to bind otherwise while exposing a read only property?
+        ((StringProperty)control.textProperty()).bind(text);
+        
         listComparator = new DataToStringComparator<>(control.getDataFormatter(), true);
         control.getItems().addListener(dataChangeListener);
         
@@ -375,29 +381,27 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     //If temporaryTxt length is 0 then assign with current rawText()
 
                     //first check ...(either texmporaryTxt is empty char or not)
-                    if (temporaryTxt.length() <= 0) {
+                    if (text.get().length() <= 0) {
                         //second check...
                         if (autoCompleteList.size() != getControl().getItems().size()) {
-                            temporaryTxt = skin.getTextField().getText();
+                            text.set(skin.getTextField().getText());
                         }
                     }
 
-                    String prev = temporaryTxt;
+                    String prev = text.get();
                     updatingField = true;
                     String string = getControl().getDataFormatter().toTextFieldString(cell.getItem());
                     skin.getTextField().textProperty().setValue(string);
                     updatingField = false;
                     skin.getTextField().selectRange(prev.length(), string.length());
-                    log.debug("{}={}::{}",
-                            temporaryTxt.length(),
-                            skin.getTextField().getText().length(),
-                            string.length());
+                    log.debug("{}={}::{}", text.get().length(), skin.getTextField().getText().length(), string.length());
                 }
             }
         };
+        
         cell.focusedProperty().addListener(listener);
     }
-
+    
     //== private methods ==============================================================================================
     
     /**
@@ -458,7 +462,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getTextField().requestFocus();
         skin.getTextField().requestLayout();
         skin.getTextField().end();
-        temporaryTxt = "";
         skin.hidePopup();
 
         updatingField = false;

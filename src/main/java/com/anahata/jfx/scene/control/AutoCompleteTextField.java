@@ -44,6 +44,8 @@ public class AutoCompleteTextField<T> extends Control {
     
     //== attributes ===================================================================================================
     
+    private StringProperty text = new SimpleStringProperty();
+    
     /**
      * The available items for auto-complete.
      */
@@ -451,6 +453,14 @@ public class AutoCompleteTextField<T> extends Control {
     
     public void setPrefListWidth(int prefWidth) {
         prefListWidth.setValue(prefWidth);
+    }
+    
+    public ReadOnlyStringProperty textProperty() {
+        return text;
+    }
+    
+    public String getText() {
+        return text.get();
     }
     
     //== protected methods ============================================================================================
