@@ -294,12 +294,28 @@ public class JfxUtils {
      * @param node The node. Required.
      * @param ov   The ObservableValue. Required.
      * @throws NullPointerException If any arg is null.
+     * @deprecated use {@link #bindDisplayed(javafx.beans.value.ObservableValue, javafx.scene.Node[]) } instead
      */
+    @Deprecated
     public static void bindDisplayed(Node node, ObservableValue<? extends Boolean> ov) {
         Validate.notNull(node);
         Validate.notNull(ov);
         node.visibleProperty().bind(ov);
         node.managedProperty().bind(node.visibleProperty());
+    }
+
+    /**
+     * Bind a a list of node's display status - which is defined as it's visibility that will make other nodes collapse
+     * around it if it's hidden - to the given boolean observable.
+     *
+     * @param ov    The ObservableValue. Required.
+     * @param nodes The nodes. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void bindDisplayed(ObservableValue<? extends Boolean> ov, Node... nodes) {
+        for (Node node : nodes) {
+            bindDisplayed(node, ov);
+        }
     }
 
     /**
