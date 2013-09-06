@@ -135,21 +135,18 @@ public class BindingTableView implements BindForm {
         tableView.getItems().addListener(new DeltaListChangeListener() {
             @Override
             protected void onChanged(List added, List removed, List updated) {
-                if (updated.isEmpty()) {
+                if (updated.isEmpty() && removed.isEmpty()) {
                     return;
                 }
                 
-                Map<Object, BindingTableRow> tr = new HashMap<>();
+                Set updatedSet = new HashSet(updated);
+                Set removedSet = new HashSet(removed);
                 
                 for (BindingTableRow tableRow : tableRows) {
-                    tr.put(tableRow.getModel(), tableRow);
-                }
-                
-                for (Object obj : updated) {
-                    BindingTableRow tableRow = tr.get(obj);
-                    
-                    if (tableRow != null) {
+                    if (updatedSet.contains(tableRow.getModel())) {
                         tableRow.bindFromModel();
+                    } else if (removedSet.contains(tableRow.getModel())) {
+                        tableRow.setHasValue(false);
                     }
                 }
             }

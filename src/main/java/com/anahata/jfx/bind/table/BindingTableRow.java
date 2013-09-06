@@ -261,6 +261,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return nodes.keySet();
     }
     
+    //== package methods ==============================================================================================
+    
+    void setHasValue(boolean hasValue) {
+        this.hasValue.set(hasValue);
+    }
+    
     //== protected methods ============================================================================================
     
     @Override
