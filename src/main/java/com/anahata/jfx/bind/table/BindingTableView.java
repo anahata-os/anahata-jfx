@@ -5,6 +5,7 @@ import com.anahata.jfx.bind.BindUtils;
 import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
+import com.anahata.jfx.collections.DeltaListChangeListener;
 import com.anahata.jfx.scene.control.ControlTableCellFactory;
 import com.anahata.util.cdi.Cdi;
 import java.util.*;
@@ -128,6 +129,31 @@ public class BindingTableView implements BindForm {
                 "There are id's defined in the BindingTableRow [%s] of TableView [%s] without a corresponding "
                 + "leaf TableColumn id: %s. Available leaf TableColumn ids are: %s",
                 tableRowClass.getSimpleName(), tableView.getId(), missingIds, columnIds);
+        
+        // Listen for changed rows to refresh bindings.
+        
+        tableView.getItems().addListener(new DeltaListChangeListener() {
+            @Override
+            protected void onChanged(List added, List removed, List updated) {
+                if (updated.isEmpty()) {
+                    return;
+                }
+                
+                Map<Object, BindingTableRow> tr = new HashMap<>();
+                
+                for (BindingTableRow tableRow : tableRows) {
+                    tr.put(tableRow.getModel(), tableRow);
+                }
+                
+                for (Object obj : updated) {
+                    BindingTableRow tableRow = tr.get(obj);
+                    
+                    if (tableRow != null) {
+                        tableRow.bindFromModel();
+                    }
+                }
+            }
+        });
     }
 
     //== BindForm =====================================================================================================
