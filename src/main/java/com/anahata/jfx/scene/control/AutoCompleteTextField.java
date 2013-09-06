@@ -36,21 +36,14 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class AutoCompleteTextField<T> extends Control {
+    //== constants ====================================================================================================
+    
     private static final int DEFAULT_LIMIT = 0;
 
     private static final int DEFAULT_POPUP_SIZE = 6;
     
-    public static enum Mode {
-        TYPED_ONLY,
-        STRING_ONLY,
-        MIXED
-    }
-
-    /**
-     * The text property.
-     */
-    private final StringProperty text = new SimpleStringProperty("");
-
+    //== attributes ===================================================================================================
+    
     /**
      * The available items for auto-complete.
      */
@@ -129,6 +122,8 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private BooleanProperty textFieldFocused = new SimpleBooleanProperty(false);
     
+    //== initialization ===============================================================================================
+    
     /**
      * Constructor.
      */
@@ -148,23 +143,14 @@ public class AutoCompleteTextField<T> extends Control {
         this.mode.set(mode);
     }
 
+    //== public methods ===============================================================================================
+    
     public boolean isFilterItems() {
         return filterItems.get();
     }
 
     public void setFilterItems(boolean b) {
         filterItems.setValue(b);
-    }
-
-    /**
-     * Return the path to the CSS file so things are setup right
-     *
-     * @return The stylesheet.
-     */
-    @Override
-    protected String getUserAgentStylesheet() {
-        //String path = "/" + this.getClass().getName().replace(".", "/");
-        return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
 
     public ObjectProperty valueProperty() {
@@ -466,7 +452,27 @@ public class AutoCompleteTextField<T> extends Control {
     public void setPrefListWidth(int prefWidth) {
         prefListWidth.setValue(prefWidth);
     }
+    
+    //== protected methods ============================================================================================
+    
+    /**
+     * Return the path to the CSS file so things are setup right
+     *
+     * @return The stylesheet.
+     */
+    @Override
+    protected String getUserAgentStylesheet() {
+        return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
+    }
 
+    //== types ========================================================================================================
+    
+    public static enum Mode {
+        TYPED_ONLY,
+        STRING_ONLY,
+        MIXED
+    }
+    
     /**
      * A simple interface to get a string representation of a given data.
      *

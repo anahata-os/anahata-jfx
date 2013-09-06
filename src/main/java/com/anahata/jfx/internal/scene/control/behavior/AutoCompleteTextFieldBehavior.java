@@ -55,6 +55,8 @@ import org.apache.commons.lang3.StringUtils;
  */
 @Slf4j
 public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCompleteTextField<T>> {
+    //== attributes ===================================================================================================
+    
     /**
      * Displayed auto-complete items.
      */
@@ -87,13 +89,16 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
     private Timeline dataProviderTaskLauncher = new Timeline();
 
+    //== listeners ====================================================================================================
+    
     /**
      * Control data list change listener.
      */
     private ListChangeListener<T> dataChangeListener = new ListChangeListener<T>() {
         @Override
         public void onChanged(Change<? extends T> c) {
-            log.debug("data changed " + c);
+            log.debug("data changed {}", c);
+            
             while (c.next()) {
                 autoCompleteList.removeAll(c.getRemoved());
                 extractMatchingItems(c.getAddedSubList(), Nvl.nvl(skin.getTextField().getText()).trim().toLowerCase());
@@ -141,7 +146,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private ChangeListener<String> textChangeListener = new ChangeListener<String>() {
         @Override
         public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
-
             log.debug("textChangeListener updating to {}", newValue);
 
             if (updatingField) {
@@ -162,15 +166,18 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
                 DataFormatter<T> dataToString = getControl().getDataFormatter();
+                
                 for (T item : autoCompleteList) {
                     String str = dataToString.toListViewString(item).toLowerCase();
                     if (!StringUtils.startsWith(str, refText)) {
                         toRemove.add(item);
                     }
                 }
+                
                 autoCompleteList.removeAll(toRemove);
             } else {
                 autoCompleteList.clear();
+                
                 if (refText.length() > 0) {
                     extractMatchingItems(getControl().getItems(), refText);
                 }
@@ -190,11 +197,13 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             } else {
                 getControl().setValue(null);
             }
+            
             updatingField = false;
-
         }
     };
 
+    //== events =======================================================================================================
+    
     /**
      * Mouse events handler.
      */
@@ -223,9 +232,11 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                         if (refText.isEmpty() && autoCompleteList.isEmpty()) {
                             List<T> toAdd = getControl().getItems();
                             int limit = getControl().getLimit();
+                            
                             if (limit > 0) {
                                 toAdd = toAdd.subList(0, limit);
                             }
+                            
                             autoCompleteList.addAll(toAdd);
                             FXCollections.sort(autoCompleteList, listComparator);
                         }
@@ -259,6 +270,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         }
     };
 
+    //== initialization ===============================================================================================
+    
     /**
      * Constructor.
      *
@@ -344,6 +357,49 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         }));
     }
 
+    //== public methods ===============================================================================================
+    
+    /**
+     * Adds focus behavior on the specified cell.
+     *
+     * //TODO Pablo: Review this, not currently used
+     *
+     * @param cell auto-complete list view cell.
+     */
+    public void registerCellFocusInvalidationListener(final ListCell<T> cell) {
+        InvalidationListener listener = new InvalidationListener() {
+            @Override
+            public void invalidated(Observable ove) {
+                if (cell.getItem() != null && cell.isFocused()) {
+                    //here we are using 'temporaryTxt' as temporary saving text
+                    //If temporaryTxt length is 0 then assign with current rawText()
+
+                    //first check ...(either texmporaryTxt is empty char or not)
+                    if (temporaryTxt.length() <= 0) {
+                        //second check...
+                        if (autoCompleteList.size() != getControl().getItems().size()) {
+                            temporaryTxt = skin.getTextField().getText();
+                        }
+                    }
+
+                    String prev = temporaryTxt;
+                    updatingField = true;
+                    String string = getControl().getDataFormatter().toTextFieldString(cell.getItem());
+                    skin.getTextField().textProperty().setValue(string);
+                    updatingField = false;
+                    skin.getTextField().selectRange(prev.length(), string.length());
+                    log.debug("{}={}::{}",
+                            temporaryTxt.length(),
+                            skin.getTextField().getText().length(),
+                            string.length());
+                }
+            }
+        };
+        cell.focusedProperty().addListener(listener);
+    }
+
+    //== private methods ==============================================================================================
+    
     /**
      * Extracts the items matching the specifed text from the specified items list. Matching items are then added to the
      * auto-complete list.
@@ -387,6 +443,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         dataProviderTaskLauncher.stop();
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         skin.hidePopup();
+        
         if (item == null) {
             return;
         }
@@ -407,50 +464,14 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         updatingField = false;
 
         final EventHandler<ActionEvent> onAction = getControl().getOnAction();
+        
         if (onAction != null) {
             onAction.handle(new ActionEvent(item, getControl()));
         }
     }
 
-    /**
-     * Adds focus behavior on the specified cell.
-     *
-     * //TODO Pablo: Review this, not currently used
-     *
-     * @param cell auto-complete list view cell.
-     */
-    public void registerCellFocusInvalidationListener(final ListCell<T> cell) {
-        InvalidationListener listener = new InvalidationListener() {
-            @Override
-            public void invalidated(Observable ove) {
-                if (cell.getItem() != null && cell.isFocused()) {
-                    //here we are using 'temporaryTxt' as temporary saving text
-                    //If temporaryTxt length is 0 then assign with current rawText()
-
-                    //first check ...(either texmporaryTxt is empty char or not)
-                    if (temporaryTxt.length() <= 0) {
-                        //second check...
-                        if (autoCompleteList.size() != getControl().getItems().size()) {
-                            temporaryTxt = skin.getTextField().getText();
-                        }
-                    }
-
-                    String prev = temporaryTxt;
-                    updatingField = true;
-                    String string = getControl().getDataFormatter().toTextFieldString(cell.getItem());
-                    skin.getTextField().textProperty().setValue(string);
-                    updatingField = false;
-                    skin.getTextField().selectRange(prev.length(), string.length());
-                    log.debug("{}={}::{}",
-                            temporaryTxt.length(),
-                            skin.getTextField().getText().length(),
-                            string.length());
-                }
-            }
-        };
-        cell.focusedProperty().addListener(listener);
-    }
-
+    //== classes ======================================================================================================
+    
     /**
      * A comparator based on object string representation. The string representation is retreived using a DataFormatter
      * instance.
