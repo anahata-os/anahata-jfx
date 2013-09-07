@@ -5,9 +5,13 @@ import com.anahata.jfx.bind.table.BindingTableView;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
+import javafx.collections.ObservableList;
 import javafx.scene.control.TableView;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.Validate;
 
 /**
  * General bind utilities.
@@ -84,5 +88,22 @@ public class BindUtils {
         }
         
         return controllers;
+    }
+    
+    public static <T> void bindBlocking(final Binder binder, final ObservableList<T> source,
+            final ObservableList<T> target) {
+        Validate.notNull(binder);
+        Validate.notNull(source);
+        Validate.notNull(target);
+        
+        source.addListener(new InvalidationListener() {
+            @Override
+            public void invalidated(Observable o) {
+                boolean block = binder.isBlock();
+                binder.setBlock(true);
+                target.setAll(source);
+                binder.setBlock(block);
+            }
+        });
     }
 }
