@@ -144,8 +144,10 @@ public class BindingTableView implements BindForm {
                 
                 for (BindingTableRow tableRow : tableRows) {
                     if (updatedSet.contains(tableRow.getModel())) {
+                        log.debug("Binding from model updated tablerow: {} model: {}", tableRow, tableRow.getModel());
                         tableRow.bindFromModel();
                     } else if (removedSet.contains(tableRow.getModel())) {
+                        log.debug("Setting to no value removed tablerow: {} model: {}", tableRow, tableRow.getModel());
                         tableRow.setHasValue(false);
                     }
                 }
@@ -158,6 +160,7 @@ public class BindingTableView implements BindForm {
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
+            log.debug("bindFromModel: Binding tablerow: {} model: {}", tableRow, tableRow.getModel());
             tableRow.bindFromModel();
         }
     }
@@ -166,12 +169,6 @@ public class BindingTableView implements BindForm {
     public void bindFromModelExcludingNode(Object excludeNode) {
         if (parentBindForm != null) {
             parentBindForm.bindFromModelExcludingNode(excludeNode);
-        }
-
-        for (BindingTableRow tableRow : tableRows) {
-            if (excludeNode != tableRow) {
-                tableRow.bindFromModel();
-            }
         }
     }
 
