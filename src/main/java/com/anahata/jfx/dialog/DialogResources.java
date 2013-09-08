@@ -8,7 +8,9 @@ import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 class DialogResources {
     // Localization strings.
     private final static ResourceBundle dialogsResourceBundle =
@@ -23,7 +25,7 @@ class DialogResources {
         } catch (MissingResourceException ex) {
             // Do not trace this exception, because the key could be
             // an already translated string.
-            System.out.println("Failed to get string for key '" + key + "'");
+            log.error("Failed to get string for key '{}'", key);
             return key;
         }
     }
@@ -37,7 +39,7 @@ class DialogResources {
         } catch (MissingResourceException mre) {
             // Do not trace this exception, because the key could be
             // an already translated string.
-            System.out.println("Failed to get string for key '" + key + "'");
+            log.error("Failed to get string for key '{}'", key);
             return key;
         }
     }
@@ -61,17 +63,18 @@ class DialogResources {
                         public ImageView run() {
                             String resourceName = getString(key);
                             URL url = DialogResources.class.getResource(resourceName);
+                            
                             if (url == null) {
-                                System.out.println("Can't create ImageView for key '" + key
-                                        + "', which has resource name '" + resourceName
-                                        + "' and URL 'null'");
+                                log.debug("Can't create ImageView for key '{}', which has resource name '{}' and URL 'null'",
+                                        key, resourceName);
                                 return null;
                             }
+                            
                             return getIcon(url);
                         }
                     });
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("Error getting icon", ex);
             return null;
         }
     }
