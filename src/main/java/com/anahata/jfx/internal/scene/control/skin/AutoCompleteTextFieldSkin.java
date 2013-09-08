@@ -53,7 +53,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
     //== attributes ===================================================================================================
-    
     /**
      * ListView for showing the matched words.
      */
@@ -76,7 +75,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     private T itemToShowInImage;
 
     //== initialization ===============================================================================================
-    
     /**
      * Constructor.
      *
@@ -209,14 +207,13 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     }
 
     //== public methods ===============================================================================================
-    
     /**
      * A Popup containing Listview is trigged from this function This function automatically resize it's height and
      * width according to the width of textbox and item's cell height
      */
     public void showPopup() {
         int itemsCount = listView.getItems().size();
-        
+
         if (itemsCount == 0) {
             return;
         }
@@ -242,7 +239,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         if (scene != null) {
             Window window = scene.getWindow();
             int prefListWidth = getSkinnable().getPrefListWidth();
-            System.out.println("prefListWidth " + prefListWidth);
             if (prefListWidth == 0) {
                 listView.setPrefWidth(textField.getWidth());
             } else {
@@ -250,9 +246,9 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             }
             listView.getSelectionModel().clearSelection();
             listView.getFocusModel().focus(-1);
-            //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 
+            //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong,
             //the autocomplete remains visible
-            //TODO: try something else, this doesn't work            
+            //TODO: try something else, this doesn't work
 //            window.focusedProperty().addListener(new ChangeListener<Boolean>() {
 //                @Override
 //                public void changed(
@@ -305,16 +301,15 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     public ListView<T> getListView() {
         return listView;
     }
-    
+
     //== private methods ==============================================================================================
-    
     private void showImage(T newValue) {
         DataFormatter<T> df = getSkinnable().getDataFormatter();
-        
+
         if (df instanceof GraphicDataFormatter) {
             GraphicDataFormatter<T> gdf = (GraphicDataFormatter<T>)df;
             Node graphic = gdf.toImageGraphic(newValue);
-            
+
             if (graphic != null) {
                 image.getChildren().setAll(graphic);
             } else {
