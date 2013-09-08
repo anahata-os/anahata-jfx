@@ -280,13 +280,14 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         } else {
             modelProperty().setValue(null);
         }
+        
+        updateItem();
     }
     
     /**
-     * Overridable updateItem, with a default noop implementation.
-     * 
-     * @param item The updated item.
+     * Overridable updateItem, with a default noop implementation. This is called after the full state of the row has
+     * been set, i.e. the model has been set, or nulled out, and hasValue has been set.
      */
-    protected void updateItem(T item) {
+    protected void updateItem() {
     }
 }
