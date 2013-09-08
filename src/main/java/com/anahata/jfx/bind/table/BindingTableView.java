@@ -139,12 +139,18 @@ public class BindingTableView implements BindForm {
                     return;
                 }
                 
-                Set updatedSet = new HashSet(updated);
+                Map updatedMap = new HashMap();
+                
+                for (Object obj : updated) {
+                    updatedMap.put(obj, obj);
+                }
+                
                 Set removedSet = new HashSet(removed);
                 
                 for (BindingTableRow tableRow : tableRows) {
-                    if (updatedSet.contains(tableRow.getModel())) {
+                    if (updatedMap.containsKey(tableRow.getModel())) {
                         log.debug("Binding from model updated tablerow: {} model: {}", tableRow, tableRow.getModel());
+                        tableRow.modelProperty().set(updatedMap.get(tableRow.getModel()));
                         tableRow.bindFromModel();
                     } else if (removedSet.contains(tableRow.getModel())) {
                         log.debug("Setting to no value removed tablerow: {} model: {}", tableRow, tableRow.getModel());
