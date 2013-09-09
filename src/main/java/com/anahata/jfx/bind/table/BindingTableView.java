@@ -9,6 +9,7 @@ import com.anahata.jfx.collections.DeltaListChangeListener;
 import com.anahata.jfx.scene.control.ControlTableCellFactory;
 import com.anahata.util.cdi.Cdi;
 import java.util.*;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
@@ -148,14 +149,30 @@ public class BindingTableView implements BindForm {
                 Set removedSet = new HashSet(removed);
                 
                 for (BindingTableRow tableRow : tableRows) {
-                    if (updatedMap.containsKey(tableRow.getModel())) {
-                        log.debug("Binding from model updated tablerow: {} model: {}", tableRow, tableRow.getModel());
-                        tableRow.modelProperty().set(updatedMap.get(tableRow.getModel()));
-                        tableRow.bindFromModel();
-                    } else if (removedSet.contains(tableRow.getModel())) {
-                        log.debug("Setting to no value removed tablerow: {} model: {}", tableRow, tableRow.getModel());
-                        tableRow.setHasValue(false);
+                    if (tableRow.isHasValue()) {
+                        if (updatedMap.containsKey(tableRow.getModel())) {
+                            log.debug("Binding from model updated tablerow: {} model: {}", tableRow, tableRow.getModel());
+                            tableRow.modelProperty().set(updatedMap.get(tableRow.getModel()));
+                            tableRow.bindFromModel();
+                            tableRow.updateItem();
+                        } else if (removedSet.contains(tableRow.getModel())) {
+                            log.debug("Setting to no value removed tablerow: {} model: {}", tableRow, tableRow.getModel());
+                            tableRow.setHasValue(false);
+                        }
                     }
+                }
+            }
+        });
+        
+        // Listen for userData changes and propogate to children.
+        
+        userData.addListener(new InvalidationListener() {
+            @Override
+            public void invalidated(javafx.beans.Observable o) {
+                log.debug("Refreshing userData to table rows");
+                
+                for (BindingTableRow tableRow : tableRows) {
+                    tableRow.updateItem();
                 }
             }
         });
