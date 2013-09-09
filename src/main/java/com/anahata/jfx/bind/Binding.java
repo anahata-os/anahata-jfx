@@ -264,7 +264,7 @@ class Binding {
      */
     @SuppressWarnings("unchecked")
     void bindFromModel(Object... excludeNodes) {
-        if (!isEnabled() || targetBean.getValue() == null) {
+        if (!isEnabled() || targetBean.getValue() == null || block) {
             return;
         }
 
@@ -322,6 +322,10 @@ class Binding {
     }
 
     void clearMessages() {
+        if (block) {
+            return;
+        }
+        
         valid.set(true);
         binder.setValid(propertyName);
 
@@ -331,7 +335,7 @@ class Binding {
     }
     
     void validate(boolean publishError) {
-        if (!isEnabled() || targetBean.getValue() == null) {
+        if (!isEnabled() || targetBean.getValue() == null || block) {
             return;
         }
         
@@ -351,7 +355,7 @@ class Binding {
             clearMessages();
             return;
         }
-
+        
         // Look for class level, field specific validators, which have access to the entire object to validate
         // across other fields. The validators must generate a property path that matches the property name. If
         // found, these will be processed as a field level error.
@@ -608,7 +612,9 @@ class Binding {
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
             AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, value);
             validate(true);
+            block = true;
             binder.setFormModified(Binding.this);
+            block = false;
         }
     }
 
