@@ -19,22 +19,22 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class GridPaneUtils {
-    
     /**
-     * Make cells visible or invisible for a GridPane given the field node. Handles shrinking a row to hide the row as well.
-     * 
+     * Make cells visible or invisible for a GridPane given the field node. Handles shrinking a row to hide the row as
+     * well.
+     *
      * @param visible the visibility status
-     * @param nodes the right node (field) of the form in a grid pane
+     * @param nodes   the right node (field) of the form in a grid pane
      */
     public static void manageGridFormCells(final ObservableValue<Boolean> visible, final Node... nodes) {
         Validate.notNull(visible, "visible is required");
         Validate.notEmpty(nodes, "at least one node must be specfied");
         for (Node node : nodes) {
             Node leftNode = getLeftNode(node);
-            manageGridCells((GridPane) node.getParent(), visible, leftNode, node);
+            manageGridCells((GridPane)node.getParent(), visible, leftNode, node);
         }
     }
-    
+
     /**
      * Make cells visible or invisible for a GridPane. Handles shrinking a row to hide the row as well.
      *
@@ -43,7 +43,8 @@ public class GridPaneUtils {
      * @param visible  The ObservableValue<Boolean> containing the visibility status.
      * @throws NullPointerException If any arg is null.
      */
-    public static void manageGridCells(final GridPane gridPane, final ObservableValue<Boolean> visible, final Node... nodes) {
+    public static void manageGridCells(final GridPane gridPane, final ObservableValue<Boolean> visible,
+            final Node... nodes) {
         Validate.notNull(gridPane, "gridPane is required");
         Validate.notNull(visible, "visible is required");
         Validate.notNull(nodes, "nodes are required");
@@ -52,22 +53,26 @@ public class GridPaneUtils {
         for (final Node node : nodes) {
             final Integer columnIndex = GridPane.getColumnIndex(node);
             final Integer rowIndex = GridPane.getRowIndex(node);
+            if (rowIndex >= gridPane.getRowConstraints().size()) {
+                throw new IllegalArgumentException(
+                        "Node " + node + " id=" + node.getId() + " doesn't have an associated row constraint at index " + rowIndex + " on the grid pane.");
+            }
             RowConstraints rc = gridPane.getRowConstraints().get(rowIndex);
             final double minHeight = rc.getMinHeight();
             final double maxHeight = rc.getMaxHeight();
             final double prefHeight = rc.getPrefHeight();
             node.visibleProperty().bind(visible);
             node.managedProperty().bind(node.visibleProperty());
-            
+
             node.visibleProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
                     manageGridCell(gridPane, node, columnIndex, rowIndex, minHeight, maxHeight, prefHeight, newValue);
                 }
             });
-            
+
             // Seem to have to run it later.
-            
+
             Platform.runLater(new Runnable() {
                 @Override
                 public void run() {
@@ -77,8 +82,9 @@ public class GridPaneUtils {
             });
         }
     }
-    
-    private static void manageGridCell(GridPane gridPane, Node node, Integer columnIndex, Integer rowIndex, double minHeight,
+
+    private static void manageGridCell(GridPane gridPane, Node node, Integer columnIndex, Integer rowIndex,
+            double minHeight,
             double maxHeight, double prefHeight, boolean value) {
         RowConstraints rc = gridPane.getRowConstraints().get(rowIndex);
 
@@ -95,7 +101,7 @@ public class GridPaneUtils {
             rc.setPrefHeight(0);
         }
     }
-    
+
     /**
      * Gets the node for a given row / column.
      *
