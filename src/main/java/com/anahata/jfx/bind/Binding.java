@@ -391,8 +391,9 @@ class Binding {
             binder.setInvalid(propertyName);
             
             if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
+                final Node valNode = node instanceof Node ? (Node)node : null;
+                
                 for (ConstraintViolation cv : cvs) {
-                    final Node valNode = (Node)node;
                     jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
                     valNodes.add(valNode);
                 }
@@ -447,9 +448,9 @@ class Binding {
             binder.setInvalid(propertyName, validationGroup);
             
             if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
+                final Node valNode = node instanceof Node ? (Node)node : null;
+                
                 for (ConstraintViolation cv : cvs) {
-                    final Node valNode = (Node)node;
-                    
                     if (!valNodes.contains(valNode)) {
                         jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
                         valNodes.add(valNode);
