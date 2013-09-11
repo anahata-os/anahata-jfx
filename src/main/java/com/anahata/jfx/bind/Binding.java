@@ -377,8 +377,8 @@ class Binding {
         
         if (!cvs.isEmpty()) {
             if (log.isDebugEnabled()) {
-                log.debug("Validation errors ({}) for {} {}.{}:", publishError ? "published" : "unpublished",
-                        objectToString(node), beanClass.getSimpleName(), propertyName);
+                log.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
+                        objectToString(node), beanClass.getSimpleName(), propertyName, targetBean.get().toString());
                 
                 for (ConstraintViolation<Object> cv : cvs) {
                     log.debug("  Root={} Leaf={} Path={} Message={}",
@@ -433,8 +433,9 @@ class Binding {
         
         if (!cvs.isEmpty()) {
             if (log.isDebugEnabled()) {
-                log.debug("Validation errors ({}) for group {}, {} {}.{}:", publishError ? "published" : "unpublished",
-                        validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName);
+                log.debug("Validation errors ({}) for group {}, {} {}.{} {}:", publishError ? "published" : "unpublished",
+                        validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName,
+                        targetBean.get().toString());
                 
                 for (ConstraintViolation<Object> cv : cvs) {
                     log.debug("  Root={} Leaf={} Path={} Message={}",
