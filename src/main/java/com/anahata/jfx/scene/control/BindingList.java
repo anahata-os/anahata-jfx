@@ -99,9 +99,13 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     /**
      * Add a new item.
+     * 
+     * @return The created model.
      */
-    public void addItem() {
-        items.add(createModel());
+    public M addItem() {
+        final M model = createModel();
+        items.add(model);
+        return model;
     }
 
     //== BindForm =====================================================================================================
