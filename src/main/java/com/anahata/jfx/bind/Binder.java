@@ -489,7 +489,7 @@ public class Binder implements BindForm {
     //== private methods ==============================================================================================
     
     private void bindFromModelExcludingBinding(Binding excludeBinding) {
-        log.debug("bindFromModelExcluding: ENTRY excludeBinding.propertyName={}",
+        log.debug("bindFromModelExcludingBinding: ENTRY excludeBinding.propertyName={}",
                 excludeBinding != null ? excludeBinding.getPropertyName() : "{null}");
         
         if (parentBindForm != null) {
