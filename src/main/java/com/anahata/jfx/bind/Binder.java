@@ -26,10 +26,7 @@ import javafx.scene.input.MouseEvent;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.validation.Validator;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -53,6 +50,7 @@ public class Binder implements BindForm {
     
     private List<Field> controllerFields;
     
+    @Getter(AccessLevel.PACKAGE)
     private Map<Class<?>, TargetBean> targetBeans = new HashMap<>();
     
     private List<Binding> bindings = new ArrayList<>(40);
@@ -83,8 +81,13 @@ public class Binder implements BindForm {
     @Setter
     private boolean block;
     
+    @Getter(AccessLevel.PACKAGE)
     @Setter
     private BindForm parentBindForm;
+    
+    @Getter
+    @Setter
+    private Binding parentBinding;
     
     private Validations validations;
     
@@ -172,6 +175,7 @@ public class Binder implements BindForm {
                     if (BindForm.class.isAssignableFrom(field.getType())) {
                         final BindForm bindForm = (BindForm)node;
                         bindForm.setParentBindForm(this);
+                        bindForm.setParentBinding(binding);
                         bindForms.add(bindForm);
                     }
                 }
@@ -203,6 +207,7 @@ public class Binder implements BindForm {
                 final Binding binding = new Binding(this, validator, tableView, null,
                         targetBean, mmFields, null, null, jfxMessages, !subclass || (targetBean != null),
                         true);
+                bindingTableView.setParentBinding(binding);
                 bindings.add(binding);
             }
             
@@ -582,13 +587,13 @@ public class Binder implements BindForm {
         
         return null;
     }
-    
+
     //== private classes ==============================================================================================
     
     @AllArgsConstructor
     @EqualsAndHashCode(of = "id")
     @Getter
-    private static class TargetBean {
+    static class TargetBean {
         private int id;
         
         private ObjectProperty<?> targetBean;

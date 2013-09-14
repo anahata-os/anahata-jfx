@@ -1,5 +1,6 @@
 package com.anahata.jfx.bind;
 
+import com.anahata.jfx.bind.Binder.TargetBean;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.converter.ConverterFactory;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
@@ -54,7 +55,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @EqualsAndHashCode(of = "node")
 @Getter(AccessLevel.PACKAGE)
 @Slf4j
-class Binding {
+public class Binding {
     //== attributes ===================================================================================================
     
     private Validator validator;
@@ -363,7 +364,23 @@ class Binding {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
                 ValidationUtils.getValidationGroups(value));
-
+        
+        if (binder.getParentBinding() != null) {
+            final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
+            Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean,
+                    ValidationUtils.getValidationGroups(parentTargetBean));
+            
+            for (ConstraintViolation<Object> cv : violations) {
+                String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                String firstProp = StringUtils.substringBefore(valPropName, ".");
+                String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                
+                if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                    cvs.add(cv);
+                }
+            }
+        }
+        
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
             String firstProp = StringUtils.substringBefore(valPropName, ".");

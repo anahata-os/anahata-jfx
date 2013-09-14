@@ -3,6 +3,7 @@ package com.anahata.jfx.scene.control;
 import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.BindForm;
+import com.anahata.jfx.bind.Binding;
 import com.anahata.jfx.bind.BindingController;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
@@ -47,6 +48,16 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     @Override
     public void setParentBindForm(BindForm parentBindForm) {
         controller.getBinder().setParentBindForm(parentBindForm);
+    }
+
+    @Override
+    public Binding getParentBinding() {
+        return controller.getBinder().getParentBinding();
+    }
+
+    @Override
+    public void setParentBinding(Binding parentBinding) {
+        controller.getBinder().setParentBinding(parentBinding);
     }
     
     @Override

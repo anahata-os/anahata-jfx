@@ -3,6 +3,7 @@ package com.anahata.jfx.bind.table;
 import com.anahata.jfx.bind.Bind;
 import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.Binder;
+import com.anahata.jfx.bind.Binding;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.reflect.AnahataPropertyUtils;
@@ -108,6 +109,16 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Override
     public void setParentBindForm(BindForm parentBindForm) {
         binder.setParentBindForm(parentBindForm);
+    }
+
+    @Override
+    public Binding getParentBinding() {
+        return binder.getParentBinding();
+    }
+
+    @Override
+    public void setParentBinding(Binding parentBinding) {
+        binder.setParentBinding(parentBinding);
     }
     
     @Override

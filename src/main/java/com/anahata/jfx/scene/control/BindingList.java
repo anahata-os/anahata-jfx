@@ -3,6 +3,7 @@ package com.anahata.jfx.scene.control;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.BindUtils;
+import com.anahata.jfx.bind.Binding;
 import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.binding.BooleanArrayBinding;
@@ -62,6 +63,10 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
     private Set<Object> excludes = Collections.emptySet();
+    
+    @Getter
+    @Setter
+    private Binding parentBinding;
     
     //== constructor ==================================================================================================
     

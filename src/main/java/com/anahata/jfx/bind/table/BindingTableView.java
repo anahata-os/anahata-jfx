@@ -2,6 +2,7 @@ package com.anahata.jfx.bind.table;
 
 import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.BindUtils;
+import com.anahata.jfx.bind.Binding;
 import com.anahata.jfx.bind.ValidationsImpl;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
@@ -57,7 +58,11 @@ public class BindingTableView implements BindForm {
 
     @Setter
     private BindForm parentBindForm;
-
+    
+    @Getter
+    @Setter
+    private Binding parentBinding;
+    
     private ObjectProperty userData = new SimpleObjectProperty();
 
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());

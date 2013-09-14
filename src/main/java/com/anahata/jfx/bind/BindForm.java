@@ -17,6 +17,15 @@ public interface BindForm extends Validations {
      */
     void setParentBindForm(BindForm parentBindForm);
     
+    Binding getParentBinding();
+    
+    /**
+     * Set the parent binding.
+     * 
+     * @param parentBinding The parent binding.
+     */
+    void setParentBinding(Binding parentBinding);
+    
     //== binding ======================================================================================================
     
     /**
