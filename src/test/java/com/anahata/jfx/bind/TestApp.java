@@ -67,6 +67,12 @@ public class TestApp extends Application {
         comboBox.setValue("First");
         controls.getChildren().add(comboBox);
         
+        final ChoiceBox<String> choiceBox = new ChoiceBox<>();
+        choiceBox.getItems().add("First");
+        choiceBox.getItems().add("Second");
+        choiceBox.setValue("First");
+        controls.getChildren().add(choiceBox);
+        
         root.getChildren().add(controls);
         
         // Other
