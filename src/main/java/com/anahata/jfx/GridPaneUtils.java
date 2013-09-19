@@ -7,6 +7,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -145,5 +146,28 @@ public class GridPaneUtils {
             node.visibleProperty().bind(visible);
             getLeftNode(node).visibleProperty().bind(visible);
         }
+    }
+
+    /**
+     * Dynamically changes a gridpanes row height based on the row content height. (what one would think would happen
+     * automatically)
+     *
+     * @param region - the region that will determine the row height
+     */
+    public static void bindRowHeightToComponentHeight(final Region region) {
+        final GridPane gridPane = (GridPane)region.getParent();
+        final RowConstraints rc = gridPane.getRowConstraints().get(GridPane.getRowIndex(region));
+        region.heightProperty().addListener(new ChangeListener<Number>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends Number> ov, Number t, Number t1) {
+                rc.setMinHeight(t1.doubleValue());
+                rc.setMaxHeight(t1.doubleValue());
+                gridPane.requestLayout();
+                gridPane.layout();
+                region.layout();
+                region.requestLayout();
+            }
+        });
     }
 }
