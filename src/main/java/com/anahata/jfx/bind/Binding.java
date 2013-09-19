@@ -440,6 +440,21 @@ public class Binding {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
         
+        if (binder.getParentBinding() != null) {
+            final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
+            Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
+            
+            for (ConstraintViolation<Object> cv : violations) {
+                String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                String firstProp = StringUtils.substringBefore(valPropName, ".");
+                String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                
+                if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                    cvs.add(cv);
+                }
+            }
+        }
+        
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
             String firstProp = StringUtils.substringBefore(valPropName, ".");
