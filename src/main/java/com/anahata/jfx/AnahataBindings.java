@@ -1,6 +1,7 @@
 package com.anahata.jfx;
 
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.binding.BooleanExpression;
 import javafx.beans.binding.ObjectExpression;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,14 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AnahataBindings {
-    public static BooleanBinding in(ObjectExpression oe, Object... values) {
+    /**
+     * Creates an in expression a-la SQL IN(val1, val2, val3)
+     *
+     * @param oe     the object being evaluated
+     * @param values the possible values
+     * @return the boolean expression
+     */
+    public static BooleanExpression in(ObjectExpression oe, Object... values) {
         Validate.notNull(oe, "oe is required");
         Validate.notNull(values, "values is required");
         Validate.notEmpty(values, "at least one value is required");
@@ -23,6 +31,26 @@ public final class AnahataBindings {
                 ret = oe.isEqualTo(value);
             } else {
                 ret = ret.or(oe.isEqualTo(value));
+            }
+        }
+
+        return ret;
+    }
+
+    /**
+     * Creates an or expression from a list of boolean expressions.
+     *
+     * @param booleanExpressions the expressions
+     * @return all expressions in disjunction: e1.or(o2).or(o3) ... .or(on)
+     */
+    public static BooleanExpression or(BooleanExpression... booleanExpressions) {
+        Validate.notNull(booleanExpressions, "oe is required");
+        BooleanExpression ret = null;
+        for (BooleanExpression be : booleanExpressions) {
+            if (ret == null) {
+                ret = be;
+            } else {
+                ret = ret.or(be);
             }
         }
 
