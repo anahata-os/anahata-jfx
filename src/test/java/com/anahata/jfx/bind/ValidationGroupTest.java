@@ -4,7 +4,6 @@ import com.anahata.jfx.bind.table.BindTable;
 import com.anahata.jfx.bind.table.BindTableColumn;
 import com.anahata.jfx.bind.table.BindingTableRow;
 import com.anahata.jfx.bind.table.BindingTableView;
-import com.anahata.jfx.message.GrowlParent;
 import com.anahata.test.runner.JavaFxCdiRunner;
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import com.anahata.util.metamodel.MetaModel;
@@ -21,16 +20,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javax.annotation.PostConstruct;
 import javax.enterprise.inject.Instance;
-import javax.enterprise.inject.Produces;
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import lombok.Getter;
@@ -298,33 +292,6 @@ public class ValidationGroupTest {
             public line() {
                 super(AddressLine.class, String.class, "line");
             }
-        }
-    }
-    
-    //== architecture classes =========================================================================================
-    
-    public static class TestGrowlProducer {
-        @Produces
-        @GrowlParent
-        public Pane getGrowlParent() {
-            return new Pane();
-        }
-    }
-
-    public static class TestPropertiesFactory implements ApplicationPropertiesFactory {
-        private Properties props = new Properties();
-
-        @Override
-        public Properties getAppProperties() {
-            return props;
-        }
-    }
-
-    public static class ValidatorProducer {
-        @Produces
-        public Validator getValidator() {
-            ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
-            return factory.getValidator();
         }
     }
 }
