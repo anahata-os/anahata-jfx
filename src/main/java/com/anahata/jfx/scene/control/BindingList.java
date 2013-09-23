@@ -1,17 +1,12 @@
 package com.anahata.jfx.scene.control;
 
 import com.anahata.jfx.JfxUtils;
-import com.anahata.jfx.bind.BindForm;
-import com.anahata.jfx.bind.BindUtils;
-import com.anahata.jfx.bind.Binding;
-import com.anahata.jfx.bind.ValidationsImpl;
+import com.anahata.jfx.bind.*;
 import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -67,6 +62,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Getter
     @Setter
     private Binding parentBinding;
+    
+    /** The view which defines the base pane to overlay error messages onto. */
+    private View view;
+    
+    private Map<Binding, View> bindingViews = new HashMap<>();
     
     //== constructor ==================================================================================================
     
@@ -138,6 +138,37 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
             if (!CollectionUtils.containsAny(excluded, allControllers)) {
                 control.bindFromModelExcludingNode(excludeNode);
             }
+        }
+    }
+    
+    @Override
+    public View getView(Binding binding) {
+        if (binding != null) {
+            View bindingView = bindingViews.get(binding);
+            
+            if (bindingView != null) {
+                return bindingView;
+            }
+        }
+        
+        if (view != null) {
+            return view;
+        }
+        
+        if (parentBindForm != null) {
+            return parentBindForm.getView(binding);
+        }
+        
+        throw new IllegalStateException("No View has been set on this BindingList: " + this);
+    }
+
+    @Override
+    public void setView(View view, Binding binding) {
+        if (binding == null) {
+            this.view = view;
+        } else {
+            bindingViews.put(binding, view);
+            view.addBinding(binding);
         }
     }
     

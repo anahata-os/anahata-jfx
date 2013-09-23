@@ -15,7 +15,10 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javax.annotation.PostConstruct;
 import javax.inject.Inject;
@@ -152,6 +155,7 @@ public class TestApp extends Application {
         @Inject
         private Binder binder;
         
+        @BindView
         private VBox vbox;
         
         private GridPane gridPane;
@@ -174,11 +178,12 @@ public class TestApp extends Application {
         @PostConstruct
         public void postConstruct() {
             vbox = new VBox(8);
-            vbox.setPadding(new Insets(8, 8, 8, 8));
+            vbox.setPadding(new Insets(8, 8, 8, 100));
 
             gridPane = new GridPane();
             gridPane.setHgap(8);
             gridPane.setVgap(8);
+            gridPane.setPadding(new Insets(0, 0, 0, 50));
             ColumnConstraints col1 = new ColumnConstraints(100);
             ColumnConstraints col2 = new ColumnConstraints(100, 100, Double.MAX_VALUE);
             gridPane.getColumnConstraints().addAll(col1, col2);

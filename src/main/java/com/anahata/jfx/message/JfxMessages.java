@@ -1,6 +1,6 @@
 package com.anahata.jfx.message;
 
-import com.anahata.jfx.message.JfxMessage;
+import com.anahata.jfx.bind.View;
 import java.util.*;
 import javafx.scene.Node;
 import javax.enterprise.context.ApplicationScoped;
@@ -32,15 +32,17 @@ public class JfxMessages {
      * Append a {@link JfxMessage} to the set of messages associated with the given id, if id is not null. If id is
      * null, the JfxMessage is assumed not to be associated with any specific component instance.
      *
+     * @param view    The view.
      * @param node    The JavaFX component id, can be null.
      * @param message The message, can be null. If null, no operation is performed.
      */
-    public void addMessage(Node node, JfxMessage message) {
+    public void addMessage(View view, Node node, JfxMessage message) {
         if (message == null) {
             return;
         }
-
-        final JfxMessageContext context = new JfxMessageContext(node, message);
+        
+        Validate.notNull(view, "The view is required");
+        final JfxMessageContext context = new JfxMessageContext(view, node, message);
 
         if (node == null) {
             globalMessages.add(context);

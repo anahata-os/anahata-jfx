@@ -19,6 +19,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Control;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -369,6 +370,47 @@ public class JfxUtils {
 
                     if (falseStyle != null && !node.getStyleClass().contains(falseStyle)) {
                         node.getStyleClass().add(falseStyle);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Bind a style to a Tab dependant on a boolean property. A true style is used for a true value, a false style is
+     * used for a false value.
+     *
+     * @param tab        The tab. Required.
+     * @param ov         The observable value. Required.
+     * @param trueStyle  The true style, set when the boolean value is true. Can be null.
+     * @param falseStyle The false style, set when the boolean value is false. Can be null.
+     * @throws NullPointerException If node or ov are null.
+     */
+    public static void bindStyleClass(final Tab tab, final ObservableValue<? extends Boolean> ov,
+            final String trueStyle, final String falseStyle) {
+        Validate.notNull(tab);
+        Validate.notNull(ov);
+
+        ov.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> ov, final Boolean oldValue, final Boolean newValue) {
+                log.debug("bindStyleClass: node={} newValue={}", tab, newValue);
+
+                if (newValue) {
+                    if (falseStyle != null) {
+                        tab.getStyleClass().remove(falseStyle);
+                    }
+
+                    if (trueStyle != null && !tab.getStyleClass().contains(trueStyle)) {
+                        tab.getStyleClass().add(trueStyle);
+                    }
+                } else {
+                    if (trueStyle != null) {
+                        tab.getStyleClass().remove(trueStyle);
+                    }
+
+                    if (falseStyle != null && !tab.getStyleClass().contains(falseStyle)) {
+                        tab.getStyleClass().add(falseStyle);
                     }
                 }
             }

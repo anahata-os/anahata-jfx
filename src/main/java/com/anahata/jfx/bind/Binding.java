@@ -1,6 +1,5 @@
 package com.anahata.jfx.bind;
 
-import com.anahata.jfx.bind.Binder.TargetBean;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.converter.ConverterFactory;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
@@ -411,7 +410,7 @@ public class Binding {
                 final Node valNode = node instanceof Node ? (Node)node : null;
                 
                 for (ConstraintViolation cv : cvs) {
-                    jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
+                    jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
                     valNodes.add(valNode);
                 }
             }
@@ -484,7 +483,7 @@ public class Binding {
                 
                 for (ConstraintViolation cv : cvs) {
                     if (!valNodes.contains(valNode)) {
-                        jfxMessages.addMessage(valNode, JfxMessage.error(cv.getMessage()));
+                        jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
                         valNodes.add(valNode);
                     }
                 }
@@ -543,7 +542,7 @@ public class Binding {
     }
 
     private void setInvalidWarn(String message) {
-        jfxMessages.addMessage((Node)node, JfxMessage.warn(message));
+        jfxMessages.addMessage(binder.getView(this), (Node)node, JfxMessage.warn(message));
     }
 
     private boolean isRequiredValidation(Annotation annotation) {
@@ -634,7 +633,7 @@ public class Binding {
                 if (message != null) {
                     valid.set(false);
                     binder.setInvalid(propertyName);
-                    jfxMessages.addMessage((Node)node, JfxMessage.error(message));
+                    jfxMessages.addMessage(binder.getView(Binding.this), (Node)node, JfxMessage.error(message));
                     return;
                 }
             }
@@ -678,7 +677,7 @@ public class Binding {
 
                             if (StringUtils.isBlank(cv.getPropertyPath().toString())) {
                                 hasViolation = true;
-                                jfxMessages.addMessage(null, JfxMessage.error(cv.getMessage()));
+                                jfxMessages.addMessage(binder.getView(Binding.this), null, JfxMessage.error(cv.getMessage()));
                             }
                         }
                     }

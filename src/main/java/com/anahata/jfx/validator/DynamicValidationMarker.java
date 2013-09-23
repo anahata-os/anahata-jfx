@@ -51,7 +51,7 @@ class DynamicValidationMarker {
             bubbles.put(node, bubble);
         }
         
-        bubble.show(node, message.getMessage());
+        bubble.show(messageEvent.getView(), node, message.getMessage());
         setStyleClass(node, message.getSeverity());
     }
     

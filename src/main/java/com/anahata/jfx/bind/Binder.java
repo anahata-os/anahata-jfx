@@ -23,6 +23,7 @@ import javafx.event.EventHandler;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Pane;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.validation.Validator;
@@ -93,6 +94,11 @@ public class Binder implements BindForm {
     
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
+    /** The view which defines the base pane to overlay error messages onto. */
+    private View view;
+    
+    private Map<Binding, View> bindingViews = new HashMap<>();
+    
     //== initialization ===============================================================================================
     
     public Binder() {
@@ -116,16 +122,25 @@ public class Binder implements BindForm {
             BindModel bindModel = field.getAnnotation(BindModel.class);
             
             if (bindModel != null) {
-                if (!ObjectProperty.class.isAssignableFrom(field.getType())) {
-                    throw new IllegalStateException("@BindModel field " + field.getName() + " is not an ObjectProperty");
-                }
-                
+                Validate.validState(ObjectProperty.class.isAssignableFrom(field.getType()),
+                        "@BindModel field %s is not an ObjectProperty", field.getName());
                 final Class<?>[] genericClasses = ReflectionUtils.getGenericArgs(field);
                 Validate.notNull(genericClasses, "Could not find a generic type for the BindModel field %s", field.getName());
                 final ObjectProperty targetBean = ReflectionUtils.readField(controller, ObjectProperty.class, field);
-                Validate.validState(targetBean != null, "@BindModel field " + field.getName() + " is null");
+                Validate.validState(targetBean != null, "@BindModel field %s is null", field.getName());
                 log.debug("Registering target bean: {}", genericClasses[0].getName());
                 targetBeans.put(genericClasses[0], new TargetBean(i++, targetBean, bindModel.autoBind()));
+            }
+            
+            BindView bindView = field.getAnnotation(BindView.class);
+            
+            if (bindView != null) {
+                Validate.validState(Pane.class.isAssignableFrom(field.getType()),
+                        "@BindView field %s is not a Pane", field.getName());
+                Pane pane = ReflectionUtils.readField(controller, Pane.class, field);
+                Validate.validState(pane != null, "@BindView field %s is null", field.getName());
+                log.debug("Registering view with pane: {}", pane);
+                view = new View(pane);
             }
         }
         
@@ -459,6 +474,50 @@ public class Binder implements BindForm {
     
     public BindingPhase getBindingPhase() {
         return bindingPhase.get();
+    }
+    
+    @Override
+    public View getView(Binding binding) {
+        if (binding != null) {
+            View bindingView = bindingViews.get(binding);
+            
+            if (bindingView != null) {
+                return bindingView;
+            }
+        }
+        
+        if (view != null) {
+            return view;
+        }
+        
+        if (parentBindForm != null) {
+            return parentBindForm.getView(binding);
+        }
+        
+        throw new IllegalStateException("No View has been set on this binder: " + this);
+    }
+
+    @Override
+    public void setView(View view, Binding binding) {
+        if (binding == null) {
+            this.view = view;
+        } else {
+            bindingViews.put(binding, view);
+            view.addBinding(binding);
+        }
+    }
+    
+    public void setView(View view, Object... nodes) {
+        if (nodes == null) {
+            this.view = view;
+        } else {
+            for (Object node : nodes) {
+                Binding binding = bindingsByNode.get(node);
+                Validate.isTrue(binding != null, "The passed node does not have a binding: %s", node);
+                bindingViews.put(binding, view);
+                view.addBinding(binding);
+            }
+        }
     }
     
     //== package methods ==============================================================================================
