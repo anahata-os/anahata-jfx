@@ -26,6 +26,22 @@ public interface BindForm extends Validations {
      */
     void setParentBinding(Binding parentBinding);
     
+    /**
+     * Get the view this form or binding belongs to.
+     * 
+     * @param binding The binding. This is optional, if null then the entire form.
+     * @return The view.
+     */
+    View getView(Binding binding);
+    
+    /**
+     * Set the view that this form belongs to.
+     * 
+     * @param binding The binding. This is optional, if null then the entire form.
+     * @param view The view.
+     */
+    void setView(View view, Binding binding);
+    
     //== binding ======================================================================================================
     
     /**

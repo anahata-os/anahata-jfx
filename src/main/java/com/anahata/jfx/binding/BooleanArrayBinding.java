@@ -2,6 +2,7 @@ package com.anahata.jfx.binding;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.binding.BooleanExpression;
@@ -42,7 +43,7 @@ public class BooleanArrayBinding extends BooleanBinding {
      * @param booleans The booleans.
      * @throws NullPointerException If bindingMode is null.
      */
-    public BooleanArrayBinding(BindingMode bindingMode, List<? extends BooleanExpression> booleans) {
+    public BooleanArrayBinding(BindingMode bindingMode, Collection<? extends BooleanExpression> booleans) {
         Validate.notNull(bindingMode);
         this.bindingMode = bindingMode;
         

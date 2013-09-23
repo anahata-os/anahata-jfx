@@ -1,9 +1,6 @@
 package com.anahata.jfx.bind.table;
 
-import com.anahata.jfx.bind.BindForm;
-import com.anahata.jfx.bind.BindUtils;
-import com.anahata.jfx.bind.Binding;
-import com.anahata.jfx.bind.ValidationsImpl;
+import com.anahata.jfx.bind.*;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
@@ -68,7 +65,12 @@ public class BindingTableView implements BindForm {
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
 
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
-
+    
+    /** The view which defines the base pane to overlay error messages onto. */
+    private View view;
+    
+    private Map<Binding, View> bindingViews = new HashMap<>();
+    
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -199,6 +201,37 @@ public class BindingTableView implements BindForm {
         }
     }
 
+    @Override
+    public View getView(Binding binding) {
+        if (binding != null) {
+            View bindingView = bindingViews.get(binding);
+            
+            if (bindingView != null) {
+                return bindingView;
+            }
+        }
+        
+        if (view != null) {
+            return view;
+        }
+        
+        if (parentBindForm != null) {
+            return parentBindForm.getView(binding);
+        }
+        
+        throw new IllegalStateException("No View has been set on this binder: " + this);
+    }
+
+    @Override
+    public void setView(View view, Binding binding) {
+        if (binding == null) {
+            this.view = view;
+        } else {
+            bindingViews.put(binding, view);
+            view.addBinding(binding);
+        }
+    }
+    
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);

@@ -5,6 +5,7 @@ import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.BindForm;
 import com.anahata.jfx.bind.Binding;
 import com.anahata.jfx.bind.BindingController;
+import com.anahata.jfx.bind.View;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
 import java.util.Set;
@@ -58,6 +59,16 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     @Override
     public void setParentBinding(Binding parentBinding) {
         controller.getBinder().setParentBinding(parentBinding);
+    }
+
+    @Override
+    public View getView(Binding binding) {
+        return controller.getBinder().getView(binding);
+    }
+
+    @Override
+    public void setView(View view, Binding binding) {
+        controller.getBinder().setView(view, binding);
     }
     
     @Override

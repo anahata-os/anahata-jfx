@@ -1,7 +1,8 @@
 package com.anahata.jfx.validator;
 
+import com.anahata.jfx.bind.View;
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.GroupBuilder;
 import javafx.scene.Node;
@@ -12,6 +13,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.VBoxBuilder;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -27,17 +29,19 @@ public class ValidationBubble {
     private static final double X_OFFSET = 20;
 
     private static final double HEIGHT = 20;
-
+    
+    private static final double Y_OFFSET = HEIGHT / 2;
+    
     private Group group;
 
     private VBox vbox;
 
     private Label message;
 
-    private Node node;
-
-    boolean inParent = false;
-
+    private boolean inParent = false;
+    
+    private View view = null;
+    
     public ValidationBubble() {
         message = LabelBuilder.create()
                 .styleClass("validationBubbleMessage")
@@ -66,65 +70,81 @@ public class ValidationBubble {
     /**
      * Show relative to a control.
      *
-     * @param n    The control. Required.
+     * @param view The view. Required.
+     * @param node The control. Required.
      * @param text The text.
      */
-    public void show(final Node n, final String text) {
-        Validate.notNull(n);
-        message.setText(text);
-
+    public void show(View view, final Node node, final String text) {
+        Validate.notNull(view);
+        Validate.notNull(node);
+        
+        log.debug("show: current={} new={}", message.getText(), text);
+        
+        if (!StringUtils.equals(text, message.getText())) {
+            hide();
+        }
+        
         if (!inParent) {
-            node = n;
-            final Pane pane = getTopPane(n);
-            Validate.isTrue(pane != null, "control does not have a parent pane: %s", n);
-            log.debug("show: Adding group {} to pane {}", group, pane);
-            pane.getChildren().add(group);
+            inParent = true;
+            this.view = view;
+            log.debug("show: Adding group {} to pane {}", group, view.getPane());
+            message.setText(text);
+            group.relocate(0, 0);
+            view.getPane().getChildren().add(group);
             group.toFront();
-            final Point2D p = n.localToScene(0.0, 0.0);
             // We need to take a snapshot here to force the bubble to render, otherwise groupBounds.getWidth() returns
             // 0 the first time it is shown, and is only correct the second time.
             group.snapshot(null, null);
-            final Bounds groupBounds = group.getBoundsInParent();
-            final double controlX = p.getX() + (n.getScene() != null ? n.getScene().getX() : 0);
-            double x = controlX + n.getLayoutBounds().getWidth() - X_OFFSET;
-            final double sceneWidth = n.getScene() != null ? n.getScene().getWidth() : 0;
             
-            if ((x + groupBounds.getWidth()) > sceneWidth) {
-                x = sceneWidth - groupBounds.getWidth();
-            }
+            Bounds bounds = getNodeBoundsInPane(node, view.getPane());
+            double x = bounds.getMaxX() - X_OFFSET;
+            double y = bounds.getMinY() - Y_OFFSET;
+            Bounds viewBounds = view.getPane().getBoundsInLocal();
+            Bounds groupBounds = group.getBoundsInLocal();
 
-            double y = p.getY() - pane.localToScene(0.0, 0.0).getY() - (groupBounds.getHeight() / 2);
+            if (x + groupBounds.getWidth() > viewBounds.getWidth()) {
+                x = viewBounds.getWidth() - groupBounds.getWidth();
+            }
+            
+            log.debug("show: x={} y={} view width={} height={} group x={} y={} width={} height={}",
+                    x, y, viewBounds.getWidth(), viewBounds.getHeight(),
+                    groupBounds.getMinX(), groupBounds.getMinY(), groupBounds.getWidth(), groupBounds.getHeight());
             group.relocate(x, y);
-            inParent = true;
         }
     }
 
     public void hide() {
         if (inParent) {
-            Pane pane = getTopPane(node);
-            pane.getChildren().remove(group);
+            log.debug("hide: Removing group");
+            view.getPane().getChildren().remove(group);
             inParent = false;
         }
     }
-
-    /**
-     * Find the top level pane for a given node. TODO Move to anahata-util
-     *
-     * @param node The node.
-     * @return The top level pane, or null if none found.
-     */
-    public Pane getTopPane(Node node) {
-        Validate.notNull(node);
-        Pane pane = (node instanceof Pane ? (Pane)node : null);
-
+    
+    private Bounds getNodeBoundsInPane(Node node, Pane pane) {
+        Pane currPane = (node instanceof Pane ? (Pane)node : null);
+        Bounds nodeBounds = node.getBoundsInParent();
+        double x = nodeBounds.getMinX();
+        double y = nodeBounds.getMinY();
+        
         while (node.getParent() != null) {
             node = node.getParent();
-
+            
             if (node instanceof Pane) {
-                pane = (Pane)node;
+                currPane = (Pane)node;
             }
+            
+            if (currPane != null && currPane.equals(pane)) {
+                break;
+            }
+            
+            Bounds bounds = node.getBoundsInParent();
+            x += bounds.getMinX();
+            y += bounds.getMinY();
         }
-
-        return pane;
+        
+        Validate.validState(currPane != null, "Pane not found for node %s", node);
+        
+        return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
     }
 }

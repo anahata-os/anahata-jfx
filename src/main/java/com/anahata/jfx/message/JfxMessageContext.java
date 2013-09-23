@@ -1,6 +1,6 @@
 package com.anahata.jfx.message;
 
-import com.anahata.jfx.message.JfxMessage;
+import com.anahata.jfx.bind.View;
 import javafx.scene.Node;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,6 +13,8 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public class JfxMessageContext {
+    private View view;
+    
     private Node node;
 
     private JfxMessage message;
