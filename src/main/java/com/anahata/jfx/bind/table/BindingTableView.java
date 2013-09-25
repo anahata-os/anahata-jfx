@@ -47,7 +47,7 @@ public class BindingTableView implements BindForm {
      * Whether the form can be saved.
      */
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
-    
+
     /**
      * Has the form been modified.
      */
@@ -56,15 +56,15 @@ public class BindingTableView implements BindForm {
     @Getter
     @Setter
     private BindForm parentBindForm;
-    
+
     @Getter
     @Setter
     private Binding parentBinding;
-    
+
     private ObjectProperty userData = new SimpleObjectProperty();
 
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
-    
+
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
     /** The view which defines the base pane to overlay error messages onto. */
@@ -73,7 +73,6 @@ public class BindingTableView implements BindForm {
     private Map<Binding, View> bindingViews = new HashMap<>();
     
     //== initialization ===============================================================================================
-    
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
         Validate.notNull(tableView);
@@ -138,24 +137,24 @@ public class BindingTableView implements BindForm {
                 "There are id's defined in the BindingTableRow [%s] of TableView [%s] without a corresponding "
                 + "leaf TableColumn id: %s. Available leaf TableColumn ids are: %s",
                 tableRowClass.getSimpleName(), tableView.getId(), missingIds, columnIds);
-        
+
         // Listen for changed rows to refresh bindings.
-        
+
         tableView.getItems().addListener(new DeltaListChangeListener() {
             @Override
             protected void onChanged(List added, List removed, List updated) {
                 if (updated.isEmpty() && removed.isEmpty()) {
                     return;
                 }
-                
+
                 Map updatedMap = new HashMap();
-                
+
                 for (Object obj : updated) {
                     updatedMap.put(obj, obj);
                 }
-                
+
                 Set removedSet = new HashSet(removed);
-                
+
                 for (BindingTableRow tableRow : tableRows) {
                     if (tableRow.isHasValue()) {
                         if (updatedMap.containsKey(tableRow.getModel())) {
@@ -164,21 +163,22 @@ public class BindingTableView implements BindForm {
                             tableRow.bindFromModel();
                             tableRow.updateItem();
                         } else if (removedSet.contains(tableRow.getModel())) {
-                            log.debug("Setting to no value removed tablerow: {} model: {}", tableRow, tableRow.getModel());
+                            log.debug("Setting to no value removed tablerow: {} model: {}", tableRow,
+                                    tableRow.getModel());
                             tableRow.setHasValue(false);
                         }
                     }
                 }
             }
         });
-        
+
         // Listen for userData changes and propogate to children.
-        
+
         userData.addListener(new InvalidationListener() {
             @Override
             public void invalidated(javafx.beans.Observable o) {
                 log.debug("Refreshing userData to table rows");
-                
+
                 for (BindingTableRow tableRow : tableRows) {
                     tableRow.updateItem();
                 }
@@ -187,7 +187,6 @@ public class BindingTableView implements BindForm {
     }
 
     //== BindForm =====================================================================================================
-    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -236,7 +235,7 @@ public class BindingTableView implements BindForm {
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
-        
+
         for (BindingTableRow tableRow : tableRows) {
             if (!excluded.contains(tableRow)) {
                 tableRow.validate(publishError, excludeNodes);
@@ -271,13 +270,12 @@ public class BindingTableView implements BindForm {
     public BooleanProperty showContainerErrors() {
         return containerErrors;
     }
-    
+
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-    
+
     //== Validations ==================================================================================================
-    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         validations.addValidationGroup(validationGroup);
@@ -292,7 +290,7 @@ public class BindingTableView implements BindForm {
     public BooleanProperty getValidationActive(Class<?> validationGroup) {
         return validations.getValidationActive(validationGroup);
     }
-    
+
     @Override
     public ReadOnlyBooleanProperty getFormValidProperty(Class<?> validationGroup) {
         return validations.getFormValidProperty(validationGroup);
@@ -314,23 +312,22 @@ public class BindingTableView implements BindForm {
     }
 
     //== public methods ===============================================================================================
-    
     public ObjectProperty userDataProperty() {
         return userData;
     }
-    
+
     public Object getUserData() {
         return userData.get();
     }
-    
+
     @SuppressWarnings("unchecked")
     public void setUserData(Object userData) {
         this.userData.set(userData);
     }
-    
+
     /**
      * Get the currently selected BindingTableRow.
-     * 
+     *
      * @return The currently selected BindingTableRow, or null if none are selected.
      */
     public BindingTableRow getSelectedRow() {
@@ -339,12 +336,11 @@ public class BindingTableView implements BindForm {
                 return row;
             }
         }
-        
+
         return null;
     }
-    
+
     //== private methods ==============================================================================================
-    
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
         tableValids.add(tableRow.formValidProperty());
@@ -365,7 +361,7 @@ public class BindingTableView implements BindForm {
     @SuppressWarnings("unchecked")
     private static List<TableColumn> getLeafColumns(TableView tableView) {
         List<TableColumn> ret = new ArrayList<>();
-        
+
         for (TableColumn tc : (List<TableColumn>)tableView.getColumns()) {
             List<TableColumn> leafs = getLeafColumns(tc);
             ret.addAll(leafs);
@@ -382,7 +378,7 @@ public class BindingTableView implements BindForm {
      */
     private static List<TableColumn> getLeafColumns(TableColumn tc) {
         List<TableColumn> ret = new ArrayList<>();
-        
+
         if (tc.getColumns().isEmpty()) {
             ret.add(tc);
         } else {
@@ -390,13 +386,24 @@ public class BindingTableView implements BindForm {
                 ret.addAll(getLeafColumns((TableColumn)child));
             }
         }
-        
+
         if (log.isDebugEnabled()) {
             if (ret.size() > 1) {
                 log.debug("leaf colums of {}: {}", tc.getId(), ret.size());
             }
         }
-        
+
         return ret;
+    }
+
+    /**
+     * Calls bind fromModel() on rows where hsaValue is true.
+     */
+    public void bindFromModelRowsWithValue() {
+        for (BindingTableRow row : getTableRows()) {
+            if (row.isHasValue()) {
+                row.bindFromModel();
+            }
+        }
     }
 }
