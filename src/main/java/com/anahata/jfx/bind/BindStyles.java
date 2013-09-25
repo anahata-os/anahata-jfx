@@ -12,4 +12,7 @@ import lombok.NoArgsConstructor;
 public class BindStyles {
     /** Save is invalid due to validation errors. */
     public static final String SAVE_INVALID = "jfxBindSaveInvalid";
+    
+    /** Tab is invalid due to validation errors. */
+    public static final String TAB_INVALID = "jfxBindTabInvalid";
 }

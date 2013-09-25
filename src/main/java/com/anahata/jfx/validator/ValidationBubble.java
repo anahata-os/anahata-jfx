@@ -87,7 +87,8 @@ public class ValidationBubble {
         if (!inParent) {
             inParent = true;
             this.view = view;
-            log.debug("show: Adding group {} to pane {}", group, view.getPane());
+            log.debug("show: Adding group {} node {} to pane {}", System.identityHashCode(group),
+                    System.identityHashCode(node), view.getPane());
             message.setText(text);
             group.relocate(0, 0);
             view.getPane().getChildren().add(group);

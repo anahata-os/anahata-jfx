@@ -53,6 +53,7 @@ public class BindingTableView implements BindForm {
      */
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
 
+    @Getter
     @Setter
     private BindForm parentBindForm;
     
@@ -229,7 +230,6 @@ public class BindingTableView implements BindForm {
             this.view = view;
         } else {
             bindingViews.put(binding, view);
-            view.addBinding(binding);
         }
     }
     
@@ -242,6 +242,19 @@ public class BindingTableView implements BindForm {
                 tableRow.validate(publishError, excludeNodes);
             }
         }
+    }
+
+    @Override
+    public Map<Node, Binding> getAllNodeBindings() {
+        Map<Node, Binding> nodes = new HashMap<>();
+        
+        for (BindingTableRow tableRow : tableRows) {
+            if (tableRow.isHasValue()) {
+                nodes.putAll(tableRow.getAllNodeBindings());
+            }
+        }
+        
+        return nodes;
     }
 
     @Override

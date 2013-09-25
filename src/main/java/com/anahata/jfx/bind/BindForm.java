@@ -1,6 +1,8 @@
 package com.anahata.jfx.bind;
 
+import java.util.Map;
 import javafx.beans.property.BooleanProperty;
+import javafx.scene.Node;
 
 /**
  * A bind form has form modified and form valid properties that can be bound to, and validation functionality.
@@ -9,6 +11,8 @@ import javafx.beans.property.BooleanProperty;
  */
 public interface BindForm extends Validations {
     //== general ======================================================================================================
+    
+    BindForm getParentBindForm();
     
     /**
      * Set the parent BindForm.
@@ -43,6 +47,8 @@ public interface BindForm extends Validations {
     void setView(View view, Binding binding);
     
     //== binding ======================================================================================================
+    
+    Map<Node, Binding> getAllNodeBindings();
     
     /**
      * Bind all fields from the model to the UI.

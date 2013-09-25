@@ -137,11 +137,12 @@ public class TestApp extends Application {
         return controller.getVbox();
     }
     
-    private void tab(TabPane tabPane, String title, Node node) {
+    private static Tab tab(TabPane tabPane, String title, Node node) {
         Tab tab = new Tab(title);
         tab.setClosable(false);
         tab.setContent(node);
         tabPane.getTabs().add(tab);
+        return tab;
     }
     
     public static void main(String[] args) {
@@ -158,7 +159,16 @@ public class TestApp extends Application {
         @BindView
         private VBox vbox;
         
-        private GridPane gridPane;
+        private TabPane tabPane;
+        
+        //== first tab ==============================================
+        
+        private Tab firstTab;
+        
+        @BindSubView
+        private VBox firstVbox;
+        
+        private GridPane firstGridPane;
         
         private Label firstNameLabel;
         
@@ -170,6 +180,22 @@ public class TestApp extends Application {
         @Bind(property = Person_mm.lastName.class)
         private TextField lastName;
         
+        //== second tab =============================================
+        
+        private Tab secondTab;
+        
+        @BindSubView
+        private VBox secondVbox;
+        
+        private GridPane secondGridPane;
+        
+        private Label phoneNumberLabel;
+        
+        @Bind(property = Person_mm.phoneNumber.class)
+        private TextField phoneNumber;
+        
+        //== other ==================================================
+        
         private Button validate;
         
         @BindModel
@@ -177,30 +203,53 @@ public class TestApp extends Application {
         
         @PostConstruct
         public void postConstruct() {
-            vbox = new VBox(8);
-            vbox.setPadding(new Insets(8, 8, 8, 100));
+            tabPane = new TabPane();
+            
+            firstVbox = new VBox(8);
+            firstVbox.setPadding(new Insets(8, 8, 8, 100));
 
-            gridPane = new GridPane();
-            gridPane.setHgap(8);
-            gridPane.setVgap(8);
-            gridPane.setPadding(new Insets(0, 0, 0, 50));
+            firstGridPane = new GridPane();
+            firstGridPane.setHgap(8);
+            firstGridPane.setVgap(8);
+            firstGridPane.setPadding(new Insets(0, 0, 0, 50));
             ColumnConstraints col1 = new ColumnConstraints(100);
             ColumnConstraints col2 = new ColumnConstraints(100, 100, Double.MAX_VALUE);
-            gridPane.getColumnConstraints().addAll(col1, col2);
+            firstGridPane.getColumnConstraints().addAll(col1, col2);
 
             firstNameLabel = new Label("First Name");
-            gridPane.add(firstNameLabel, 0, 0);
+            firstGridPane.add(firstNameLabel, 0, 0);
 
             firstName = new TextField();
-            gridPane.add(firstName, 1, 0);
+            firstGridPane.add(firstName, 1, 0);
 
             lastNameLabel = new Label("Last Name");
-            gridPane.add(lastNameLabel, 0, 1);
+            firstGridPane.add(lastNameLabel, 0, 1);
 
             lastName = new TextField();
-            gridPane.add(lastName, 1, 1);
+            firstGridPane.add(lastName, 1, 1);
 
-            vbox.getChildren().add(gridPane);
+            firstVbox.getChildren().add(firstGridPane);
+            
+            firstTab = tab(tabPane, "Name", firstVbox);
+            
+            secondVbox = new VBox(8);
+            secondVbox.setPadding(new Insets(8, 8, 8, 8));
+            
+            secondGridPane = new GridPane();
+            secondGridPane.setHgap(8);
+            secondGridPane.setVgap(8);
+            secondGridPane.getColumnConstraints().addAll(col1, col2);
+            
+            phoneNumberLabel = new Label("Phone Number");
+            secondGridPane.add(phoneNumberLabel, 0, 0);
+            
+            phoneNumber = new TextField();
+            secondGridPane.add(phoneNumber, 1, 0);
+            
+            secondVbox.getChildren().add(secondGridPane);
+            secondTab = tab(tabPane, "Phone", secondVbox);
+            
+            vbox = new VBox(8);
             
             validate = new Button("Validate");
             
@@ -211,6 +260,7 @@ public class TestApp extends Application {
                 }
             });
             
+            vbox.getChildren().add(tabPane);
             vbox.getChildren().add(validate);
             
             binder.init(this);
@@ -229,6 +279,9 @@ public class TestApp extends Application {
         @NotNull
         @Size(min = 3)
         private String lastName;
+        
+        @NotNull
+        private String phoneNumber;
     }
     
     public static class Person_mm extends MetaModel {
@@ -251,6 +304,14 @@ public class TestApp extends Application {
             
             public lastName() {
                 super(Person.class, String.class, "lastName");
+            }
+        }
+        
+        public static class phoneNumber extends MetaModelProperty {
+            public static final Person_mm.phoneNumber INSTANCE = new Person_mm.phoneNumber();
+            
+            public phoneNumber() {
+                super(Person.class, String.class, "phoneNumber");
             }
         }
     }

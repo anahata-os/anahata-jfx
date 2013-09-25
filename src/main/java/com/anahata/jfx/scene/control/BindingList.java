@@ -34,6 +34,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         implements BindForm, NodeModel<BindingList, SimpleListProperty<M>> {
     //== attributes ===================================================================================================
     
+    @Getter
     @Setter
     private BindForm parentBindForm;
     
@@ -168,7 +169,6 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
             this.view = view;
         } else {
             bindingViews.put(binding, view);
-            view.addBinding(binding);
         }
     }
     
@@ -181,6 +181,17 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
                 control.validate(publishError, excludeNodes);
             }
         }
+    }
+
+    @Override
+    public Map<Node, Binding> getAllNodeBindings() {
+        Map<Node, Binding> nodes = new HashMap<>();
+        
+        for (C child : getChildItems()) {
+            nodes.putAll(child.getAllNodeBindings());
+        }
+        
+        return nodes;
     }
     
     @Override

@@ -20,6 +20,7 @@ import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.event.Event;
 import javafx.event.EventHandler;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseEvent;
@@ -82,7 +83,7 @@ public class Binder implements BindForm {
     @Setter
     private boolean block;
     
-    @Getter(AccessLevel.PACKAGE)
+    @Getter
     @Setter
     private BindForm parentBindForm;
     
@@ -98,6 +99,8 @@ public class Binder implements BindForm {
     private View view;
     
     private Map<Binding, View> bindingViews = new HashMap<>();
+    
+    private Map<Pane, View> subViews = new HashMap<>();
     
     //== initialization ===============================================================================================
     
@@ -139,6 +142,8 @@ public class Binder implements BindForm {
                         "@BindView field %s is not a Pane", field.getName());
                 Pane pane = ReflectionUtils.readField(controller, Pane.class, field);
                 Validate.validState(pane != null, "@BindView field %s is null", field.getName());
+                Validate.validState(view == null,
+                        "A @BindView has already been defined, use @BindSubView for child views; node={}", pane);
                 log.debug("Registering view with pane: {}", pane);
                 view = new View(pane);
             }
@@ -299,6 +304,21 @@ public class Binder implements BindForm {
         validations = new ValidationsImpl(bindForms);
         
         bindingPhase.set(BindingPhase.USER_INPUT);
+        
+        // Setup all BindSubView annotations.
+        
+        for (final Field field : controllerFields) {
+            BindSubView bindSubView = field.getAnnotation(BindSubView.class);
+            
+            if (bindSubView != null) {
+                Validate.validState(Pane.class.isAssignableFrom(field.getType()),
+                        "@BindSubView field %s is not a Pane", field.getName());
+                Pane pane = ReflectionUtils.readField(controller, Pane.class, field);
+                Validate.validState(pane != null, "@BindSubView field %s is null", field.getName());
+                View subView = new View(pane);
+                subViews.put(pane, subView);
+            }
+        }
     }
     
     /**
@@ -365,6 +385,23 @@ public class Binder implements BindForm {
     @Override
     public BooleanProperty formModifiedProperty() {
         return formModified;
+    }
+    
+    @Override
+    public Map<Node, Binding> getAllNodeBindings() {
+        Map<Node, Binding> nodes = new HashMap<>();
+        
+        for (Binding binding : bindings) {
+            if (binding.getNode() instanceof Node) {
+                nodes.put((Node)binding.getNode(), binding);
+            }
+        }
+        
+        for (BindForm bindForm : bindForms) {
+            nodes.putAll(bindForm.getAllNodeBindings());
+        }
+        
+        return nodes;
     }
     
     /**
@@ -484,6 +521,16 @@ public class Binder implements BindForm {
             if (bindingView != null) {
                 return bindingView;
             }
+            
+            if (binding.getNode() instanceof Node) {
+                Node node = (Node)binding.getNode();
+                
+                for (View subView : subViews.values()) {
+                    if (JfxUtils.isInAncestor(node, subView.getPane())) {
+                        return subView;
+                    }
+                }
+            }
         }
         
         if (view != null) {
@@ -503,21 +550,19 @@ public class Binder implements BindForm {
             this.view = view;
         } else {
             bindingViews.put(binding, view);
-            view.addBinding(binding);
         }
     }
     
-    public void setView(View view, Object... nodes) {
-        if (nodes == null) {
-            this.view = view;
-        } else {
-            for (Object node : nodes) {
-                Binding binding = bindingsByNode.get(node);
-                Validate.isTrue(binding != null, "The passed node does not have a binding: %s", node);
-                bindingViews.put(binding, view);
-                view.addBinding(binding);
-            }
-        }
+    /**
+     * Get the subview for the given pane.
+     * 
+     * @param pane The pane. Required.
+     * @return The subview. Null if not defined.
+     * @throws NullPointerException If pane is null.
+     */
+    public View getSubView(Pane pane) {
+        Validate.notNull(pane);
+        return subViews.get(pane);
     }
     
     //== package methods ==============================================================================================
@@ -544,6 +589,7 @@ public class Binder implements BindForm {
         }
         
         bindFromModelExcludingBinding(binding);
+        getBaseBinder().refreshSubViewValid();
     }
     
     void resetFormModified() {
@@ -551,6 +597,39 @@ public class Binder implements BindForm {
     }
     
     //== private methods ==============================================================================================
+    
+    private Binder getBaseBinder() {
+        Binder current = this;
+        BindForm parent = getParentBindForm();
+        
+        while (parent != null) {
+            if (parent instanceof Binder) {
+                current = (Binder)parent;
+            }
+            
+            parent = parent.getParentBindForm();
+        }
+        
+        Validate.validState(current instanceof Binder, "Could not find the base binder");
+        return current;
+    }
+    
+    private void refreshSubViewValid() {
+        for (View subView : subViews.values()) {
+            List<Node> nodes = JfxUtils.getAllNodes(subView.getPane());
+            Map<Node, Binding> binds = getAllNodeBindings();
+            subView.setValid(true);
+            
+            for (Node node : nodes) {
+                Binding binding = binds.get(node);
+                
+                if (binding != null && !binding.getValid().get()) {
+                    subView.setValid(false);
+                    break;
+                }
+            }
+        }
+    }
     
     private void bindFromModelExcludingBinding(Binding excludeBinding) {
         log.debug("bindFromModelExcludingBinding: ENTRY excludeBinding.propertyName={}",

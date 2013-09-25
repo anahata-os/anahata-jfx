@@ -6,6 +6,7 @@ import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,6 +105,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     //== BindForm =====================================================================================================
     
     @Override
+    public BindForm getParentBindForm() {
+        return binder.getParentBindForm();
+    }
+    
+    @Override
     public void setParentBindForm(BindForm parentBindForm) {
         binder.setParentBindForm(parentBindForm);
     }
@@ -147,6 +153,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         if (isHasValue()) {
             binder.validate(publishError, excludeNodes);
         }
+    }
+
+    @Override
+    public Map<Node, Binding> getAllNodeBindings() {
+        if (isHasValue()) {
+            return binder.getAllNodeBindings();
+        }
+        
+        return Collections.emptyMap();
     }
     
     @Override

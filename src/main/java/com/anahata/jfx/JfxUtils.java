@@ -6,6 +6,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
@@ -282,12 +284,36 @@ public class JfxUtils {
         Parent p = n.getParent();
 
         while (p != null && !parentType.isAssignableFrom(p.getClass())) {
-            p = n.getParent();
+            p = p.getParent();
         }
-
+        
         return (T)p;
     }
-
+    
+    /**
+     * Determine if a descendant node is contained within an ancestor node.
+     * 
+     * @param child    The descendant node. Required.
+     * @param ancestor The ancestor node. Required.
+     * @return True if within the ancestor, false if not.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static boolean isInAncestor(Node child, Node ancestor) {
+        Validate.notNull(child);
+        Validate.notNull(ancestor);
+        Parent parent = child.getParent();
+        
+        while (parent != null) {
+            if (ancestor.equals(parent)) {
+                return true;
+            }
+            
+            parent = parent.getParent();
+        }
+        
+        return false;
+    }
+    
     /**
      * Bind a node's display status - which is defined as it's visibility that will make other nodes collapse around it
      * if it's hidden - to the given boolean observable.
@@ -546,7 +572,29 @@ public class JfxUtils {
         Stage stage = window instanceof Stage ? (Stage)window : null;
         return stage;
     }
-
+    
+    /**
+     * Recursively find all nodes under a parent.
+     * 
+     * @param parent The parent. Required.
+     * @return The list of nodes. Never null.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static List<Node> getAllNodes(Parent parent) {
+        Validate.notNull(parent);
+        List<Node> nodes = new ArrayList<>();
+        
+        for (Node node : parent.getChildrenUnmodifiable()) {
+            nodes.add(node);
+            
+            if (node instanceof Parent) {
+                nodes.addAll(getAllNodes((Parent)node));
+            }
+        }
+        
+        return nodes;
+    }
+    
     //== private classes ==============================================================================================
     /**
      * Simple helper class.

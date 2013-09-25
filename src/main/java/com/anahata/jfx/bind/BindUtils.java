@@ -2,12 +2,12 @@ package com.anahata.jfx.bind;
 
 import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.bind.table.BindingTableView;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
+import java.util.Map.Entry;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.collections.ObservableList;
+import javafx.scene.Node;
 import javafx.scene.control.TableView;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

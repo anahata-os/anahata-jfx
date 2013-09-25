@@ -8,10 +8,12 @@ import com.anahata.jfx.bind.BindingController;
 import com.anahata.jfx.bind.View;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Set;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import lombok.Getter;
 
@@ -47,6 +49,11 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     //== BindForm =====================================================================================================
     
     @Override
+    public BindForm getParentBindForm() {
+        return controller.getBinder().getParentBindForm();
+    }
+    
+    @Override
     public void setParentBindForm(BindForm parentBindForm) {
         controller.getBinder().setParentBindForm(parentBindForm);
     }
@@ -69,6 +76,11 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     @Override
     public void setView(View view, Binding binding) {
         controller.getBinder().setView(view, binding);
+    }
+
+    @Override
+    public Map<Node, Binding> getAllNodeBindings() {
+        return controller.getBinder().getAllNodeBindings();
     }
     
     @Override
