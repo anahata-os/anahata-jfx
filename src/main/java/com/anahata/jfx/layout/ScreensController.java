@@ -78,9 +78,14 @@ public class ScreensController extends StackPane {
         ScreenInfo info = screens.get(screenName);
         return info == null ? null : (T)info.getController();
     }
-    
+
     public DialogInfo newDialog(final Stage owner, final String screenName, String title, double width) {
-        DialogInfo info = new DialogInfo(owner, this, screenName, title, width);
+        DialogInfo info = new DialogInfo(owner, this, screenName, title, width, null);
+        return info;
+    }
+
+    public DialogInfo newDialog(final Stage owner, final String screenName, String title, double width, double height) {
+        DialogInfo info = new DialogInfo(owner, this, screenName, title, width, height);
         return info;
     }
 
@@ -119,7 +124,7 @@ public class ScreensController extends StackPane {
      */
     public boolean unloadScreen(String name) {
         ScreenInfo si = screens.remove(name);
-        
+
         if (si == null) {
             return false;
         } else {
@@ -186,7 +191,8 @@ public class ScreensController extends StackPane {
 
         private ScreensController screensController;
 
-        public DialogInfo(Stage owner, ScreensController parent, String screenName, String screenTitle, double width) {
+        public DialogInfo(Stage owner, ScreensController parent, String screenName, String screenTitle, Double width,
+                Double height) {
             parentScreensController = parent;
             screensController = new ScreensController();
             screensController.screens = new HashMap<>();
@@ -200,16 +206,23 @@ public class ScreensController extends StackPane {
             stage = new Stage();
             stage.setResizable(true);
             stage.setTitle(screenTitle);
-            
+
             if (owner == null) {
                 stage.centerOnScreen();
             } else {
                 stage.setX(owner.getX() + 20);
                 stage.setY(owner.getY() + 20);
             }
-            
+
             //temporarily hardcoding width
-            stage.setWidth(width);
+            if (width != null) {
+                stage.setWidth(width);
+            }
+
+            if (height != null) {
+                stage.setHeight(height);
+            }
+
             stage.initModality(Modality.APPLICATION_MODAL);
             //Scene scene = new Scene((Parent)screenInfo.node);
             SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
