@@ -35,67 +35,81 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm {
     //== attributes ===================================================================================================
-    
-    /** Binder. */
+    /**
+     * Binder.
+     */
     @Inject
     @Getter(AccessLevel.PROTECTED)
     private Binder binder;
-    
-    /** Custom form valid property. */
+
+    /**
+     * Custom form valid property.
+     */
     private BooleanProperty formValid = new SimpleBooleanProperty(true);
-    
-    /** Custom form modified property. */
+
+    /**
+     * Custom form modified property.
+     */
     private BooleanProperty formModified = new SimpleBooleanProperty(false);
-    
-    /** Use this to track if binding should be called. */
+
+    /**
+     * Use this to track if binding should be called.
+     */
     private BooleanProperty hasValue = new SimpleBooleanProperty(false);
-    
-    /** Nodes defined for each column. */
-    private Map<String, Node> nodes = new HashMap<>();
-    
-    /** For each column, a property path for fetching the value. */
+
+    /**
+     * Binding target (node or jfx property) defined for each column.
+     */
+    private Map<String, Object> targets = new HashMap<>();
+
+    /**
+     * For each column, a property path for fetching the value.
+     */
     private Map<String, String> columnFields = new HashMap<>();
-    
-    /** Keep track of the valid status of each validation group, as we have other criteria. */
+
+    /**
+     * Keep track of the valid status of each validation group, as we have other criteria.
+     */
     private Map<Class<?>, BooleanProperty> valids = new HashMap<>();
-    
-    /** The parent BindingTableView. */
+
+    /**
+     * The parent BindingTableView.
+     */
     @Getter(AccessLevel.PROTECTED)
     @Setter(AccessLevel.PACKAGE)
     private BindingTableView bindingTableView;
-    
+
     //== initialization ===============================================================================================
-    
     @PostConstruct
     public void initBindingTableRow() {
         binder.init(this);
         formValid.bind(binder.formValidProperty().or(hasValue.not()));
         formModified.bind(binder.formModifiedProperty().and(hasValue));
-        
+
         // Store all columns.
         final List<Field> fields = ReflectionUtils.getAllDeclaredFields(getClass());
-        
+
         for (Field field : fields) {
             BindTableColumn column = field.getAnnotation(BindTableColumn.class);
-            
+
             if (column != null) {
                 Validate.validState(StringUtils.isNotBlank(column.id()),
                         "An id must be provided for @BindTableColumn for field %s on object %s",
                         field.getName(), getClass().getName());
-                Node node = ReflectionUtils.readField(this, Node.class, field);
-                nodes.put(column.id(), node);
-                
+                Object target = ReflectionUtils.readField(this, Object.class, field);
+                targets.put(column.id(), target);
+
                 // Obtain binding information to work out model field to fetch.
-                
+
                 Bind bind = field.getAnnotation(Bind.class);
                 Validate.validState(bind != null, "@Bind missing with @BindTableColumn for field %s on object %s",
                         field.getName(), getClass().getName());
                 final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
-                
+
                 for (int j = 0; j < bind.property().length; j++) {
                     mmFields[j] = ReflectionUtils.getInstance(bind.property()[j]);
                 }
-                
+
                 final String path = MetaModelUtils.getNestedPropertyName(mmFields);
                 columnFields.put(column.id(), path);
             }
@@ -103,12 +117,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== BindForm =====================================================================================================
-    
     @Override
     public BindForm getParentBindForm() {
         return binder.getParentBindForm();
     }
-    
+
     @Override
     public void setParentBindForm(BindForm parentBindForm) {
         binder.setParentBindForm(parentBindForm);
@@ -133,14 +146,14 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public void setView(View view, Binding binding) {
         binder.setView(view, binding);
     }
-    
+
     @Override
     public void bindFromModel() {
         if (isHasValue()) {
             binder.bindFromModel();
         }
     }
-    
+
     @Override
     public void bindFromModelExcludingNode(Object node) {
         if (isHasValue()) {
@@ -160,10 +173,10 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         if (isHasValue()) {
             return binder.getAllNodeBindings();
         }
-        
+
         return Collections.emptyMap();
     }
-    
+
     @Override
     public BooleanProperty formValidProperty() {
         return formValid;
@@ -173,7 +186,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public BooleanProperty formModifiedProperty() {
         return formModified;
     }
-    
+
     @Override
     public BooleanProperty showContainerErrors() {
         return binder.showContainerErrors();
@@ -182,13 +195,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-    
+
     //== Validations ==================================================================================================
-    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         binder.addValidationGroup(validationGroup);
-        
+
         if (!valids.containsKey(validationGroup)) {
             final SimpleBooleanProperty valid = new SimpleBooleanProperty(true);
             valids.put(validationGroup, valid);
@@ -199,13 +211,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Override
     public void removeValidationGroup(Class<?> validationGroup) {
         binder.removeValidationGroup(validationGroup);
-        
+
         if (valids.containsKey(validationGroup)) {
             valids.get(validationGroup).unbind();
             valids.remove(validationGroup);
         }
     }
-    
+
     @Override
     public BooleanProperty getValidationActive(Class<?> validationGroup) {
         return binder.getValidationActive(validationGroup);
@@ -233,90 +245,86 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public Set<Class<?>> getValidations() {
         return binder.getValidations();
     }
-    
+
     //== public methods ===============================================================================================
-    
     /**
      * Determine if this row has a value.
-     * 
+     *
      * @return true if it has a value, false if not.
      */
     public boolean isHasValue() {
         return hasValue.get();
     }
-    
+
     /**
      * Get a JavaFX node given a column id.
-     * 
+     *
      * @param columnId The column id.
      * @return The node, or null if not found.
      */
-    public final Node getNode(String columnId) {
-        return nodes.get(columnId);
+    public final Object getTarget(String columnId) {
+        return targets.get(columnId);
     }
-    
+
     /**
      * Get a model value of a given model for a column id. This uses a passed in model since it is called from a
      * CellValueFactory which only has access to the model.
-     * 
-     * @param model  The model.
+     *
+     * @param model    The model.
      * @param columnId The column id.
      * @return The model value.
      */
     public final Object getModelValue(Object model, String columnId) {
         return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
     }
-    
+
     /**
      * The model property.
-     * 
+     *
      * @return The model property.
      */
     public abstract ObjectProperty<T> modelProperty();
-    
+
     /**
      * Get the model.
-     * 
+     *
      * @return The model.
      */
     public T getModel() {
         return modelProperty().getValue();
     }
-    
+
     //== package methods ==============================================================================================
-    
     /**
      * Get all defined column id's.
-     * 
+     *
      * @return The column id's.
      */
     final Set<String> getColumnIds() {
-        return nodes.keySet();
+        return targets.keySet();
     }
-    
+
     //== package methods ==============================================================================================
-    
     void setHasValue(boolean hasValue) {
         this.hasValue.set(hasValue);
     }
-    
+
     //== protected methods ============================================================================================
-    
     @Override
     protected final void updateItem(T item, boolean empty) {
         super.updateItem(item, empty);
         hasValue.set(item != null && !empty);
-        
+
         if (hasValue.get()) {
             modelProperty().setValue(item);
             getBinder().bindFromModel();
         } else {
             modelProperty().setValue(null);
         }
-        
+
         updateItem();
     }
-    
+
     /**
      * Overridable updateItem, with a default noop implementation. This is called after the full state of the row has
      * been set, i.e. the model has been set, or nulled out, and hasValue has been set.

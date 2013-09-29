@@ -66,12 +66,14 @@ public class BindingTableView implements BindForm {
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
 
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
-    
-    /** The view which defines the base pane to overlay error messages onto. */
+
+    /**
+     * The view which defines the base pane to overlay error messages onto.
+     */
     private View view;
-    
+
     private Map<Binding, View> bindingViews = new HashMap<>();
-    
+
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -107,16 +109,18 @@ public class BindingTableView implements BindForm {
 
             if (column.getId() != null) {
                 columnIds.add(column.getId());
-                Node node = tempRow.getNode(column.getId());
+                Object target = tempRow.getTarget(column.getId());
 
-                if (node != null) {
-                    column.setCellFactory(new ControlTableCellFactory() {
-                        @Override
-                        public Node getGraphic(TableRow tableRow) {
-                            BindingTableRow bindingTableRow = (BindingTableRow)tableRow;
-                            return bindingTableRow.getNode(column.getId());
-                        }
-                    });
+                if (target != null) {
+                    if (target instanceof Node) {
+                        column.setCellFactory(new ControlTableCellFactory() {
+                            @Override
+                            public Node getGraphic(TableRow tableRow) {
+                                BindingTableRow bindingTableRow = (BindingTableRow)tableRow;
+                                return (Node)bindingTableRow.getTarget(column.getId());
+                            }
+                        });
+                    }
 
                     column.setCellValueFactory(new Callback<CellDataFeatures, ObservableValue>() {
                         @Override
@@ -206,20 +210,20 @@ public class BindingTableView implements BindForm {
     public View getView(Binding binding) {
         if (binding != null) {
             View bindingView = bindingViews.get(binding);
-            
+
             if (bindingView != null) {
                 return bindingView;
             }
         }
-        
+
         if (view != null) {
             return view;
         }
-        
+
         if (parentBindForm != null) {
             return parentBindForm.getView(binding);
         }
-        
+
         throw new IllegalStateException("No View has been set on this binder: " + this);
     }
 
@@ -231,7 +235,7 @@ public class BindingTableView implements BindForm {
             bindingViews.put(binding, view);
         }
     }
-    
+
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
@@ -246,13 +250,13 @@ public class BindingTableView implements BindForm {
     @Override
     public Map<Node, Binding> getAllNodeBindings() {
         Map<Node, Binding> nodes = new HashMap<>();
-        
+
         for (BindingTableRow tableRow : tableRows) {
             if (tableRow.isHasValue()) {
                 nodes.putAll(tableRow.getAllNodeBindings());
             }
         }
-        
+
         return nodes;
     }
 
