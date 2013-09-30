@@ -10,9 +10,18 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BindStyles {
-    /** Save is invalid due to validation errors. */
+    /**
+     * Save is invalid due to validation errors.
+     */
     public static final String SAVE_INVALID = "jfxBindSaveInvalid";
-    
-    /** Tab is invalid due to validation errors. */
+
+    /**
+     * A given action is invalid due to validation errors.
+     */
+    public static final String ACTION_INVALID = "jfxBindActionInvalid";
+
+    /**
+     * Tab is invalid due to validation errors.
+     */
     public static final String TAB_INVALID = "jfxBindTabInvalid";
 }
