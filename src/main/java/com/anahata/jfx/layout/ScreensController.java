@@ -134,7 +134,16 @@ public class ScreensController extends StackPane {
         return true;
     }
 
-    @AllArgsConstructor
+    public boolean isDialog() {
+        return current.dialog != null;
+    }
+
+    public void closeDialog() {
+        if (isDialog()) {
+            current.dialog.close();
+        }
+    }
+
     private class ScreenInfo {
         @Getter
         private String screenName;
@@ -147,6 +156,16 @@ public class ScreensController extends StackPane {
         private Object controller;
 
         private boolean loaded;
+
+        public ScreenInfo(String screenName, String fxmlFile, Node node, Object controller, boolean loaded) {
+            this.screenName = screenName;
+            this.fxmlFile = fxmlFile;
+            this.node = node;
+            this.controller = controller;
+            this.loaded = loaded;
+        }
+
+        private Stage dialog;
 
         public <T> T getController() {
             load();
