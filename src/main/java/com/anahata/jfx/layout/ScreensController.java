@@ -14,6 +14,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import lombok.AllArgsConstructor;
+import lombok.Delegate;
 import lombok.Getter;
 
 /**
@@ -40,6 +41,15 @@ public class ScreensController extends StackPane {
         navigator = Cdi.get(Navigator.class);
     }
 
+    public ScreensController(ScreensController source) {
+        super();
+        navigator = Cdi.get(Navigator.class);
+        for (Map.Entry<String, ScreenInfo> entry : source.screens.entrySet()) {
+            ScreenInfo clone = entry.getValue().clone(this);
+            screens.put(entry.getKey(), clone);
+        }
+    }
+
     /**
      * Load a screen to manage navigation for.
      *
@@ -47,7 +57,7 @@ public class ScreensController extends StackPane {
      * @param fxml       The FXML defining the UI of the screen.
      */
     public void addScreen(String screenName, String fxml) {
-        ScreenInfo sci = new ScreenInfo(screenName, fxml, null, null, false);
+        ScreenInfo sci = new ScreenInfo(this, screenName, fxml, null, null, false);
 
         screens.put(screenName, sci);
     }
@@ -60,7 +70,7 @@ public class ScreensController extends StackPane {
      * @param controller The screen controller.
      */
     public void addScreen(String name, Node screen, Object controller) {
-        screens.put(name, new ScreenInfo(name, null, screen, controller, true));
+        screens.put(name, new ScreenInfo(this, name, null, screen, controller, true));
 
         if (screen instanceof NavigationConfirmation) {
             navigator.registerConfirmation((NavigationConfirmation)screen);
@@ -79,13 +89,13 @@ public class ScreensController extends StackPane {
         return info == null ? null : (T)info.getController();
     }
 
-    public DialogInfo newDialog(final Stage owner, final String screenName, String title, double width) {
-        DialogInfo info = new DialogInfo(owner, this, screenName, title, width, null);
+    public DialogContext newDialog(final Stage owner, final String screenName, String title, double width) {
+        DialogContext info = new DialogContext(owner, this, screenName, title, width, null);
         return info;
     }
 
-    public DialogInfo newDialog(final Stage owner, final String screenName, String title, double width, double height) {
-        DialogInfo info = new DialogInfo(owner, this, screenName, title, width, height);
+    public DialogContext newDialog(final Stage owner, final String screenName, String title, double width, double height) {
+        DialogContext info = new DialogContext(owner, this, screenName, title, width, height);
         return info;
     }
 
@@ -135,16 +145,18 @@ public class ScreensController extends StackPane {
     }
 
     public boolean isDialog() {
-        return current.dialog != null;
+        return current.dialogInfo != null;
     }
 
     public void closeDialog() {
         if (isDialog()) {
-            current.dialog.close();
+            current.dialogInfo.stage.close();
+        } else {
+            throw new IllegalStateException("Not in dialog");
         }
     }
 
-    private class ScreenInfo {
+    private static class ScreenInfo {
         @Getter
         private String screenName;
 
@@ -157,15 +169,19 @@ public class ScreensController extends StackPane {
 
         private boolean loaded;
 
-        public ScreenInfo(String screenName, String fxmlFile, Node node, Object controller, boolean loaded) {
+        private ScreensController screensController;
+
+        private DialogContext dialogInfo;
+
+        public ScreenInfo(ScreensController screensController, String screenName, String fxmlFile, Node node,
+                Object controller, boolean loaded) {
+            this.screensController = screensController;
             this.screenName = screenName;
             this.fxmlFile = fxmlFile;
             this.node = node;
             this.controller = controller;
             this.loaded = loaded;
         }
-
-        private Stage dialog;
 
         public <T> T getController() {
             load();
@@ -177,9 +193,8 @@ public class ScreensController extends StackPane {
             return node;
         }
 
-        @Override
-        public ScreenInfo clone() {
-            return new ScreenInfo(screenName, fxmlFile, null, null, false);
+        public ScreenInfo clone(ScreensController screensController) {
+            return new ScreenInfo(screensController, screenName, fxmlFile, null, null, false);
         }
 
         private void load() {
@@ -190,11 +205,11 @@ public class ScreensController extends StackPane {
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
             ControlledScreen cs = loader.getController();
-            cs.setScreensController(ScreensController.this);
+            cs.setScreensController(screensController);
             controller = cs;
 
             if (controller instanceof NavigationConfirmation) {
-                navigator.registerConfirmation((NavigationConfirmation)controller);
+                screensController.navigator.registerConfirmation((NavigationConfirmation)controller);
             }
 
             loaded = true;
@@ -202,26 +217,22 @@ public class ScreensController extends StackPane {
     }
 
     @AllArgsConstructor
-    public class DialogInfo {
-        private ControlledScreen controller;
-
+    public class DialogContext {
         @Getter
         private Stage stage;
 
-        private ScreensController screensController;
+        @Delegate
+        private ScreenInfo screenInfo;
 
-        public DialogInfo(Stage owner, ScreensController parent, String screenName, String screenTitle, Double width,
+        public DialogContext(Stage owner, ScreensController parent, String screenName, String screenTitle, Double width,
                 Double height) {
             parentScreensController = parent;
-            screensController = new ScreensController();
-            screensController.screens = new HashMap<>();
 
-            for (Map.Entry<String, ScreenInfo> entry : ScreensController.this.screens.entrySet()) {
-                screensController.screens.put(entry.getKey(), entry.getValue().clone());
-            }
-
-            ScreenInfo screenInfo = screensController.screens.get(screenName);
-            controller = screenInfo.getController();
+            ScreensController screensController = new ScreensController(parent);
+            screenInfo = screensController.screens.get(screenName);
+            screenInfo.load();
+            screenInfo.dialogInfo = this;
+            screensController.current = screenInfo;
             stage = new Stage();
             stage.setResizable(true);
             stage.setTitle(screenTitle);
@@ -251,10 +262,6 @@ public class ScreensController extends StackPane {
 
         public void showAndWait() {
             stage.showAndWait();
-        }
-
-        public <T> T getController() {
-            return (T)controller;
         }
     }
 }
