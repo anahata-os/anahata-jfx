@@ -56,7 +56,6 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Slf4j
 public class Binding {
     //== attributes ===================================================================================================
-    
     private Validator validator;
 
     private Object node;
@@ -121,9 +120,8 @@ public class Binding {
     private FieldValidator fieldValidator;
 
     private boolean nodeIsBindForm;
-    
+
     //== initialization ===============================================================================================
-    
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
      *
@@ -247,9 +245,8 @@ public class Binding {
         set = Set.class.isAssignableFrom(propertyType) && value instanceof SetExpression;
         fieldValidator = FieldValidatorFactory.getFieldValidator(propertyType);
     }
-    
+
     //== package methods ==============================================================================================
-    
     /**
      * Indicates if the field is currently valid (has passed validation).
      *
@@ -271,12 +268,14 @@ public class Binding {
         block = true;
         final Object modelValue = getModelValue();
 
-        log.debug("BINDING MODEL -> UI: {}.{} = {}", beanClass.getSimpleName(), propertyName, modelValue);
-        
+        log.debug("BINDING MODEL -> UI: {} (has={}.{} = {} (hash={})", beanClass.getSimpleName(),
+                System.identityHashCode(
+                targetBean), propertyName, modelValue, System.identityHashCode(modelValue));
+
         if (nodeIsBindForm) {
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
         }
-        
+
         if (observableList) {
             final ObjectProperty<ObservableList> value = (ObjectProperty<ObservableList>)nodeModel.getNodeModelValueProperty(
                     node);
@@ -325,7 +324,7 @@ public class Binding {
         if (block) {
             return;
         }
-        
+
         valid.set(true);
         binder.setValid(propertyName);
 
@@ -333,20 +332,20 @@ public class Binding {
             jfxMessages.clearMessage((Node)node);
         }
     }
-    
+
     void validate(boolean publishError) {
         if (!isEnabled() || targetBean.getValue() == null || block) {
             return;
         }
-        
+
         // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
         // from Binder#validate(boolean). This is only done when @Valid is not present. If @Valid is present
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
-        
+
         if (nodeIsBindForm && !childValidation) {
             return;
         }
-        
+
         final Object value = targetBean.getValue();
 
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
@@ -355,7 +354,7 @@ public class Binding {
             clearMessages();
             return;
         }
-        
+
         // Look for class level, field specific validators, which have access to the entire object to validate
         // across other fields. The validators must generate a property path that matches the property name. If
         // found, these will be processed as a field level error.
@@ -363,52 +362,52 @@ public class Binding {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
                 ValidationUtils.getValidationGroups(value));
-        
+
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
             Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean,
                     ValidationUtils.getValidationGroups(parentTargetBean));
-            
+
             for (ConstraintViolation<Object> cv : violations) {
                 String valPropName = ValidationUtils.getValidationPropertyName(cv);
                 String firstProp = StringUtils.substringBefore(valPropName, ".");
                 String lastProp = StringUtils.substringAfterLast(valPropName, ".");
-                
+
                 if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
                     cvs.add(cv);
                 }
             }
         }
-        
+
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
             String firstProp = StringUtils.substringBefore(valPropName, ".");
-            
+
             if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
                 cvs.add(cv);
             }
         }
-        
+
         Set<Node> valNodes = new HashSet<>();
-        
+
         if (!cvs.isEmpty()) {
             if (log.isDebugEnabled()) {
                 log.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
                         objectToString(node), beanClass.getSimpleName(), propertyName, targetBean.get().toString());
-                
+
                 for (ConstraintViolation<Object> cv : cvs) {
                     log.debug("  Root={} Leaf={} Path={} Message={}",
                             cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
                             cv.getPropertyPath(), cv.getMessage());
                 }
             }
-            
+
             valid.set(false);
             binder.setInvalid(propertyName);
-            
+
             if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 final Node valNode = node instanceof Node ? (Node)node : null;
-                
+
                 for (ConstraintViolation cv : cvs) {
                     jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
                     valNodes.add(valNode);
@@ -417,15 +416,15 @@ public class Binding {
         } else {
             clearMessages();
         }
-        
+
         // Validation groups.
-        
+
         for (Class<?> validationGroup : binder.getValidations()) {
             if (binder.getValidationActive(validationGroup).get()) {
                 validateGroup(publishError, validationGroup, valNodes);
             }
         }
-        
+
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
             log.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
                     propertyName);
@@ -434,53 +433,53 @@ public class Binding {
     }
 
     //== private methods ==============================================================================================
-    
     private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
-        
+
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
             Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
-            
+
             for (ConstraintViolation<Object> cv : violations) {
                 String valPropName = ValidationUtils.getValidationPropertyName(cv);
                 String firstProp = StringUtils.substringBefore(valPropName, ".");
                 String lastProp = StringUtils.substringAfterLast(valPropName, ".");
-                
+
                 if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
                     cvs.add(cv);
                 }
             }
         }
-        
+
         for (ConstraintViolation<Object> cv : classViolations) {
             String valPropName = ValidationUtils.getValidationPropertyName(cv);
             String firstProp = StringUtils.substringBefore(valPropName, ".");
-            
+
             if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
                 cvs.add(cv);
             }
         }
-        
+
         if (!cvs.isEmpty()) {
             if (log.isDebugEnabled()) {
-                log.debug("Validation errors ({}) for group {}, {} {}.{} {}:", publishError ? "published" : "unpublished",
+                log.debug("Validation errors ({}) for group {}, {} {}.{} {}:",
+                        publishError ? "published" : "unpublished",
                         validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName,
                         targetBean.get().toString());
-                
+
                 for (ConstraintViolation<Object> cv : cvs) {
                     log.debug("  Root={} Leaf={} Path={} Message={}",
                             cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(),
                             cv.getPropertyPath(), cv.getMessage());
                 }
             }
-            
+
             binder.setInvalid(propertyName, validationGroup);
-            
+
             if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 final Node valNode = node instanceof Node ? (Node)node : null;
-                
+
                 for (ConstraintViolation cv : cvs) {
                     if (!valNodes.contains(valNode)) {
                         jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
@@ -492,7 +491,7 @@ public class Binding {
             binder.setValid(propertyName, validationGroup);
         }
     }
-    
+
     /**
      * Get a value from the model being bound to. This will auto-cast the return value. Converters handle the case of
      * model values that need translation.
@@ -570,28 +569,28 @@ public class Binding {
 
         return false;
     }
-    
+
     private String objectToString(Object obj) {
         if (obj == null) {
             return "{null}";
         }
-        
+
         StringBuilder sb = new StringBuilder();
         sb.append(obj.getClass().getSimpleName());
-        
+
         if (obj instanceof Node) {
             Node n = (Node)obj;
-            
+
             if (!StringUtils.isBlank(n.getId())) {
                 sb.append("[id=");
                 sb.append(n.getId());
                 sb.append("]");
             }
         }
-        
+
         return sb.toString();
     }
-    
+
     //== classes ======================================================================================================
     /**
      * Filter keystrokes.
@@ -677,7 +676,8 @@ public class Binding {
 
                             if (StringUtils.isBlank(cv.getPropertyPath().toString())) {
                                 hasViolation = true;
-                                jfxMessages.addMessage(binder.getView(Binding.this), null, JfxMessage.error(cv.getMessage()));
+                                jfxMessages.addMessage(binder.getView(Binding.this), null, JfxMessage.error(
+                                        cv.getMessage()));
                             }
                         }
                     }
