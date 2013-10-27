@@ -518,7 +518,7 @@ final public class WebMap extends BorderPane {
         jsobj.setMember("slf4j", log);
 
         log.debug("{} calling document.initialise()", this);
-        Object ret = new JSFunctionCall("initialise").execute();
+        Boolean ret = (Boolean)new JSFunctionCall("initialise").execute();
 
         if (ret == true) {
             log.debug("{} document.initialise() OK returned {}, pending calls: {}", this, ret, calls.size());
