@@ -6,11 +6,7 @@ import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -23,6 +19,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.NestedNullException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -275,7 +272,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * @return The model value.
      */
     public final Object getModelValue(Object model, String columnId) {
-        return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
+        
+        try {
+            return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
+        } catch (NestedNullException e) {
+            return null;
+        }
     }
 
     /**
