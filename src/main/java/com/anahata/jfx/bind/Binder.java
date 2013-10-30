@@ -11,8 +11,8 @@ import com.anahata.jfx.message.JfxMessages;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
-import java.util.Map.Entry;
 import java.util.*;
+import java.util.Map.Entry;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
@@ -428,7 +428,18 @@ public class Binder implements BindForm {
         Binding binding = bindingsByNode.get(node);
         return binding != null ? binding.enabledProperty() : null;
     }
-
+    
+    /**
+     * Get the property that sets whether lists only show active entries.
+     * 
+     * @param node The node.
+     * @return The active property.
+     */
+    public BooleanProperty getActiveOnlyProperty(Object node) {
+        Binding binding = bindingsByNode.get(node);
+        return binding != null ? binding.activeOnlyProperty() : null;
+    }
+    
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);

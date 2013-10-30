@@ -12,6 +12,7 @@ import com.anahata.jfx.validator.FieldValidatorFactory;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.model.Activatable;
+import com.anahata.util.model.ActivePredicate;
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
 import com.anahata.util.validation.ConditionalValidation;
@@ -56,6 +57,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Slf4j
 public class Binding {
     //== attributes ===================================================================================================
+    
     private Validator validator;
 
     private Object node;
@@ -102,7 +104,6 @@ public class Binding {
         return enabled;
     }
     //</editor-fold>
-
     private BooleanProperty enabled = new SimpleBooleanProperty(true);
 
     private BooleanProperty valid = new SimpleBooleanProperty(true);
@@ -120,8 +121,11 @@ public class Binding {
     private FieldValidator fieldValidator;
 
     private boolean nodeIsBindForm;
-
+    
+    private BooleanProperty activeOnly = new SimpleBooleanProperty(false);
+    
     //== initialization ===============================================================================================
+    
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
      *
@@ -247,6 +251,7 @@ public class Binding {
     }
 
     //== package methods ==============================================================================================
+    
     /**
      * Indicates if the field is currently valid (has passed validation).
      *
@@ -285,8 +290,14 @@ public class Binding {
                 list = FXCollections.observableArrayList();
                 value.set(list);
             }
-
-            list.setAll((Collection)modelValue);
+            
+            Collection coll = (Collection)modelValue;
+            
+            if (activeOnly.get()) {
+                list.setAll(ActivePredicate.list(coll));
+            } else {
+                list.setAll(coll);
+            }
         } else if (collection) {
             final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
             ObservableList list = value.get();
@@ -296,7 +307,13 @@ public class Binding {
                 value.set(list);
             }
 
-            list.setAll((Collection)modelValue);
+            Collection coll = (Collection)modelValue;
+            
+            if (activeOnly.get()) {
+                list.setAll(ActivePredicate.list(coll));
+            } else {
+                list.setAll(coll);
+            }
         } else if (set) {
             SetPropertyBase value = (SetPropertyBase)nodeModel.getNodeModelValueProperty(node);
             ObservableSet oset = value.get();
@@ -305,9 +322,15 @@ public class Binding {
                 oset = FXCollections.observableSet();
                 value.set(oset);
             }
-
+            
+            Set set = (Set)modelValue;
             oset.clear();
-            oset.addAll((Set)modelValue);
+            
+            if (activeOnly.get()) {
+                oset.addAll(ActivePredicate.list(set));
+            } else {
+                oset.addAll(set);
+            }
         } else {
             try {
                 nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
@@ -432,7 +455,12 @@ public class Binding {
         }
     }
 
+    BooleanProperty activeOnlyProperty() {
+        return activeOnly;
+    }
+    
     //== private methods ==============================================================================================
+    
     private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
