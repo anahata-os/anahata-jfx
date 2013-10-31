@@ -10,7 +10,7 @@ import java.util.Date;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public class DateConverter implements Converter<Date, String> {
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/mm/yyyy");
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy");
     
     @Override
     public Date getAsDomainModelValue(Object node, String nodeModelValue) {
