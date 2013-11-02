@@ -21,6 +21,9 @@ public @interface Bind {
      */
     Class<? extends MetaModelProperty>[] property();
     
+    /** @return The id of the @BindModel this property is linked to. */
+    String id() default "default";
+    
     /**
      * @return An optional converter for binding.
      */

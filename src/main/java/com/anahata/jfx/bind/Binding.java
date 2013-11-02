@@ -263,19 +263,27 @@ public class Binding {
 
     /**
      * Bind from the model to the UI.
+     * 
+     * @param excludeNodes The nodes to exclude from binding.
      */
     @SuppressWarnings("unchecked")
     void bindFromModel(Object... excludeNodes) {
         if (!isEnabled() || targetBean.getValue() == null || block) {
             return;
         }
-
+        
+        if (!beanClass.isAssignableFrom(targetBean.get().getClass())) {
+            log.debug("BINDING MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
+                    beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
+            return;
+        }
+        
         block = true;
         final Object modelValue = getModelValue();
 
-        log.debug("BINDING MODEL -> UI: {} (has={}.{} = {} (hash={})", beanClass.getSimpleName(),
-                System.identityHashCode(
-                targetBean), propertyName, modelValue, System.identityHashCode(modelValue));
+        log.debug("BINDING MODEL -> UI: {}.{}={} bean hash={} value hash={}",
+                beanClass.getSimpleName(), propertyName, modelValue,
+                System.identityHashCode(targetBean), System.identityHashCode(modelValue));
 
         if (nodeIsBindForm) {
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);

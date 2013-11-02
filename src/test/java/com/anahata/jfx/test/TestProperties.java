@@ -1,4 +1,4 @@
-package com.anahata.jfx.bind;
+package com.anahata.jfx.test;
 
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import java.util.Properties;

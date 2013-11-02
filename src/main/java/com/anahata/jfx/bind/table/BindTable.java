@@ -20,6 +20,9 @@ public @interface BindTable {
      */
     Class<? extends MetaModelProperty>[] property();
     
+    /** @return The id of the @BindModel this property is linked to. */
+    String id() default "default";
+    
     /**
      * @return The TableRow for each row. Required.
      */

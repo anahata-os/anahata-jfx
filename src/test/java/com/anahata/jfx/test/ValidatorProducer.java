@@ -1,4 +1,4 @@
-package com.anahata.jfx.bind;
+package com.anahata.jfx.test;
 
 import javax.enterprise.inject.Produces;
 import javax.validation.Validation;

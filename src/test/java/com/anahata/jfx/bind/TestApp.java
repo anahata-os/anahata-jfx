@@ -1,5 +1,6 @@
 package com.anahata.jfx.bind;
 
+import com.anahata.jfx.test.TestProperties;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.metamodel.MetaModel;
