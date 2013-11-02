@@ -111,6 +111,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 columnFields.put(column.id(), path);
             }
         }
+        postInit();
     }
 
     //== BindForm =====================================================================================================
@@ -272,7 +273,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * @return The model value.
      */
     public final Object getModelValue(Object model, String columnId) {
-        
+
         try {
             return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
         } catch (NestedNullException e) {
@@ -332,5 +333,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * been set, i.e. the model has been set, or nulled out, and hasValue has been set.
      */
     protected void updateItem() {
+    }
+
+    /**
+     * Callback method invoked after binder has been initialized.
+     */
+    protected void postInit() {
     }
 }
