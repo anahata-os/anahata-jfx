@@ -5,12 +5,10 @@ import com.anahata.jfx.bind.table.BindTableColumn;
 import com.anahata.jfx.bind.table.BindingTableRow;
 import com.anahata.jfx.bind.table.BindingTableView;
 import com.anahata.test.runner.JavaFxCdiRunner;
-import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import com.anahata.util.metamodel.MetaModel;
 import com.anahata.util.metamodel.MetaModelProperty;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -93,13 +91,13 @@ public class ValidationGroupTest {
         @BindTable(property = Person_mm.addresses.class, tableRow = AddressRow.class)
         private TableView<Address> addresses;
         
-        @BindTable(property = Address_mm.lines.class, tableRow = AddressLineRow.class)
+        @BindTable(id = "address", property = Address_mm.lines.class, tableRow = AddressLineRow.class)
         private TableView<AddressLine> addressLines;
         
         @BindModel
         private ObjectProperty<Person> person = new SimpleObjectProperty<>();
         
-        @BindModel(autoBind = false)
+        @BindModel(id="address", autoBind = false)
         private ObjectProperty<Address> address = new SimpleObjectProperty<>();
         
         private Person personModel;
