@@ -189,8 +189,7 @@ public class Binder implements BindForm {
                     final Object node = ReflectionUtils.readField(controller, Object.class, field);
                     final Class[] args = ReflectionUtils.getGenericArgs(field);
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
-                            targetBean.getTargetBean(), mmFields, converter, filter, jfxMessages, true,
-                            bind.readOnly());
+                            targetBean.getTargetBean(), mmFields, converter, filter, jfxMessages, bind.readOnly());
                     bindings.add(binding);
 
                     if (BindForm.class.isAssignableFrom(field.getType())) {
@@ -223,7 +222,7 @@ public class Binder implements BindForm {
                 bindingTableView.setParentBindForm(this);
                 bindForms.add(bindingTableView);
                 final Binding binding = new Binding(this, validator, tableView, null, targetBean.getTargetBean(),
-                        mmFields, null, null, jfxMessages, true, true);
+                        mmFields, null, null, jfxMessages, true);
                 bindingTableView.setParentBinding(binding);
                 bindings.add(binding);
             }
@@ -416,9 +415,9 @@ public class Binder implements BindForm {
      * @param node The node.
      * @return The enabled or disabled property value.
      */
-    public BooleanProperty getEnabledProperty(Object node) {
+    public BooleanProperty getInContextProperty(Object node) {
         Binding binding = bindingsByNode.get(node);
-        return binding != null ? binding.enabledProperty() : null;
+        return binding != null ? binding.inContextProperty() : null;
     }
     
     /**

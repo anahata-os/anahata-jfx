@@ -35,12 +35,6 @@ public @interface Bind {
     Class<? extends KeystrokeFilter> keystrokeFilter() default KeystrokeFilter.class;
     
     /**
-     * @return True if this must bind to a model. If false, it will be ignored if the target bean is not found. This is
-     *         useful for when the target bean type can vary at runtime. Defaults to true.
-     */
-    boolean mandatory() default true;
-    
-    /**
      * @return true if this is to be read only. Defaults to false.
      */
     boolean readOnly() default false;

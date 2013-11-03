@@ -27,10 +27,4 @@ public @interface BindTable {
      * @return The TableRow for each row. Required.
      */
     Class<? extends BindingTableRow> tableRow();
-    
-    /**
-     * @return True if this must bind to a model. If false, it will be ignored if the target bean is not found. This is
-     *         useful for when the target bean type can vary at runtime. Defaults to true.
-     */
-    boolean mandatory() default true;
 }

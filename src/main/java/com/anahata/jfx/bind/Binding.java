@@ -20,6 +20,7 @@ import com.anahata.util.validation.ValidationUtils;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.ListExpression;
 import javafx.beans.binding.SetExpression;
 import javafx.beans.property.*;
@@ -91,21 +92,6 @@ public class Binding {
 
     private boolean block = false;
 
-    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
-    public boolean isEnabled() {
-        return enabled.get();
-    }
-
-    void setEnabled(boolean enabled) {
-        this.enabled.set(enabled);
-    }
-
-    public BooleanProperty enabledProperty() {
-        return enabled;
-    }
-    //</editor-fold>
-    private BooleanProperty enabled = new SimpleBooleanProperty(true);
-
     private BooleanProperty valid = new SimpleBooleanProperty(true);
 
     private Binder binder;
@@ -124,6 +110,8 @@ public class Binding {
     
     private BooleanProperty activeOnly = new SimpleBooleanProperty(false);
     
+    private BooleanProperty inContext = new SimpleBooleanProperty();
+    
     //== initialization ===============================================================================================
     
     /**
@@ -138,14 +126,13 @@ public class Binding {
      * @param converter       The converter for the binding, null if there is none.
      * @param filter          Keystroke filter.
      * @param jfxMessages     Global messages for error messaging.
-     * @param enabled         Whether the binding is currently enabled.
      * @param readOnly        Whether the binding is read only or not.
      * @throws NullPointerException If any arg except converter is null.
      */
     @SuppressWarnings("unchecked")
     Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
             MetaModelProperty[] properties, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
-            boolean enabled, boolean readOnly) {
+            boolean readOnly) {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node,
@@ -154,16 +141,10 @@ public class Binding {
                 + "from fxml, then it should be programatically instantiated iether at the field level or on the init() method.",
                 properties[0].getDeclaringClass().getSimpleName(), properties[0].getName(),
                 (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
-
-        if (enabled) {
-            Validate.notNull(targetBean);
-        }
-
         Validate.notNull(properties);
         Validate.notNull(jfxMessages);
-
+        
         this.binder = binder;
-        this.enabled.set(enabled);
         this.validator = validator;
         this.node = node;
         this.targetBean = targetBean;
@@ -188,6 +169,15 @@ public class Binding {
             throw new IllegalArgumentException("Unsupported node type: " + node.getClass().getName());
         }
 
+        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
+        
+        this.targetBean.addListener(new InvalidationListener() {
+            @Override
+            public void invalidated(javafx.beans.Observable o) {
+                inContext.set(Binding.this.targetBean.get() != null ? beanClass.isAssignableFrom(Binding.this.targetBean.get().getClass()) : false);
+            }
+        });
+        
         // If there is a required field validation, style the node for it.
 
         if (valPropDesc != null && node instanceof Node) {
@@ -260,7 +250,21 @@ public class Binding {
     BooleanProperty validProperty() {
         return valid;
     }
-
+    
+    /**
+     * Determine the binding is currently in context. This can be false if the target bean's runtime instance has
+     * changed and the bean class for this binding no longer applies.
+     * 
+     * @return true if in context, false if not.
+     */
+    boolean isInContext() {
+        return inContext.get();
+    }
+    
+    BooleanProperty inContextProperty() {
+        return inContext;
+    }
+    
     /**
      * Bind from the model to the UI.
      * 
@@ -268,11 +272,11 @@ public class Binding {
      */
     @SuppressWarnings("unchecked")
     void bindFromModel(Object... excludeNodes) {
-        if (!isEnabled() || targetBean.getValue() == null || block) {
+        if (targetBean.getValue() == null || block) {
             return;
         }
         
-        if (!beanClass.isAssignableFrom(targetBean.get().getClass())) {
+        if (!isInContext()) {
             log.debug("BINDING MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
@@ -331,13 +335,13 @@ public class Binding {
                 value.set(oset);
             }
             
-            Set set = (Set)modelValue;
+            Set currSet = (Set)modelValue;
             oset.clear();
             
             if (activeOnly.get()) {
-                oset.addAll(ActivePredicate.list(set));
+                oset.addAll(ActivePredicate.list(currSet));
             } else {
-                oset.addAll(set);
+                oset.addAll(currSet);
             }
         } else {
             try {
@@ -365,10 +369,16 @@ public class Binding {
     }
 
     void validate(boolean publishError) {
-        if (!isEnabled() || targetBean.getValue() == null || block) {
+        if (targetBean.getValue() == null || block) {
             return;
         }
 
+        if (!isInContext()) {
+            log.debug("BINDING MODEL -> UI: {}.{} Not validating as target bean class not compatible: {}",
+                    beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
+            return;
+        }
+        
         // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
         // from Binder#validate(boolean). This is only done when @Valid is not present. If @Valid is present
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
@@ -634,10 +644,10 @@ public class Binding {
     private class StringControlFilter implements EventHandler<KeyEvent> {
         @Override
         public void handle(KeyEvent keyEvent) {
-            if (!isEnabled()) {
+            if (!isInContext()) {
                 return;
             }
-
+            
             char c = keyEvent.getCharacter().charAt(0);
             boolean defined = Character.isDefined(c) && c != 8 && c != 9;
 
@@ -656,7 +666,7 @@ public class Binding {
     private class PropertyChangeListener implements ChangeListener {
         @Override
         public void changed(ObservableValue ov, Object oldValue, Object newValue) {
-            if (!isEnabled() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock()) {
                 return;
             }
 
@@ -694,7 +704,7 @@ public class Binding {
     private class LostFocusListener implements ChangeListener<Boolean> {
         @Override
         public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
-            if (!isEnabled()) {
+            if (!isInContext()) {
                 return;
             }
 
@@ -736,7 +746,7 @@ public class Binding {
     private class ListPropertyChangeListener implements ListChangeListener {
         @Override
         public void onChanged(Change change) {
-            if (!isEnabled() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock()) {
                 return;
             }
 
@@ -752,7 +762,7 @@ public class Binding {
     private class SetPropertyChangeListener implements SetChangeListener {
         @Override
         public void onChanged(Change change) {
-            if (!isEnabled() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock()) {
                 return;
             }
 
