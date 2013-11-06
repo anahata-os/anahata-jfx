@@ -11,11 +11,14 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Label;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javax.imageio.ImageIO;
@@ -41,6 +44,18 @@ public class ImageUtils {
     public static Group getOverLayedImage(Image base, Image overlay, int size, int spacing, boolean fade, Pos position) {
         ImageView iconImageView = JfxUtils.makeIcon(base, size);
         return getOverLayedImage(iconImageView, overlay, size, spacing, fade, position);
+    }
+
+    public static Group getOverLayedImage(Image base, Node overlay, int size, int spacing, boolean fade, Pos position) {
+        SnapshotParameters sp = new SnapshotParameters();
+        sp.setFill(Color.TRANSPARENT);
+        return getOverLayedImage(base, overlay.snapshot(sp, null), size, spacing, fade, position);
+    }
+
+    public static Group getOverLayedImage(Node base, Node overlay, int size, int spacing, boolean fade, Pos position) {
+        SnapshotParameters sp = new SnapshotParameters();
+        sp.setFill(Color.TRANSPARENT);
+        return getOverLayedImage(base, overlay.snapshot(sp, null), size, spacing, fade, position);
     }
 
     /**
@@ -131,12 +146,12 @@ public class ImageUtils {
 
         return null;
     }
-    
+
     /**
-     * Setup an ImageView to automatically hide itself it no image has been set, and optionally display a label if
-     * the image is missing. Image bytes are stored in the userData property of the ImageView. An Image will
-     * automatically be created if the userData property is updated.
-     * 
+     * Setup an ImageView to automatically hide itself it no image has been set, and optionally display a label if the
+     * image is missing. Image bytes are stored in the userData property of the ImageView. An Image will automatically
+     * be created if the userData property is updated.
+     *
      * @param imageView       The ImageView. Required.
      * @param emptyImageLabel The Label to display if the image is null. Optional.
      */
@@ -144,14 +159,14 @@ public class ImageUtils {
         final ObjectProperty<byte[]> logoUserData = new SimpleObjectProperty<>();
         imageView.setUserData(logoUserData);
         imageView.visibleProperty().bind(imageView.imageProperty().isNotNull());
-        
+
         logoUserData.addListener(new InvalidationListener() {
             @Override
             public void invalidated(Observable o) {
                 @SuppressWarnings("unchecked")
                 final ObjectProperty<byte[]> userData = (ObjectProperty<byte[]>)imageView.getUserData();
                 final byte[] imageData = userData.get();
-                
+
                 if (imageData != null) {
                     Image image = new Image(new ByteArrayInputStream(imageData));
                     imageView.setSmooth(true);
@@ -162,21 +177,21 @@ public class ImageUtils {
                 }
             }
         });
-        
+
         if (emptyImageLabel != null) {
             emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
         }
     }
-    
+
     /**
      * Get image bytes from an ImageView stored in the userData property.
-     * 
+     *
      * @param imageView The ImageView. Required.
      * @return The bytes, or null if none have been set.
      */
     public static byte[] getUploadedImageData(final ImageView imageView) {
         ObjectProperty sop = (ObjectProperty)imageView.getUserData();
-        
+
         if (sop != null) {
             return (byte[])sop.get();
         } else {

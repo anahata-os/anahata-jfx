@@ -20,6 +20,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Control;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
@@ -27,6 +28,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javax.imageio.ImageIO;
@@ -147,7 +149,9 @@ public class JfxUtils {
      * @throws NullPointerException If node is null.
      */
     public static byte[] snapshot(Node node) {
-        WritableImage snapshot = node.snapshot(null, null);
+        SnapshotParameters sp = new SnapshotParameters();
+        sp.setFill(Color.TRANSPARENT);
+        WritableImage snapshot = node.snapshot(sp, null);
         BufferedImage fromFXImage = SwingFXUtils.fromFXImage(snapshot, null);
         ByteArrayOutputStream os = new ByteArrayOutputStream();
 
