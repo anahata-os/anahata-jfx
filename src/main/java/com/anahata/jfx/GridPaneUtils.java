@@ -3,6 +3,8 @@ package com.anahata.jfx;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.binding.BooleanExpression;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
@@ -27,7 +29,7 @@ public class GridPaneUtils {
      * @param visible the visibility status
      * @param nodes   the right node (field) of the form in a grid pane
      */
-    public static void manageGridFormCells(final ObservableValue<Boolean> visible, final Node... nodes) {
+    public static void manageGridFormCells(final BooleanExpression visible, final Node... nodes) {
         Validate.notNull(visible, "visible is required");
         Validate.notEmpty(nodes, "at least one node must be specfied");
         for (Node node : nodes) {
@@ -44,7 +46,7 @@ public class GridPaneUtils {
      * @param visible  The ObservableValue<Boolean> containing the visibility status.
      * @throws NullPointerException If any arg is null.
      */
-    public static void manageGridCells(final GridPane gridPane, final ObservableValue<Boolean> visible,
+    public static void manageGridCells(final GridPane gridPane, final BooleanExpression visible,
             final Node... nodes) {
         Validate.notNull(gridPane, "gridPane is required");
         Validate.notNull(visible, "visible is required");
