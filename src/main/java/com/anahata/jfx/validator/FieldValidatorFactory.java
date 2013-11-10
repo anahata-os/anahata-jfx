@@ -18,6 +18,8 @@ public class FieldValidatorFactory {
             .add(BigDecimal.class, DecimalFieldValidator.INSTANCE)
             .add(Integer.class, IntegerFieldValidator.INSTANCE)
             .add(int.class, IntegerFieldValidator.INSTANCE)
+            .add(Long.class, LongFieldValidator.INSTANCE)
+            .add(long.class, LongFieldValidator.INSTANCE)
             .build();
     
     /**
