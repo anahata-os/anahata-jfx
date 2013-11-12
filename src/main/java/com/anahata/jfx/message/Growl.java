@@ -1,7 +1,6 @@
 package com.anahata.jfx.message;
 
 import com.anahata.jfx.config.JavaFXConfig;
-import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessage.Severity;
 import java.util.HashSet;
 import java.util.Set;
@@ -12,7 +11,7 @@ import javafx.event.EventHandler;
 import javafx.scene.Group;
 import javafx.scene.GroupBuilder;
 import javafx.scene.control.Control;
-import javafx.scene.control.Label;
+import javafx.scene.control.LabelBuilder;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.ImageViewBuilder;
@@ -168,7 +167,10 @@ public class Growl {
                     .styleClass("growlLine")
                     .children(
                         getSeverityImageView(message.getSeverity()),
-                        new Label(message.getMessage())
+                            LabelBuilder.create()
+                                .text(message.getMessage())
+                                .wrapText(true)
+                                .build()
                     )
                     .build();
             
