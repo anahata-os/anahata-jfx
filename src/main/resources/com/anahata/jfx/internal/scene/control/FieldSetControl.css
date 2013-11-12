@@ -1,0 +1,50 @@
+/*
+To change this license header, choose License Headers in Project Properties.
+To change this template file, choose Tools | Templates
+and open the template in the editor.
+*/
+/* 
+    Created on : Nov 12, 2013, 6:10:53 AM
+    Author     : Goran Lochert <goran@anahata-it.com.au>
+*/
+
+.field-set {
+    -fx-skin: "com.anahata.jfx.internal.scene.control.skin.FieldSetControlSkin";
+    /*-fx-border-color: red;*/
+    /*-fx-border-width: 5;*/
+    /*-fx-padding: 5;*/
+}
+
+/* This is left corner - StackPane */
+.field-set .left-corner {
+    /*-fx-padding: 1;*/
+    /*    -fx-border-color: black transparent transparent black;*/
+    /*-fx-border-color: green transparent transparent green;*/
+    -fx-border-color:green;
+    /*-fx-border-insets:*/ 
+    /*-fx-border-radius: 8 0 0 0;*/    
+    -fx-border-width: 3;
+}
+/* This is right corner - StackPane */
+.field-set .right-corner {
+    /*-fx-padding: 1;*/
+    /*-fx-border-color: black black transparent transparent;*/
+    /*-fx-border-color: green green transparent transparent;*/
+    -fx-border-color: green;
+    /*-fx-border-insets:*/ 
+    /*-fx-border-radius: 0 8 0 0;*/
+    /*-fx-background-color: blue;*/
+    -fx-border-width: 3;
+}
+/* This is content area - StackPane */
+.field-set .content-area {    
+    -fx-padding: 0 8 4 8;
+    -fx-border-color: transparent black black black;   
+    -fx-border-radius: 0 0 8 8;
+    -fx-border-width: 3;
+}
+/* This is title area - StackPane */
+.field-set .title-area {
+    -fx-padding: 4;
+    -fx-border-color: green;
+}

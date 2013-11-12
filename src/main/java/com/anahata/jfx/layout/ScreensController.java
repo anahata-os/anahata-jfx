@@ -1,9 +1,9 @@
 package com.anahata.jfx.layout;
 
-import com.anahata.util.cdi.Cdi;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.navigation.NavigationConfirmation;
 import com.anahata.jfx.navigation.Navigator;
+import com.anahata.util.cdi.Cdi;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.fxml.FXMLLoader;
@@ -204,7 +204,7 @@ public class ScreensController extends StackPane {
 
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
-            ControlledScreen cs = loader.getController();
+            ControlledScreen cs = loader.getController();            
             cs.setScreensController(screensController);
             controller = cs;
 
