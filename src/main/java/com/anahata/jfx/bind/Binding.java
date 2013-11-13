@@ -374,7 +374,7 @@ public class Binding {
         }
 
         if (!isInContext()) {
-            log.debug("BINDING MODEL -> UI: {}.{} Not validating as target bean class not compatible: {}",
+            log.debug("Validate: {}.{} Not validating as target bean class not compatible: {}",
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
         }
