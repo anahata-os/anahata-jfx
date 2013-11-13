@@ -13,7 +13,7 @@ import javafx.stage.Stage;
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
-public class FieldSetControlDemo1 extends Application {
+public class FieldSetDemo1 extends Application {
     private static final double DEFAULT_APP_WIDTH = 600;
 
     private static final double DEFAULT_APP_HEIGHT = 600;
@@ -28,7 +28,7 @@ public class FieldSetControlDemo1 extends Application {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        launch(FieldSetControlDemo1.class);
+        launch(FieldSetDemo1.class);
     }
 
     @Override
@@ -48,24 +48,24 @@ public class FieldSetControlDemo1 extends Application {
     }
 
     private void buildGUI() {
-        FieldSetControl left = buildFieldSet("left");
+        FieldSet left = buildFieldSet("left");
         left.getStyleClass().add("left-field-set");
         //
-        FieldSetControl center = buildFieldSet("center");
+        FieldSet center = buildFieldSet("center");
         center.getStyleClass().add("center-field-set");
         //
-        FieldSetControl right = buildFieldSet("right");
+        FieldSet right = buildFieldSet("right");
         right.getStyleClass().add("right-field-set");
         //
         root.getChildren().addAll(left, center, right);
     }
 
-    private FieldSetControl buildFieldSet(String title) {
+    private FieldSet buildFieldSet(String title) {
         Button button = new Button(title + " content");
         StackPane sp = new StackPane();
 //        sp.getChildren().add(button);
         sp.setStyle("-fx-border-color: red;");
-        FieldSetControl fs = new FieldSetControl();
+        FieldSet fs = new FieldSet();
         fs.setTitle(new Text(title));
         fs.setContent(button);
 //        fs.setPrefSize(500, 500);

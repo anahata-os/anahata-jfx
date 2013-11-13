@@ -1,7 +1,8 @@
 package com.anahata.jfx.internal.scene.control.skin;
 
-import com.anahata.jfx.internal.scene.control.behavior.FieldSetControlBehavior;
-import com.anahata.jfx.scene.control.FieldSetControl;
+
+import com.anahata.jfx.internal.scene.control.behavior.FieldSetBehavior;
+import com.anahata.jfx.scene.control.FieldSet;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
@@ -13,7 +14,7 @@ import javafx.scene.shape.Rectangle;
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
-public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetControlBehavior<FieldSetControl>> {
+public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>> {
     private StackPane leftCorner;
 
     private StackPane rightCorner;
@@ -25,8 +26,8 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
     // -----------------------------------------------------------------
     // CONSTRUCTOR
     // -----------------------------------------------------------------
-    public FieldSetControlSkin(FieldSetControl fieldSetControl) {
-        super(fieldSetControl, new FieldSetControlBehavior<>(fieldSetControl));
+    public FieldSetSkin(FieldSet fieldSetControl) {
+        super(fieldSetControl, new FieldSetBehavior<>(fieldSetControl));
         init();
         initListeners();
     }
