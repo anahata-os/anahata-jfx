@@ -115,7 +115,7 @@ public class FieldSetControl extends Control {
 
                 @Override
                 public String getName() {
-                    return "titilePosition";
+                    return "titlePosition";
                 }
 
                 @Override
