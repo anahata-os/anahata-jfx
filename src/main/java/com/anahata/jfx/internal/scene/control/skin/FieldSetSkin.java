@@ -1,6 +1,5 @@
 package com.anahata.jfx.internal.scene.control.skin;
 
-
 import com.anahata.jfx.internal.scene.control.behavior.FieldSetBehavior;
 import com.anahata.jfx.scene.control.FieldSet;
 import com.sun.javafx.scene.control.skin.SkinBase;
@@ -110,8 +109,22 @@ public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>>
     // OVERRIDES
     // -----------------------------------------------------------------
     @Override
-    protected void handleControlPropertyChanged(String string) {
-        super.handleControlPropertyChanged(string);
+    protected void handleControlPropertyChanged(String property) {
+        super.handleControlPropertyChanged(property);
+        switch (property) {
+            case "CONTENT":
+                updateContent();
+                break;
+            case "TITLE":
+                updateTitle();
+                break;
+            case "TITLE_POSITION":
+                updateTitlePosition();
+                break;
+            case "EDGE_DISTANCE":
+                updateEdgeDistance();
+                break;
+        }
     }
 
     @Override
@@ -235,7 +248,10 @@ public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>>
         }
 
         public void setContent(Node content) {
-            getChildren().setAll(content);
+            getChildren().clear();
+            if (content != null) {
+                getChildren().add(content);
+            }
         }
 
         @Override
