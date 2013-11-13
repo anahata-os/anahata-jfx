@@ -1,7 +1,8 @@
 package com.anahata.jfx.internal.scene.control.skin;
 
-import com.anahata.jfx.internal.scene.control.behavior.FieldSetControlBehavior;
-import com.anahata.jfx.scene.control.FieldSetControl;
+
+import com.anahata.jfx.internal.scene.control.behavior.FieldSetBehavior;
+import com.anahata.jfx.scene.control.FieldSet;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
@@ -13,7 +14,7 @@ import javafx.scene.shape.Rectangle;
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
-public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetControlBehavior<FieldSetControl>> {
+public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>> {
     private StackPane leftCorner;
 
     private StackPane rightCorner;
@@ -25,8 +26,8 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
     // -----------------------------------------------------------------
     // CONSTRUCTOR
     // -----------------------------------------------------------------
-    public FieldSetControlSkin(FieldSetControl fieldSetControl) {
-        super(fieldSetControl, new FieldSetControlBehavior<>(fieldSetControl));
+    public FieldSetSkin(FieldSet fieldSetControl) {
+        super(fieldSetControl, new FieldSetBehavior<>(fieldSetControl));
         init();
         initListeners();
     }
@@ -66,34 +67,41 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         requestLayout();
     }
 
+    private void updateEdgeDistance() {
+        requestLayout();
+    }
+
     private void initListeners() {
         registerChangeListener(getSkinnable().contentProperty(), "CONTENT");
         registerChangeListener(getSkinnable().titleProperty(), "TITLE");
         registerChangeListener(getSkinnable().titlePositionProperty(), "TITLE_POSITION");
+        registerChangeListener(getSkinnable().edgeDistanceProperty(), "EDGE_DISTANCE");
     }
 
     private double computeLeftWidth(double width, double titleWidth) {
         HPos titlePosition = getSkinnable().getTitlePosition();
+        double edgeDistance = getSkinnable().getEdgeDistance();
         // assume it is center
         double delta = width - titleWidth;
         double leftWidth = delta / 2.0d; // 50% width        
         if (titlePosition == HPos.LEFT) {
-            leftWidth = delta * 0.10d; // 10% of width that is left after reducing title width;
+            leftWidth = edgeDistance;
         } else if (titlePosition == HPos.RIGHT) {
-            leftWidth = delta * 0.90d; // 90%
+            leftWidth = delta - edgeDistance;
         }
         return leftWidth;
     }
 
     private double computeRightWidth(double width, double titleWidth) {
         HPos titlePosition = getSkinnable().getTitlePosition();
-        // assuem it is center
+        double edgeDistance = getSkinnable().getEdgeDistance();
+        // assume it is center
         double delta = width - titleWidth;
         double rightWidth = delta / 2.0d; // 50% width
         if (titlePosition == HPos.LEFT) {
-            rightWidth = delta * 0.90d; // 90% width
+            rightWidth = delta - edgeDistance;
         } else if (titlePosition == HPos.RIGHT) {
-            rightWidth = delta * 0.10d; // 10% width
+            rightWidth = edgeDistance;
         }
         return rightWidth;
     }
@@ -181,30 +189,39 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
     }
 
     @Override
-    protected double computePrefHeight(double d) {
-        double ph = contentContainer.prefHeight(-1) + titleContainer.prefHeight(-1);
+    protected double computePrefHeight(double width) {
+//        return super.computePrefHeight(width);
+        double ph = contentContainer.prefHeight(width) + titleContainer.prefHeight(width);
         return ph + getInsets().getTop() + getInsets().getBottom();
     }
 
     @Override
-    protected double computePrefWidth(double d) {
-        return super.computePrefWidth(d);
-    }
-
-    @Override
-    protected double computeMinWidth(double d) {
-        double titlePW = titleContainer.prefWidth(-1);
-        double contentPW = contentContainer.prefWidth(-1);
+    protected double computePrefWidth(double height) {
+//        return super.computePrefWidth(d);
+        double titlePW = titleContainer.prefWidth(height);
+        double contentPW = contentContainer.prefWidth(height);
         double minW = Math.max(titlePW, contentPW);
         return minW + getInsets().getLeft() + getInsets().getRight();
     }
 
     @Override
+    protected double computeMaxWidth(double d) {
+        return computePrefWidth(d);
+    }
+
+    @Override
+    protected double computeMaxHeight(double d) {
+        return computePrefHeight(d);
+    }
+
+    @Override
+    protected double computeMinWidth(double d) {
+        return computePrefWidth(d);
+    }
+
+    @Override
     protected double computeMinHeight(double d) {
-        double titlePH = titleContainer.prefHeight(-1);
-        double contentPH = contentContainer.prefHeight(-1);
-        double minH = titlePH + contentPH;
-        return minH + getInsets().getTop() + getInsets().getBottom();
+        return computePrefHeight(d);
     }
 
     // -----------------------------------------------------------------

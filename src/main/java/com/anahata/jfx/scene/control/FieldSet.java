@@ -1,12 +1,15 @@
 package com.anahata.jfx.scene.control;
 
+import com.sun.javafx.css.StyleableDoubleProperty;
 import com.sun.javafx.css.StyleableObjectProperty;
 import com.sun.javafx.css.StyleableProperty;
 import com.sun.javafx.css.converters.EnumConverter;
+import com.sun.javafx.css.converters.SizeConverter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javafx.beans.DefaultProperty;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
@@ -20,22 +23,22 @@ import javafx.scene.control.Control;
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
 @DefaultProperty(value = "content")
-public class FieldSetControl extends Control {
+public class FieldSet extends Control {
     // -----------------------------------------------------------------
     // CONSTRUCTORS
     // -----------------------------------------------------------------
-    public FieldSetControl(Node title, Node content) {
+    public FieldSet(Node title, Node content) {
         setTitle(title);
         setContent(content);
         init();
         initListeners();
     }
 
-    public FieldSetControl(Node content) {
+    public FieldSet(Node content) {
         this(null, content);
     }
-    
-    public FieldSetControl() {
+
+    public FieldSet() {
         this(null, null);
     }
 
@@ -45,14 +48,16 @@ public class FieldSetControl extends Control {
     // ------------------
     // TITlE PROPERTY
     // -----------------
-    private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");;
+    private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");
+
+    ;
 
     /**
      * Title Property
      *
      * @return title JFX property
      */
-    public ObjectProperty<Node> titleProperty() {        
+    public ObjectProperty<Node> titleProperty() {
         return title;
     }
 
@@ -87,7 +92,7 @@ public class FieldSetControl extends Control {
     }
 
     // ------------------------
-    // TEXT POSITION PROPERTY
+    // TITLE POSITION PROPERTY
     // ------------------------
     private ObjectProperty<HPos> titlePosition;
 
@@ -108,17 +113,16 @@ public class FieldSetControl extends Control {
 
                 @Override
                 public Object getBean() {
-                    return FieldSetControl.this;
+                    return FieldSet.this;
                 }
 
-                @Override
                 public String getName() {
                     return "titlePosition";
                 }
 
                 @Override
                 public StyleableProperty getStyleableProperty() {
-                    return StyleableProperties.TEXT_POSITION;
+                    return StyleableProperties.TITLE_POSITION;
                 }
             };
         }
@@ -131,6 +135,49 @@ public class FieldSetControl extends Control {
 
     public final HPos getTitlePosition() {
         return titlePosition == null ? HPos.LEFT : titlePosition.get();
+    }
+
+    // ----------------------------
+    // TITLE EDGE DISTANCE PROPERTY
+    // ----------------------------
+    private DoubleProperty edgeDistance;
+
+    /**
+     * Edge distance property, settable via css -fx-edge-distance.
+     * Title distance from left/right edge, ignored if titlePosition set to CENTER.
+     * Default value 10.0d
+     *
+     * @return edge distance property.
+     */
+    public DoubleProperty edgeDistanceProperty() {
+        if (edgeDistance == null) {
+            edgeDistance = new StyleableDoubleProperty(20.0d) {
+
+                @Override
+                public Object getBean() {
+                    return FieldSet.this;
+                }
+
+                @Override
+                public String getName() {
+                    return "edgeDistance";
+                }
+
+                @Override
+                public StyleableProperty getStyleableProperty() {
+                    return StyleableProperties.EDGE_DISTANCE;
+                }
+            };
+        }
+        return edgeDistance;
+    }
+
+    public final void setEdgeDistance(double value) {
+        edgeDistanceProperty().set(value);
+    }
+
+    public final double getEdgeDistance() {
+        return edgeDistance == null ? 10.0d : edgeDistance.get();
     }
 
     // -----------------------------------------------------------------
@@ -162,21 +209,42 @@ public class FieldSetControl extends Control {
 
     private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
 
+    private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
+
     private static class StyleableProperties {
-        private static final StyleableProperty<FieldSetControl, HPos> TEXT_POSITION
-                = new StyleableProperty<FieldSetControl, HPos>(CSS_PROPERTY_TITLE_POSITION,
-                        new EnumConverter<HPos>(HPos.class),
-                        HPos.CENTER) {
+        // text position
+        private static final StyleableProperty<FieldSet, HPos> TITLE_POSITION
+                = new StyleableProperty<FieldSet, HPos>(CSS_PROPERTY_TITLE_POSITION,
+                        new EnumConverter(HPos.class),
+                        HPos.LEFT) {
 
                     @Override
-                    public boolean isSettable(FieldSetControl fieldSetControl) {
-                        return fieldSetControl.titlePosition == null
-                        || !fieldSetControl.titlePosition.isBound();
+                    public boolean isSettable(FieldSet fieldSet) {
+                        return fieldSet.titlePosition == null
+                        || !fieldSet.titlePosition.isBound();
                     }
 
                     @Override
-                    public WritableValue<HPos> getWritableValue(FieldSetControl fieldSetControl) {
-                        return fieldSetControl.titlePositionProperty();
+                    public WritableValue<HPos> getWritableValue(FieldSet fieldSet) {
+                        return fieldSet.titlePositionProperty();
+                    }
+                };
+
+        // edge distance
+        private static final StyleableProperty<FieldSet, Number> EDGE_DISTANCE
+                = new StyleableProperty<FieldSet, Number>(CSS_PROPERTY_EDGE_DISTANCE,
+                        SizeConverter.getInstance(),
+                        20.0d) {
+
+                    @Override
+                    public boolean isSettable(FieldSet fieldSet) {
+                        return fieldSet.edgeDistance == null
+                                || !fieldSet.edgeDistance.isBound();
+                    }
+
+                    @Override
+                    public WritableValue<Number> getWritableValue(FieldSet fieldSet) {
+                        return fieldSet.edgeDistanceProperty();
                     }
                 };
 
@@ -186,7 +254,8 @@ public class FieldSetControl extends Control {
             final List<StyleableProperty> list
                     = new ArrayList<>(Control.impl_CSS_STYLEABLES());
             Collections.addAll(list,
-                    TEXT_POSITION
+                    TITLE_POSITION,
+                    EDGE_DISTANCE
             );
             STYLEABLE_PROPERTY_LIST = Collections.unmodifiableList(list);
         }
@@ -201,7 +270,7 @@ public class FieldSetControl extends Control {
 
     @Deprecated
     public static List<StyleableProperty> impl_CSS_STYLEABLES() {
-        return FieldSetControl.StyleableProperties.STYLEABLE_PROPERTY_LIST;
+        return FieldSet.StyleableProperties.STYLEABLE_PROPERTY_LIST;
     }
-    // </This will be changed in future versions of jfx>
+    // </This will be changed iFieldSetns of jfx>
 }
