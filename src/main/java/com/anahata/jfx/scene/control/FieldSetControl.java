@@ -26,8 +26,8 @@ import javafx.scene.control.Control;
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  * @version 1.0
- * TODO: titlePosition on layout
- * TODO: add spacing property -> spacing between title and content
+ * DONE! TODO: titlePosition on layout
+ * NOT NEEDED! TODO: add spacing property -> spacing between title and content
  */
 @DefaultProperty(value = "content")
 public class FieldSetControl extends Control {
@@ -104,6 +104,12 @@ public class FieldSetControl extends Control {
     // ------------------------
     private ObjectProperty<HPos> titlePosition;
 
+    /**
+     * Title position property settable via css -fx-title-position property.
+     * Default value is LEFT, can be CENTER and RIGHT
+     *
+     * @return title position JFX property.
+     */
     public ObjectProperty<HPos> titlePositionProperty() {
         if (titlePosition == null) {
             titlePosition = new StyleableObjectProperty<HPos>(HPos.LEFT) {

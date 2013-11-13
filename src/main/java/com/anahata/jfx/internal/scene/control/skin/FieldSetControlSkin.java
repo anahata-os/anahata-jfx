@@ -52,7 +52,7 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         updateContent();
         updateTitle();
         //
-        getChildren().addAll(contentContainer, leftCorner, titleContainer, rightCorner);
+        getChildren().addAll(contentContainer, leftCorner, rightCorner, titleContainer);
     }
 
     private void updateContent() {
@@ -71,6 +71,32 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         registerChangeListener(getSkinnable().contentProperty(), "CONTENT");
         registerChangeListener(getSkinnable().titleProperty(), "TITLE");
         registerChangeListener(getSkinnable().titlePositionProperty(), "TITLE_POSITION");
+    }
+
+    private double computeLeftWidth(double width, double titleWidth) {
+        HPos titlePosition = getSkinnable().getTitlePosition();
+        // assume it is center
+        double delta = width - titleWidth;
+        double leftWidth = delta / 2.0d; // 50% width        
+        if (titlePosition == HPos.LEFT) {
+            leftWidth = delta * 0.10d; // 10% of width that is left after reducing title width;
+        } else if (titlePosition == HPos.RIGHT) {
+            leftWidth = delta * 0.90d; // 90%
+        }
+        return leftWidth;
+    }
+
+    private double computeRightWidth(double width, double titleWidth) {
+        HPos titlePosition = getSkinnable().getTitlePosition();
+        // assuem it is center
+        double delta = width - titleWidth;
+        double rightWidth = delta / 2.0d; // 50% width
+        if (titlePosition == HPos.LEFT) {
+            rightWidth = delta * 0.90d; // 90% width
+        } else if (titlePosition == HPos.RIGHT) {
+            rightWidth = delta * 0.10d; // 10% width
+        }
+        return rightWidth;
     }
 
     // -----------------------------------------------------------------
@@ -99,12 +125,14 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         double contentWidth = width;
         double contentHeight = height - titlePH;
         //
-        // CENTER title pos
         double titleHalfHeight = titlePH / 2.0d;
-        double leftWidth = (contentWidth - titlePW) / 2.0d;
         double leftHeight = titleHalfHeight;
-        double rightWidth = (contentWidth - titlePW) / 2.0d;
         double rightHeight = titleHalfHeight;
+
+        // CENTER title pos
+        double leftWidth = computeLeftWidth(width, titlePW);
+        double rightWidth = computeRightWidth(width, titlePW);
+
         //
         System.out.println("insets= " + getInsets());
         System.out.println("titlleHsfH= " + titleHalfHeight);
@@ -118,7 +146,7 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         leftCorner.resize(leftWidth, leftHeight);
         positionInArea(leftCorner,
                 left,
-                top + titleHalfHeight,
+                top + titleHalfHeight + leftCorner.getInsets().getTop(), // add inset cuz border
                 leftWidth,
                 leftHeight,
                 0.0d,
@@ -137,7 +165,7 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         positionInArea(rightCorner,
                 left + leftWidth + titlePW,
                 //                top,
-                top + titleHalfHeight,
+                top + titleHalfHeight + rightCorner.getInsets().getTop(), // add insets also cuz border
                 rightWidth,
                 rightHeight,
                 0.0d,
@@ -146,9 +174,9 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         contentContainer.resize(contentWidth, contentHeight);
         positionInArea(contentContainer,
                 left,
-                titlePH,
+                top + titleHalfHeight,
                 contentWidth,
-                contentHeight,
+                height,
                 0.0d,
                 HPos.CENTER, VPos.CENTER);
     }
@@ -164,13 +192,30 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         return super.computePrefWidth(d);
     }
 
+    @Override
+    protected double computeMinWidth(double d) {
+        double titlePW = titleContainer.prefWidth(-1);
+        double contentPW = contentContainer.prefWidth(-1);
+        double minW = Math.max(titlePW, contentPW);
+        return minW + getInsets().getLeft() + getInsets().getRight();
+    }
+
+    @Override
+    protected double computeMinHeight(double d) {
+        double titlePH = titleContainer.prefHeight(-1);
+        double contentPH = contentContainer.prefHeight(-1);
+        double minH = titlePH + contentPH;
+        return minH + getInsets().getTop() + getInsets().getBottom();
+    }
+
+    
     // -----------------------------------------------------------------
     // HELPERS
     // -----------------------------------------------------------------
     class ContentContainer extends StackPane {
         private final Rectangle clipRect = new Rectangle();
 
-        public ContentContainer() {            
+        public ContentContainer() {
             setClip(clipRect);
         }
 
