@@ -63,11 +63,13 @@ public class FieldSetControlDemo1 extends Application {
     private FieldSetControl buildFieldSet(String title) {
         Button button = new Button(title + " content");
         StackPane sp = new StackPane();
-        sp.getChildren().add(button);
+//        sp.getChildren().add(button);
         sp.setStyle("-fx-border-color: red;");
-        FieldSetControl fs = new FieldSetControl(new Text(title), sp);
-        fs.setPrefSize(500, 500);
-        fs.setMaxSize(500, 500);
+        FieldSetControl fs = new FieldSetControl();
+        fs.setTitle(new Text(title));
+        fs.setContent(button);
+//        fs.setPrefSize(500, 500);
+//        fs.setMaxSize(500, 500);
         return fs;
     }
 }

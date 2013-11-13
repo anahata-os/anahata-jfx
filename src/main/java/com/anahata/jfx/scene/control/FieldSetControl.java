@@ -1,12 +1,15 @@
 package com.anahata.jfx.scene.control;
 
+import com.sun.javafx.css.StyleableDoubleProperty;
 import com.sun.javafx.css.StyleableObjectProperty;
 import com.sun.javafx.css.StyleableProperty;
 import com.sun.javafx.css.converters.EnumConverter;
+import com.sun.javafx.css.converters.SizeConverter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javafx.beans.DefaultProperty;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.WritableValue;
@@ -34,7 +37,7 @@ public class FieldSetControl extends Control {
     public FieldSetControl(Node content) {
         this(null, content);
     }
-    
+
     public FieldSetControl() {
         this(null, null);
     }
@@ -45,14 +48,16 @@ public class FieldSetControl extends Control {
     // ------------------
     // TITlE PROPERTY
     // -----------------
-    private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");;
+    private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");
+
+    ;
 
     /**
      * Title Property
      *
      * @return title JFX property
      */
-    public ObjectProperty<Node> titleProperty() {        
+    public ObjectProperty<Node> titleProperty() {
         return title;
     }
 
@@ -87,7 +92,7 @@ public class FieldSetControl extends Control {
     }
 
     // ------------------------
-    // TEXT POSITION PROPERTY
+    // TITLE POSITION PROPERTY
     // ------------------------
     private ObjectProperty<HPos> titlePosition;
 
@@ -133,6 +138,49 @@ public class FieldSetControl extends Control {
         return titlePosition == null ? HPos.LEFT : titlePosition.get();
     }
 
+    // ----------------------------
+    // TITLE EDGE DISTANCE PROPERTY
+    // ----------------------------
+    private DoubleProperty edgeDistance;
+
+    /**
+     * Edge distance property, settable via css -fx-edge-distance.
+     * Title distance from left/right edge, ignored if titlePosition set to CENTER.
+     * Default value 10.0d
+     *
+     * @return edge distance property.
+     */
+    public DoubleProperty edgeDistanceProperty() {
+        if (edgeDistance == null) {
+            edgeDistance = new StyleableDoubleProperty(10.0d) {
+
+                @Override
+                public Object getBean() {
+                    return FieldSetControl.this;
+                }
+
+                @Override
+                public String getName() {
+                    return "edgeDistance";
+                }
+
+                @Override
+                public StyleableProperty getStyleableProperty() {
+                    return StyleableProperties.EDGE_DISTANCE;
+                }
+            };
+        }
+        return edgeDistance;
+    }
+
+    public final void setEdgeDistance(double value) {
+        edgeDistanceProperty().set(value);
+    }
+
+    public final double getEdgeDistance() {
+        return edgeDistance == null ? 10.0d : edgeDistance.get();
+    }
+
     // -----------------------------------------------------------------
     // PUBLIC API
     // -----------------------------------------------------------------
@@ -162,7 +210,10 @@ public class FieldSetControl extends Control {
 
     private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
 
+    private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
+
     private static class StyleableProperties {
+        // text position
         private static final StyleableProperty<FieldSetControl, HPos> TEXT_POSITION
                 = new StyleableProperty<FieldSetControl, HPos>(CSS_PROPERTY_TITLE_POSITION,
                         new EnumConverter<HPos>(HPos.class),
@@ -180,13 +231,32 @@ public class FieldSetControl extends Control {
                     }
                 };
 
+        // edge distance
+        private static final StyleableProperty<FieldSetControl, Number> EDGE_DISTANCE
+                = new StyleableProperty<FieldSetControl, Number>(CSS_PROPERTY_EDGE_DISTANCE,
+                        SizeConverter.getInstance(),
+                        10.0d) {
+
+                    @Override
+                    public boolean isSettable(FieldSetControl fieldSetControl) {
+                        return fieldSetControl.edgeDistance == null
+                        || !fieldSetControl.edgeDistance.isBound();
+                    }
+
+                    @Override
+                    public WritableValue<Number> getWritableValue(FieldSetControl fieldSetControl) {
+                        return fieldSetControl.edgeDistanceProperty();
+                    }
+                };
+
         private static final List<StyleableProperty> STYLEABLE_PROPERTY_LIST;
 
         static {
             final List<StyleableProperty> list
                     = new ArrayList<>(Control.impl_CSS_STYLEABLES());
             Collections.addAll(list,
-                    TEXT_POSITION
+                    TEXT_POSITION,
+                    EDGE_DISTANCE
             );
             STYLEABLE_PROPERTY_LIST = Collections.unmodifiableList(list);
         }
