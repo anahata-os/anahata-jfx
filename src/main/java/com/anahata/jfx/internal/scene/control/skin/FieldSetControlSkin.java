@@ -14,7 +14,6 @@ import javafx.scene.shape.Rectangle;
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
 public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetControlBehavior<FieldSetControl>> {
-
     private StackPane leftCorner;
 
     private StackPane rightCorner;
@@ -208,7 +207,6 @@ public class FieldSetControlSkin extends SkinBase<FieldSetControl, FieldSetContr
         return minH + getInsets().getTop() + getInsets().getBottom();
     }
 
-    
     // -----------------------------------------------------------------
     // HELPERS
     // -----------------------------------------------------------------

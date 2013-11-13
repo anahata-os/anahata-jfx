@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.jfx.scene.control;
 
 import com.sun.javafx.css.StyleableObjectProperty;
@@ -20,18 +15,12 @@ import javafx.scene.Node;
 import javafx.scene.control.Control;
 
 /**
- *
- * Control that adds border and title to content.
- * Default style class is field-set.
+ * Control that adds border and title to content. Default style class is field-set.
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
- * @version 1.0
- * DONE! TODO: titlePosition on layout
- * NOT NEEDED! TODO: add spacing property -> spacing between title and content
  */
 @DefaultProperty(value = "content")
 public class FieldSetControl extends Control {
-
     // -----------------------------------------------------------------
     // CONSTRUCTORS
     // -----------------------------------------------------------------
@@ -217,5 +206,4 @@ public class FieldSetControl extends Control {
         return FieldSetControl.StyleableProperties.STYLEABLE_PROPERTY_LIST;
     }
     // </This will be changed in future versions of jfx>
-
 }
