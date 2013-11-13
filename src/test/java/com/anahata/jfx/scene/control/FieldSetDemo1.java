@@ -67,6 +67,8 @@ public class FieldSetDemo1 extends Application {
         sp.setStyle("-fx-border-color: red;");
         FieldSet fs = new FieldSet();
         fs.setTitle(new Text(title));
+        fs.setTitle(null);
+//        fs.setContent(null);
         fs.setContent(button);
 //        fs.setPrefSize(500, 500);
 //        fs.setMaxSize(500, 500);

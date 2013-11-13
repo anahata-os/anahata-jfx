@@ -50,8 +50,6 @@ public class FieldSet extends Control {
     // -----------------
     private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");
 
-    ;
-
     /**
      * Title Property
      *
@@ -72,7 +70,7 @@ public class FieldSet extends Control {
     // ------------------
     // CONTENT PROPERTY
     // -----------------
-    private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
+    private ObjectProperty<Node> content;
 
     /**
      * Content Property
@@ -80,11 +78,14 @@ public class FieldSet extends Control {
      * @return content JFX property
      */
     public ObjectProperty<Node> contentProperty() {
+        if (content == null) {
+            content = new SimpleObjectProperty<>(this, "content");
+        }
         return content;
     }
 
     public final void setContent(Node value) {
-        content.set(value);
+        contentProperty().set(value);
     }
 
     public final Node getContent() {
@@ -239,7 +240,7 @@ public class FieldSet extends Control {
                     @Override
                     public boolean isSettable(FieldSet fieldSet) {
                         return fieldSet.edgeDistance == null
-                                || !fieldSet.edgeDistance.isBound();
+                        || !fieldSet.edgeDistance.isBound();
                     }
 
                     @Override
