@@ -34,6 +34,10 @@ public class FieldSetControl extends Control {
     public FieldSetControl(Node content) {
         this(null, content);
     }
+    
+    public FieldSetControl() {
+        this(null, null);
+    }
 
     // -----------------------------------------------------------------
     // PROPERTIES
@@ -41,32 +45,29 @@ public class FieldSetControl extends Control {
     // ------------------
     // TITlE PROPERTY
     // -----------------
-    private ObjectProperty<Node> title;
+    private final ObjectProperty<Node> title = new SimpleObjectProperty(this, "title");;
 
     /**
      * Title Property
      *
      * @return title JFX property
      */
-    public ObjectProperty<Node> titleProperty() {
-        if (title == null) {
-            title = new SimpleObjectProperty(this, "title");
-        }
+    public ObjectProperty<Node> titleProperty() {        
         return title;
     }
 
     public final void setTitle(Node value) {
-        titleProperty().set(value);
+        title.set(value);
     }
 
     public final Node getTitle() {
-        return title == null ? null : title.get();
+        return title.get();
     }
 
     // ------------------
     // CONTENT PROPERTY
     // -----------------
-    private ObjectProperty<Node> content;
+    private final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "content");
 
     /**
      * Content Property
@@ -74,18 +75,15 @@ public class FieldSetControl extends Control {
      * @return content JFX property
      */
     public ObjectProperty<Node> contentProperty() {
-        if (content == null) {
-            content = new SimpleObjectProperty<>(this, "content");
-        }
         return content;
     }
 
     public final void setContent(Node value) {
-        contentProperty().set(value);
+        content.set(value);
     }
 
     public final Node getContent() {
-        return content == null ? null : content.get();
+        return content.get();
     }
 
     // ------------------------
