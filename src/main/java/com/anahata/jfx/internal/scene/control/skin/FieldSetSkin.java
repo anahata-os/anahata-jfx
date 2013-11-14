@@ -154,13 +154,13 @@ public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>>
         double rightWidth = computeRightWidth(width, titlePW);
 
         //
-        System.out.println("insets= " + getInsets());
-        System.out.println("titlleHsfH= " + titleHalfHeight);
-        System.out.println("leftW= " + leftWidth + " leftH= " + leftHeight);
-        System.out.println("rightW= " + rightWidth + " rightH= " + rightHeight);
-        System.out.println("w= " + width + " h= " + height);
-        System.out.println("titleW= " + titlePW + " titleH= " + titlePH);
-        System.out.println("contentW= " + contentWidth + " contentH= " + contentHeight);
+//        System.out.println("insets= " + getInsets());
+//        System.out.println("titlleHsfH= " + titleHalfHeight);
+//        System.out.println("leftW= " + leftWidth + " leftH= " + leftHeight);
+//        System.out.println("rightW= " + rightWidth + " rightH= " + rightHeight);
+//        System.out.println("w= " + width + " h= " + height);
+//        System.out.println("titleW= " + titlePW + " titleH= " + titlePH);
+//        System.out.println("contentW= " + contentWidth + " contentH= " + contentHeight);
 
         // layout left corner
         leftCorner.resize(leftWidth, leftHeight);
@@ -227,15 +227,15 @@ public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>>
         return computePrefHeight(d);
     }
 
-    @Override
-    protected double computeMinWidth(double d) {
-        return computePrefWidth(d);
-    }
-
-    @Override
-    protected double computeMinHeight(double d) {
-        return computePrefHeight(d);
-    }
+//    @Override
+//    protected double computeMinWidth(double d) {
+//        return computePrefWidth(d);
+//    }
+//
+//    @Override
+//    protected double computeMinHeight(double d) {
+//        return computePrefHeight(d);
+//    }
 
     // -----------------------------------------------------------------
     // HELPERS
@@ -244,7 +244,7 @@ public class FieldSetSkin extends SkinBase<FieldSet, FieldSetBehavior<FieldSet>>
         private final Rectangle clipRect = new Rectangle();
 
         public ContentContainer() {
-            setClip(clipRect);
+//            setClip(clipRect);
         }
 
         public void setContent(Node content) {
