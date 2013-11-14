@@ -11,7 +11,7 @@ import com.anahata.jfx.validator.FieldValidator;
 import com.anahata.jfx.validator.FieldValidatorFactory;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
-import com.anahata.util.model.Activatable;
+import com.anahata.util.model.ActivatableUtils;
 import com.anahata.util.model.ActivePredicate;
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
@@ -391,7 +391,7 @@ public class Binding {
 
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
 
-        if (isInactive(value)) {
+        if (ActivatableUtils.isInactive(value)) {
             clearMessages();
             return;
         }
@@ -410,22 +410,30 @@ public class Binding {
                     ValidationUtils.getValidationGroups(parentTargetBean));
 
             for (ConstraintViolation<Object> cv : violations) {
-                String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                String firstProp = StringUtils.substringBefore(valPropName, ".");
-                String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                // Only validate active entries.
 
-                if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
-                    cvs.add(cv);
+                if (ActivatableUtils.isActive(cv.getLeafBean())) {
+                    String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                    String firstProp = StringUtils.substringBefore(valPropName, ".");
+                    String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+
+                    if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                        cvs.add(cv);
+                    }
                 }
             }
         }
 
         for (ConstraintViolation<Object> cv : classViolations) {
-            String valPropName = ValidationUtils.getValidationPropertyName(cv);
-            String firstProp = StringUtils.substringBefore(valPropName, ".");
-
-            if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
-                cvs.add(cv);
+            // Only validate active entries.
+            
+            if (ActivatableUtils.isActive(cv.getLeafBean())) {
+                String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                String firstProp = StringUtils.substringBefore(valPropName, ".");
+                
+                if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
+                    cvs.add(cv);
+                }
             }
         }
 
@@ -488,12 +496,16 @@ public class Binding {
             Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
 
             for (ConstraintViolation<Object> cv : violations) {
-                String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                String firstProp = StringUtils.substringBefore(valPropName, ".");
-                String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                // Only validate active entries.
 
-                if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
-                    cvs.add(cv);
+                if (ActivatableUtils.isActive(cv.getLeafBean())) {
+                    String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                    String firstProp = StringUtils.substringBefore(valPropName, ".");
+                    String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+
+                    if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                        cvs.add(cv);
+                    }
                 }
             }
         }
@@ -594,28 +606,6 @@ public class Binding {
         return annotation instanceof NotNull || annotation instanceof NotEmpty || annotation instanceof NotBlank;
     }
 
-    /**
-     * Check if a given object is an Activatable and inactive.
-     *
-     * @param object The object.
-     * @return true if inactive, false if null or active.
-     */
-    private boolean isInactive(Object object) {
-        if (object == null) {
-            return false;
-        }
-
-        if (object instanceof Activatable) {
-            Activatable activatable = (Activatable)object;
-
-            if (!activatable.isActive()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private String objectToString(Object obj) {
         if (obj == null) {
             return "{null}";
@@ -712,7 +702,7 @@ public class Binding {
                 boolean hasViolation = false;
                 final Object modelValue = targetBean.getValue();
 
-                if (!isInactive(modelValue)) {
+                if (!ActivatableUtils.isInactive(modelValue)) {
                     final Set<ConstraintViolation<Object>> cvs = validator.validate(modelValue,
                             ValidationUtils.getValidationGroups(modelValue));
 
