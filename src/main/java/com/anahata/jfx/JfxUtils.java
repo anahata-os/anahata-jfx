@@ -60,8 +60,9 @@ public class JfxUtils {
     public static FXMLLoader loader(String path) {
         Validate.notNull(path, "The path is required");
         Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
-        URL url = JfxUtils.class.getResource(PATH_PREFIX + path);
-        Validate.notNull(url, "Could not locate fxml with path %s", path);
+        final String fullPath = PATH_PREFIX + path;
+        URL url = JfxUtils.class.getResource(fullPath);
+        Validate.notNull(url, "Could not locate fxml with path %s", fullPath);
         log.debug("loading from URL {} ", url);
         FXMLLoader loader = new FXMLLoader(url);
         loader.setControllerFactory(CdiControllerFactory.INSTANCE);
