@@ -273,5 +273,5 @@ public class FieldSet extends Control {
     public static List<StyleableProperty> impl_CSS_STYLEABLES() {
         return FieldSet.StyleableProperties.STYLEABLE_PROPERTY_LIST;
     }
-    // </This will be changed iFieldSetns of jfx>
+    // </This will be changed in future versions of jfx>
 }
