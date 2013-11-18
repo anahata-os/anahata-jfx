@@ -169,12 +169,12 @@ public class Binding {
             throw new IllegalArgumentException("Unsupported node type: " + node.getClass().getName());
         }
 
-        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
+        refreshContext();
         
         this.targetBean.addListener(new InvalidationListener() {
             @Override
             public void invalidated(javafx.beans.Observable o) {
-                inContext.set(Binding.this.targetBean.get() != null ? beanClass.isAssignableFrom(Binding.this.targetBean.get().getClass()) : false);
+                refreshContext();
             }
         });
         
@@ -258,6 +258,7 @@ public class Binding {
      * @return true if in context, false if not.
      */
     boolean isInContext() {
+        refreshContext();
         return inContext.get();
     }
     
@@ -627,6 +628,10 @@ public class Binding {
         return sb.toString();
     }
 
+    private void refreshContext() {
+        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
+    }
+    
     //== classes ======================================================================================================
     /**
      * Filter keystrokes.
