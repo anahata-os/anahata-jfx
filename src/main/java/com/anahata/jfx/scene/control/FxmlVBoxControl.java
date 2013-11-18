@@ -79,6 +79,11 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     }
     
     @Override
+    public void resetFormModified() {
+        controller.getBinder().resetFormModified();
+    }
+    
+    @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         controller.getBinder().validate(publishError, excludeNodes);
     }

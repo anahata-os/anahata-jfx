@@ -327,7 +327,7 @@ public class Binder implements BindForm {
         }
 
         globalValid.set(true);
-        thisFormModified.set(false);
+//        thisFormModified.set(false);
         invalidProperties.clear();
 
         for (Binding binding : bindings) {
@@ -570,6 +570,15 @@ public class Binder implements BindForm {
         return subViews.get(pane);
     }
 
+    @Override
+    public void resetFormModified() {
+        thisFormModified.set(false);
+        
+        for (BindForm bindForm : bindForms) {
+            bindForm.resetFormModified();
+        }
+    }
+
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -596,11 +605,7 @@ public class Binder implements BindForm {
         bindFromModelExcludingBinding(binding);
         getBaseBinder().refreshSubViewValid();
     }
-
-    void resetFormModified() {
-        thisFormModified.set(false);
-    }
-
+    
     //== private methods ==============================================================================================
     
     private Binder getBaseBinder() {

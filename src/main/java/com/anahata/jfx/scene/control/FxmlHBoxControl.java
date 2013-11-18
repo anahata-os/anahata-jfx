@@ -79,6 +79,11 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     }
 
     @Override
+    public void resetFormModified() {
+        controller.getBinder().resetFormModified();
+    }
+    
+    @Override
     public Map<Node, Binding> getAllNodeBindings() {
         return controller.getBinder().getAllNodeBindings();
     }

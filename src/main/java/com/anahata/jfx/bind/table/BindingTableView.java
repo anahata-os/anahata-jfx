@@ -235,7 +235,14 @@ public class BindingTableView implements BindForm {
             bindingViews.put(binding, view);
         }
     }
-
+    
+    @Override
+    public void resetFormModified() {
+        for (BindingTableRow tableRow : tableRows) {
+            tableRow.resetFormModified();
+        }
+    }
+    
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);

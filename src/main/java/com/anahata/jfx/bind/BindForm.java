@@ -46,6 +46,11 @@ public interface BindForm extends Validations {
      */
     void setView(View view, Binding binding);
     
+    /**
+     * Reset the form modified flag.
+     */
+    void resetFormModified();
+    
     //== binding ======================================================================================================
     
     Map<Node, Binding> getAllNodeBindings();

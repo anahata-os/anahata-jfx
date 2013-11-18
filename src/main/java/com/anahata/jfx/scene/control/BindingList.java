@@ -173,6 +173,13 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
     
     @Override
+    public void resetFormModified() {
+        for (C control : getChildItems()) {
+            control.resetFormModified();
+        }
+    }
+    
+    @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
         

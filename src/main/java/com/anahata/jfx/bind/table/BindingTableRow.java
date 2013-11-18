@@ -146,6 +146,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     @Override
+    public void resetFormModified() {
+        binder.resetFormModified();
+    }
+    
+    @Override
     public void bindFromModel() {
         if (isHasValue()) {
             binder.bindFromModel();
