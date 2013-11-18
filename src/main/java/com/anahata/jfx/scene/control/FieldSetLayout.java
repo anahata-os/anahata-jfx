@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.jfx.scene.control;
 
 import com.sun.javafx.css.StyleableDoubleProperty;
@@ -26,11 +21,21 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
 /**
- *
+ * A fieldset layout pane.
+ * 
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
 public class FieldSetLayout extends StackPane {
+    //== constants ====================================================================================================
+    
+    private static final String DEFAULT_STYLE_CLASS = "field-set-layout";
 
+    private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
+
+    private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
+
+    //== attributes ===================================================================================================
+    
     private Label titleLabel = new Label();
 
     private StackPane leftCorner;
@@ -38,10 +43,9 @@ public class FieldSetLayout extends StackPane {
     private StackPane rightCorner;
 
     private StackPane border;
-
-    // -----------------------------------------------------------------
-    // CONSTRUCTORS
-    // -----------------------------------------------------------------
+    
+    //== init =========================================================================================================
+    
     public FieldSetLayout() {
         this("");
     }
@@ -51,16 +55,13 @@ public class FieldSetLayout extends StackPane {
         init();
     }
 
-    // -----------------------------------------------------------------
-    // PROPERTIES
-    // -----------------------------------------------------------------
+    //== properties ===================================================================================================
+    
     private final StringProperty title = new SimpleStringProperty(this, "title", "") {
-
         @Override
         protected void invalidated() {
             titleLabel.setText(get());
         }
-
     };
 
     /**
@@ -167,25 +168,24 @@ public class FieldSetLayout extends StackPane {
         return titlePosition == null ? HPos.LEFT : titlePosition.get();
     }
 
-    // -----------------------------------------------------------------
-    // PRIVATE API
-    // -----------------------------------------------------------------
+    //== private methods ==============================================================================================
+    
     private void init() {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         getStylesheets().add(
                 "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css");
-        //        
+        
         leftCorner = new StackPane();
         leftCorner.getStyleClass().add("left-corner");
-        //
+        
         rightCorner = new StackPane();
         rightCorner.getStyleClass().add("right-corner");
-        //
+        
         border = new StackPane();
         border.getStyleClass().add("content-area");
-        //
+        
         titleLabel.getStyleClass().add("title-area");
-        //
+        
         getChildren().addAll(leftCorner, rightCorner, border, titleLabel);
     }
 
@@ -228,15 +228,14 @@ public class FieldSetLayout extends StackPane {
         double left = getInsets().getLeft();
         double width = getWidth() - left - right;
         double height = getHeight() - top - bottom;
-        //
-        //
+        
         double titlePW = titleLabel.prefWidth(-1);
         double titlePH = titleLabel.prefHeight(-1);
-//
+        
         double titleHalfHeight = titlePH / 2.0d;
         double leftHeight = titleHalfHeight;
         double rightHeight = titleHalfHeight;
-        //
+        
         double leftWidth = computeLeftWidth(width, titlePW);
         double rightWidth = computeRightWidth(width, titlePW);
 
@@ -248,6 +247,7 @@ public class FieldSetLayout extends StackPane {
                 leftHeight,
                 0.0d,
                 HPos.CENTER, VPos.CENTER);
+        
         // layout title
         titleLabel.resize(titlePW, titlePH);
         positionInArea(titleLabel,
@@ -284,26 +284,15 @@ public class FieldSetLayout extends StackPane {
 //        super.layoutChildren(); //To change body of generated methods, choose Tools | Templates.
     }
 
-    // -----------------------------------------------------------------
-    // STYLESHEET HANDLING
-    // -----------------------------------------------------------------
-    private static final String DEFAULT_STYLE_CLASS = "field-set-layout";
-
-    private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
-
-    private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
-
+    //== stylesheet handling ==========================================================================================
+    
     private static class StyleableProperties {
         // text position
-        private static final StyleableProperty<FieldSetLayout, HPos> TITLE_POSITION
-                = new StyleableProperty<FieldSetLayout, HPos>(CSS_PROPERTY_TITLE_POSITION,
-                        new EnumConverter(HPos.class),
-                        HPos.LEFT) {
-
+        private static final StyleableProperty<FieldSetLayout, HPos> TITLE_POSITION = new StyleableProperty<FieldSetLayout, HPos>(
+                CSS_PROPERTY_TITLE_POSITION, new EnumConverter(HPos.class), HPos.LEFT) {
                     @Override
                     public boolean isSettable(FieldSetLayout fieldSet) {
-                        return fieldSet.titlePosition == null
-                        || !fieldSet.titlePosition.isBound();
+                        return fieldSet.titlePosition == null || !fieldSet.titlePosition.isBound();
                     }
 
                     @Override
@@ -313,11 +302,8 @@ public class FieldSetLayout extends StackPane {
                 };
 
         // edge distance
-        private static final StyleableProperty<FieldSetLayout, Number> EDGE_DISTANCE
-                = new StyleableProperty<FieldSetLayout, Number>(CSS_PROPERTY_EDGE_DISTANCE,
-                        SizeConverter.getInstance(),
-                        20.0d) {
-
+        private static final StyleableProperty<FieldSetLayout, Number> EDGE_DISTANCE = new StyleableProperty<FieldSetLayout, Number>(
+                CSS_PROPERTY_EDGE_DISTANCE, SizeConverter.getInstance(), 20.0d) {
                     @Override
                     public boolean isSettable(FieldSetLayout fieldSet) {
                         return fieldSet.edgeDistance == null
@@ -333,8 +319,7 @@ public class FieldSetLayout extends StackPane {
         private static final List<StyleableProperty> STYLEABLE_PROPERTY_LIST;
 
         static {
-            final List<StyleableProperty> list
-                    = new ArrayList<>(StackPane.impl_CSS_STYLEABLES());
+            final List<StyleableProperty> list = new ArrayList<>(StackPane.impl_CSS_STYLEABLES());
             Collections.addAll(list,
                     TITLE_POSITION,
                     EDGE_DISTANCE
