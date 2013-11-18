@@ -22,20 +22,19 @@ import javafx.scene.layout.StackPane;
 
 /**
  * A fieldset layout pane.
- * 
+ *
  * @author Goran Lochert <goran@anahata-it.com.au>
  */
 public class FieldSetLayout extends StackPane {
     //== constants ====================================================================================================
-    
-    private static final String DEFAULT_STYLE_CLASS = "field-set-layout";
+
+    private static final String DEFAULT_STYLE_CLASS = "field-set";
 
     private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
 
     private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
 
     //== attributes ===================================================================================================
-    
     private Label titleLabel = new Label();
 
     private StackPane leftCorner;
@@ -43,9 +42,8 @@ public class FieldSetLayout extends StackPane {
     private StackPane rightCorner;
 
     private StackPane border;
-    
+
     //== init =========================================================================================================
-    
     public FieldSetLayout() {
         this("");
     }
@@ -56,7 +54,6 @@ public class FieldSetLayout extends StackPane {
     }
 
     //== properties ===================================================================================================
-    
     private final StringProperty title = new SimpleStringProperty(this, "title", "") {
         @Override
         protected void invalidated() {
@@ -169,23 +166,22 @@ public class FieldSetLayout extends StackPane {
     }
 
     //== private methods ==============================================================================================
-    
     private void init() {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         getStylesheets().add(
                 "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css");
-        
+
         leftCorner = new StackPane();
         leftCorner.getStyleClass().add("left-corner");
-        
+
         rightCorner = new StackPane();
         rightCorner.getStyleClass().add("right-corner");
-        
+
         border = new StackPane();
         border.getStyleClass().add("content-area");
-        
+
         titleLabel.getStyleClass().add("title-area");
-        
+
         getChildren().addAll(leftCorner, rightCorner, border, titleLabel);
     }
 
@@ -217,6 +213,20 @@ public class FieldSetLayout extends StackPane {
         return rightWidth;
     }
 
+//    @Override
+//    protected double computeMaxHeight(double d) {
+//        return computePrefHeight(d);
+//    }
+//    
+//    
+//    @Override
+//    protected double computePrefHeight(double d) {
+//        double superPH = super.computePrefHeight(d);
+//        double titlePH = titleLabel.prefHeight(-1);
+//        double borderPH = border.prefHeight(-1);        
+//        return getInsets().getTop() + titlePH + borderPH + getInsets().getBottom();
+//    }
+
     @Override
     protected void layoutChildren() {
         List<Node> managed = getManagedChildren();
@@ -228,14 +238,14 @@ public class FieldSetLayout extends StackPane {
         double left = getInsets().getLeft();
         double width = getWidth() - left - right;
         double height = getHeight() - top - bottom;
-        
+
         double titlePW = titleLabel.prefWidth(-1);
         double titlePH = titleLabel.prefHeight(-1);
-        
+
         double titleHalfHeight = titlePH / 2.0d;
         double leftHeight = titleHalfHeight;
         double rightHeight = titleHalfHeight;
-        
+
         double leftWidth = computeLeftWidth(width, titlePW);
         double rightWidth = computeRightWidth(width, titlePW);
 
@@ -247,7 +257,7 @@ public class FieldSetLayout extends StackPane {
                 leftHeight,
                 0.0d,
                 HPos.CENTER, VPos.CENTER);
-        
+
         // layout title
         titleLabel.resize(titlePW, titlePH);
         positionInArea(titleLabel,
@@ -268,15 +278,15 @@ public class FieldSetLayout extends StackPane {
                 0.0d,
                 HPos.CENTER, VPos.CENTER);
         // layout border - NOTE: ignores left/right padding.
-        border.resize(getWidth(), height);        
-        positionInArea(border, 0.0d, top + titlePH, getWidth(), height, 0.0, HPos.CENTER, VPos.CENTER);
+        border.resize(getWidth(), height - titleHalfHeight);
+        positionInArea(border, 0.0d, top + titlePH, getWidth(), height - titleHalfHeight, 0.0, HPos.CENTER, VPos.CENTER);
         // layout rest of children
         for (Node child : managed) {
             layoutInArea(child,
                     left,
-                    top + titlePH,
+                    top + titlePH + titleHalfHeight,
                     width,
-                    height - titleHalfHeight,
+                    height - titlePH - titleHalfHeight,
                     0.0d,
                     HPos.CENTER, VPos.CENTER);
         }
@@ -285,7 +295,6 @@ public class FieldSetLayout extends StackPane {
     }
 
     //== stylesheet handling ==========================================================================================
-    
     private static class StyleableProperties {
         // text position
         private static final StyleableProperty<FieldSetLayout, HPos> TITLE_POSITION = new StyleableProperty<FieldSetLayout, HPos>(

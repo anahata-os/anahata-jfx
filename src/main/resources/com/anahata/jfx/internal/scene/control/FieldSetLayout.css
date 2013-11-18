@@ -7,10 +7,10 @@ and open the template in the editor.
     Created on : Nov 18, 2013, 3:26:19 AM
     Author     : Goran Lochert <goran@anahata-it.com.au>
 */
-.field-set-layout {
+.field-set {
     -fx-padding: 0 8 8 8;
 }
-.field-set-layout .right-corner {
+.field-set .right-corner {
     -fx-border-color: black black transparent transparent;
     -fx-border-insets: -1 0 -1 0; /* so that border is centered with title center */
     /*-fx-border-color: green green transparent transparent;*/
@@ -22,14 +22,14 @@ and open the template in the editor.
     -fx-border-width: 3;
 }
 
-.field-set-layout .left-corner {
+.field-set .left-corner {
     -fx-border-color: black transparent transparent black;
     -fx-border-insets: -1 0 -1 0; /* so that border is centered with title center*/
     -fx-border-radius: 8 0 0 0;    
     -fx-border-width: 3;
 }
 
-.field-set-layout .content-area {
+.field-set .content-area {
      /*-fx-padding: 8 8 8 8;*/
     -fx-border-color: transparent black black black; 
     /*-fx-border-color: black;*/
@@ -37,6 +37,6 @@ and open the template in the editor.
     -fx-border-width: 3;
 }
 
-.field-set-layout .title-area {
+.field-set .title-area {
     -fx-padding: 2;
 }
