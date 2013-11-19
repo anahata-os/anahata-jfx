@@ -335,6 +335,7 @@ public class Binder implements BindForm {
         }
 
         validate(false);
+        refreshSubViewValid();
         bindingPhase.set(BindingPhase.USER_INPUT);
     }
 
