@@ -58,7 +58,6 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Slf4j
 public class Binding {
     //== attributes ===================================================================================================
-    
     private Validator validator;
 
     private Object node;
@@ -107,13 +106,12 @@ public class Binding {
     private FieldValidator fieldValidator;
 
     private boolean nodeIsBindForm;
-    
+
     private BooleanProperty activeOnly = new SimpleBooleanProperty(false);
-    
+
     private BooleanProperty inContext = new SimpleBooleanProperty();
-    
+
     //== initialization ===============================================================================================
-    
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
      *
@@ -143,7 +141,7 @@ public class Binding {
                 (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
         Validate.notNull(properties);
         Validate.notNull(jfxMessages);
-        
+
         this.binder = binder;
         this.validator = validator;
         this.node = node;
@@ -170,14 +168,14 @@ public class Binding {
         }
 
         refreshContext();
-        
+
         this.targetBean.addListener(new InvalidationListener() {
             @Override
             public void invalidated(javafx.beans.Observable o) {
                 refreshContext();
             }
         });
-        
+
         // If there is a required field validation, style the node for it.
 
         if (valPropDesc != null && node instanceof Node) {
@@ -241,7 +239,6 @@ public class Binding {
     }
 
     //== package methods ==============================================================================================
-    
     /**
      * Indicates if the field is currently valid (has passed validation).
      *
@@ -250,25 +247,25 @@ public class Binding {
     BooleanProperty validProperty() {
         return valid;
     }
-    
+
     /**
      * Determine the binding is currently in context. This can be false if the target bean's runtime instance has
      * changed and the bean class for this binding no longer applies.
-     * 
+     *
      * @return true if in context, false if not.
      */
     boolean isInContext() {
         refreshContext();
         return inContext.get();
     }
-    
+
     BooleanProperty inContextProperty() {
         return inContext;
     }
-    
+
     /**
      * Bind from the model to the UI.
-     * 
+     *
      * @param excludeNodes The nodes to exclude from binding.
      */
     @SuppressWarnings("unchecked")
@@ -276,13 +273,13 @@ public class Binding {
         if (targetBean.getValue() == null || block) {
             return;
         }
-        
+
         if (!isInContext()) {
             log.debug("BINDING MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
         }
-        
+
         block = true;
         final Object modelValue = getModelValue();
 
@@ -303,9 +300,9 @@ public class Binding {
                 list = FXCollections.observableArrayList();
                 value.set(list);
             }
-            
+
             Collection coll = (Collection)modelValue;
-            
+
             if (activeOnly.get()) {
                 list.setAll(ActivePredicate.list(coll));
             } else {
@@ -321,7 +318,7 @@ public class Binding {
             }
 
             Collection coll = (Collection)modelValue;
-            
+
             if (activeOnly.get()) {
                 list.setAll(ActivePredicate.list(coll));
             } else {
@@ -335,10 +332,10 @@ public class Binding {
                 oset = FXCollections.observableSet();
                 value.set(oset);
             }
-            
+
             Set currSet = (Set)modelValue;
             oset.clear();
-            
+
             if (activeOnly.get()) {
                 oset.addAll(ActivePredicate.list(currSet));
             } else {
@@ -371,6 +368,7 @@ public class Binding {
 
     void validate(boolean publishError) {
         if (targetBean.getValue() == null || block) {
+            log.debug("Validate: {}.{} Exiting due to null value or blocked", beanClass.getSimpleName(), propertyName);
             return;
         }
 
@@ -379,12 +377,14 @@ public class Binding {
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
         }
-        
+
         // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
         // from Binder#validate(boolean). This is only done when @Valid is not present. If @Valid is present
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
 
         if (nodeIsBindForm && !childValidation) {
+            log.debug("Validate: {}.{} Exiting due to BindForm without child validation,", beanClass.getSimpleName(),
+                    propertyName);
             return;
         }
 
@@ -393,6 +393,7 @@ public class Binding {
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
 
         if (ActivatableUtils.isInactive(value)) {
+            log.debug("Validate: {}.{} Exiting due to inactive", beanClass.getSimpleName(), propertyName);
             clearMessages();
             return;
         }
@@ -427,11 +428,11 @@ public class Binding {
 
         for (ConstraintViolation<Object> cv : classViolations) {
             // Only validate active entries.
-            
+
             if (ActivatableUtils.isActive(cv.getLeafBean())) {
                 String valPropName = ValidationUtils.getValidationPropertyName(cv);
                 String firstProp = StringUtils.substringBefore(valPropName, ".");
-                
+
                 if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
                     cvs.add(cv);
                 }
@@ -485,9 +486,8 @@ public class Binding {
     BooleanProperty activeOnlyProperty() {
         return activeOnly;
     }
-    
+
     //== private methods ==============================================================================================
-    
     private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
@@ -629,9 +629,10 @@ public class Binding {
     }
 
     private void refreshContext() {
-        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
+        inContext.set(
+                this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
     }
-    
+
     //== classes ======================================================================================================
     /**
      * Filter keystrokes.
@@ -642,7 +643,7 @@ public class Binding {
             if (!isInContext()) {
                 return;
             }
-            
+
             char c = keyEvent.getCharacter().charAt(0);
             boolean defined = Character.isDefined(c) && c != 8 && c != 9;
 
