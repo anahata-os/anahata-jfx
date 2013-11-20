@@ -168,8 +168,8 @@ public class FieldSetLayout extends StackPane {
     //== private methods ==============================================================================================
     private void init() {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
-        getStylesheets().add(
-                "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css");
+//        getStylesheets().add(
+//                "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css");
 
         leftCorner = new StackPane();
         leftCorner.getStyleClass().add("left-corner");
