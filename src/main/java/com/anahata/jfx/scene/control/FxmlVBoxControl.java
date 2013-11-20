@@ -34,7 +34,7 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
      * @param controllerClass The controller class.
      */
     protected FxmlVBoxControl(String fxml, Class<T> controllerClass) {
-        FXMLLoader loader = JfxUtils.load(fxml);
+        FXMLLoader loader = JfxUtils.loader(fxml);
         loader.setRoot(this);
         controller = Cdi.get(controllerClass);
         loader.setController(controller);
