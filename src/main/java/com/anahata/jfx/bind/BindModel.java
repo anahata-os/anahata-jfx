@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Identifies a model field for binding. The model field must be an ObjectProperty and never null.
+ * Identifies a model field for binding. The model field must be an ObjectProperty.
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
