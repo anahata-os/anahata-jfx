@@ -80,7 +80,6 @@ public class JfxUtils {
      * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader load(String path) {
-
         try {
             FXMLLoader loader = loader(path);
             loader.load();
