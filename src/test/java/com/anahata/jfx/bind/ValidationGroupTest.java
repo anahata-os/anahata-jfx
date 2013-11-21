@@ -86,7 +86,7 @@ public class ValidationGroupTest {
         private Scene scene;
         
         @Bind(property = Person_mm.name.class)
-        private TextField name = new TextField();
+        private final TextField name = new TextField();
         
         @BindTable(property = Person_mm.addresses.class, tableRow = AddressRow.class)
         private TableView<Address> addresses;
@@ -95,7 +95,7 @@ public class ValidationGroupTest {
         private TableView<AddressLine> addressLines;
         
         @BindModel
-        private ObjectProperty<Person> person = new SimpleObjectProperty<>();
+        private final ObjectProperty<Person> person = new SimpleObjectProperty<>();
         
         @BindModel(id="address", autoBind = false)
         private ObjectProperty<Address> address = new SimpleObjectProperty<>();
@@ -167,28 +167,12 @@ public class ValidationGroupTest {
         @Bind(property = Address_mm.address.class)
         @BindTableColumn(id = "address")
         private TextField address = new TextField();
-        
-        @BindModel(autoBind = false)
-        private ObjectProperty<Address> model = new SimpleObjectProperty<>();
-        
-        @Override
-        public ObjectProperty<Address> modelProperty() {
-            return model;
-        }
     }
     
     public static class AddressLineRow extends BindingTableRow<AddressLine> {
         @Bind(property = AddressLine_mm.line.class)
         @BindTableColumn(id = "line")
         private TextField line = new TextField();
-        
-        @BindModel(autoBind = false)
-        private ObjectProperty<AddressLine> model = new SimpleObjectProperty<>();
-        
-        @Override
-        public ObjectProperty<AddressLine> modelProperty() {
-            return model;
-        }
     }
     
     //== model classes ================================================================================================

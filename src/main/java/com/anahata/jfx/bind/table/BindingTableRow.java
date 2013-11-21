@@ -7,10 +7,7 @@ import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.util.*;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.*;
 import javafx.scene.Node;
 import javafx.scene.control.TableRow;
 import javax.annotation.PostConstruct;
@@ -32,6 +29,7 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm {
     //== attributes ===================================================================================================
+    
     /**
      * Binder.
      */
@@ -42,32 +40,32 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     /**
      * Custom form valid property.
      */
-    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+    private final BooleanProperty formValid = new SimpleBooleanProperty(true);
 
     /**
      * Custom form modified property.
      */
-    private BooleanProperty formModified = new SimpleBooleanProperty(false);
+    private final BooleanProperty formModified = new SimpleBooleanProperty(false);
 
     /**
      * Use this to track if binding should be called.
      */
-    private BooleanProperty hasValue = new SimpleBooleanProperty(false);
+    private final BooleanProperty hasValue = new SimpleBooleanProperty(false);
 
     /**
      * Binding target (node or jfx property) defined for each column.
      */
-    private Map<String, Object> targets = new HashMap<>();
+    private final Map<String, Object> targets = new HashMap<>();
 
     /**
      * For each column, a property path for fetching the value.
      */
-    private Map<String, String> columnFields = new HashMap<>();
+    private final Map<String, String> columnFields = new HashMap<>();
 
     /**
      * Keep track of the valid status of each validation group, as we have other criteria.
      */
-    private Map<Class<?>, BooleanProperty> valids = new HashMap<>();
+    private final Map<Class<?>, BooleanProperty> valids = new HashMap<>();
 
     /**
      * The parent BindingTableView.
@@ -76,7 +74,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Setter(AccessLevel.PACKAGE)
     private BindingTableView bindingTableView;
 
+    /** The model for binding to/from. */
+    @BindModel(autoBind = false)
+    private final ObjectProperty<T> model = new SimpleObjectProperty<>();
+    
     //== initialization ===============================================================================================
+    
     @PostConstruct
     public void initBindingTableRow() {
         binder.init(this);
@@ -115,6 +118,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== BindForm =====================================================================================================
+    
     @Override
     public BindForm getParentBindForm() {
         return binder.getParentBindForm();
@@ -200,6 +204,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== Validations ==================================================================================================
+    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         binder.addValidationGroup(validationGroup);
@@ -250,6 +255,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== public methods ===============================================================================================
+    
     /**
      * Determine if this row has a value.
      *
@@ -278,7 +284,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * @return The model value.
      */
     public final Object getModelValue(Object model, String columnId) {
-
         try {
             return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
         } catch (NestedNullException e) {
@@ -291,18 +296,21 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      *
      * @return The model property.
      */
-    public abstract ObjectProperty<T> modelProperty();
+    public final ObjectProperty<T> modelProperty() {
+        return model;
+    }
 
     /**
      * Get the model.
      *
      * @return The model.
      */
-    public T getModel() {
+    public final T getModel() {
         return modelProperty().getValue();
     }
 
     //== package methods ==============================================================================================
+    
     /**
      * Get all defined column id's.
      *
@@ -312,12 +320,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return targets.keySet();
     }
 
-    //== package methods ==============================================================================================
     void setHasValue(boolean hasValue) {
         this.hasValue.set(hasValue);
     }
 
     //== protected methods ============================================================================================
+    
     @Override
     protected final void updateItem(T item, boolean empty) {
         super.updateItem(item, empty);
