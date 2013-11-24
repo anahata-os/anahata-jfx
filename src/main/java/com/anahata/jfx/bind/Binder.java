@@ -66,13 +66,9 @@ public class Binder implements BindForm {
 
     private final BooleanProperty globalValid = new SimpleBooleanProperty(true);
 
-    private BooleanArrayBinding childValid;
-
     private final BooleanProperty formModified = new SimpleBooleanProperty(false);
 
     private final BooleanProperty thisFormModified = new SimpleBooleanProperty(false);
-
-    private BooleanArrayBinding childModified;
 
     private final SetProperty<String> invalidProperties = new SimpleSetProperty<>(FXCollections.observableSet(
             new HashSet<String>()));
@@ -228,26 +224,8 @@ public class Binder implements BindForm {
             }
 
             // Bind the valid and modified properties to any child BindForm implementations.
-
-            if (!bindForms.isEmpty()) {
-                final int bindFormsSize = bindForms.size();
-                final BooleanExpression[] validArray = new BooleanExpression[bindFormsSize];
-                final BooleanExpression[] modifiedArray = new BooleanExpression[bindFormsSize];
-
-                for (int j = 0; j < bindFormsSize; j++) {
-                    validArray[j] = bindForms.get(j).formValidProperty();
-                    modifiedArray[j] = bindForms.get(j).formModifiedProperty();
-                }
-
-                childValid = new BooleanArrayBinding(BindingMode.AND, validArray);
-                childModified = new BooleanArrayBinding(BindingMode.OR, modifiedArray);
-                formValid.bind(childValid.and(thisFormValid).and(globalValid));
-                formModified.bind(childModified.or(thisFormModified));
-            } else {
-                formValid.bind(thisFormValid.and(globalValid));
-                formModified.bind(thisFormModified);
-            }
-
+            
+            refreshBindFormBindings();
             BindSave bindSave = field.getAnnotation(BindSave.class);
 
             if (bindSave != null) {
@@ -579,7 +557,22 @@ public class Binder implements BindForm {
             bindForm.resetFormModified();
         }
     }
-
+    
+    public void addBindForm(BindForm bindForm) {
+        Validate.notNull(bindForm, "A BindForm is required");
+        bindForm.setParentBindForm(this);
+        bindForms.add(bindForm);
+        refreshBindFormBindings();
+    }
+    
+    public void removeBindForm(BindForm bindForm) {
+        Validate.notNull(bindForm, "A BindForm is required");
+        Validate.isTrue(bindForms.contains(bindForm), "The BindForm was not found: %s", bindForm);
+        bindForm.setParentBindForm(null);
+        bindForms.remove(bindForm);
+        refreshBindFormBindings();
+    }
+    
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -676,7 +669,31 @@ public class Binder implements BindForm {
             }
         }
     }
+    
+    private void refreshBindFormBindings() {
+        formValid.unbind();
+        formModified.unbind();
+        
+        if (!bindForms.isEmpty()) {
+            final int bindFormsSize = bindForms.size();
+            final BooleanExpression[] validArray = new BooleanExpression[bindFormsSize];
+            final BooleanExpression[] modifiedArray = new BooleanExpression[bindFormsSize];
 
+            for (int j = 0; j < bindFormsSize; j++) {
+                validArray[j] = bindForms.get(j).formValidProperty();
+                modifiedArray[j] = bindForms.get(j).formModifiedProperty();
+            }
+
+            final BooleanArrayBinding childValid = new BooleanArrayBinding(BindingMode.AND, validArray);
+            final BooleanArrayBinding childModified = new BooleanArrayBinding(BindingMode.OR, modifiedArray);
+            formValid.bind(childValid.and(thisFormValid).and(globalValid));
+            formModified.bind(childModified.or(thisFormModified));
+        } else {
+            formValid.bind(thisFormValid.and(globalValid));
+            formModified.bind(thisFormModified);
+        }
+    }
+    
     //== private classes ==============================================================================================
     
     @AllArgsConstructor
