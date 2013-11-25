@@ -684,7 +684,7 @@ public class Binding {
             final Object value = prepareModelValue(newValue);
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
-            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, value);
+            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, value);
             validate(true);
             block = true;
             binder.setFormModified(Binding.this);
@@ -749,7 +749,7 @@ public class Binding {
             @SuppressWarnings("unchecked")
             final List list = new ArrayList(change.getList());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
-            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, list);
+            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, list);
             validate(true);
             binder.setFormModified(Binding.this);
         }
@@ -765,7 +765,7 @@ public class Binding {
             @SuppressWarnings("unchecked")
             final Set set = new HashSet(change.getSet());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
-            AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, set);
+            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, set);
             validate(true);
             binder.setFormModified(Binding.this);
         }
