@@ -4,9 +4,7 @@ import javafx.application.Platform;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.geometry.Insets;
 import javafx.scene.Node;
-import javafx.scene.control.Control;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
@@ -64,12 +62,11 @@ public class GridPaneUtils {
             final double maxHeight = rc.getMaxHeight(); // same as above
             final double prefHeight = rc.getPrefHeight(); // same as above            
             node.visibleProperty().bind(visible);
-            node.managedProperty().bind(node.visibleProperty());
-            gridPane.getProperties().put("initialShow", visible.get());
+            node.managedProperty().bind(node.visibleProperty());            
             node.visibleProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
-                    manageGridCellNew(gridPane, node, columnIndex, rowIndex, minHeight, maxHeight, prefHeight,
+                    manageGridCell(gridPane, node, columnIndex, rowIndex, minHeight, maxHeight, prefHeight,
                             newValue);
                 }
             });
@@ -78,112 +75,29 @@ public class GridPaneUtils {
             Platform.runLater(new Runnable() {
                 @Override
                 public void run() {
-                    manageGridCellNew(gridPane, node, columnIndex, rowIndex, minHeight, maxHeight, prefHeight,
+                    manageGridCell(gridPane, node, columnIndex, rowIndex, minHeight, maxHeight, prefHeight,
                             visible.getValue());
                 }
             });
         }
     }
-
-    /**
-     * Note overrides grid min/pref/max height
-     *
-     * @param grid
-     * @param node
-     * @param columnIndex
-     * @param rowIndex
-     * @param minHeight
-     * @param maxHeight
-     * @param prefHeight
-     * @param value
-     */
-    private static void manageGridCellNew(GridPane grid, Node node, Integer columnIndex, Integer rowIndex,
-            double minHeight,
-            double maxHeight, double prefHeight, boolean value) {
-        RowConstraints rc = grid.getRowConstraints().get(rowIndex);
-        double vgap = grid.getVgap();
-        Insets padding = grid.getPadding(); // note getInsets() returns padding + border width
-        System.out.println("padding= " + padding);
-        System.out.println("grid vgap prop= " + vgap);
-        Validate.isInstanceOf(Control.class, node);
-//        Insets padding = grid.getPadding(); 
-        Control control = (Control)node;
-        boolean isInitialShow = (boolean)grid.getProperties().get("initialShow");
-        if (isInitialShow) { // if shown by default for first time then don't add gap to padding
-            vgap = 0;
-            grid.getProperties().put("initialShow", false);
-//            return; // don't layout if initalu shown
-        }
-        double gridPH = grid.getInsets().getTop() + grid.getInsets().getBottom() + grid.prefHeight(-1);
-        double gridmH = grid.getInsets().getTop() + grid.getInsets().getBottom() + grid.minHeight(-1);
-        System.out.println("isInitialShow= " + isInitialShow);
-        if (value) {
-//            vgap = 0;
-            GridPane.setConstraints(control, columnIndex, rowIndex);
-            rc.setMinHeight(minHeight);
-            rc.setMaxHeight(maxHeight);
-            rc.setPrefHeight(prefHeight);
-//            grid.setPrefHeight(gridPH + control.prefHeight(-1));
-//            grid.setMinHeight(gridmH + control.minHeight(-1));
-//            grid.setMaxHeight(gridPH + control.prefHeight(-1)); // using pref cuz sentinel values for max are set by default
-
-            grid.setPadding(new Insets(padding.getTop() + vgap, padding.getRight(), padding.getBottom(),
-                    padding.getLeft()));
-        } else {
-            vgap = grid.getVgap();
-            GridPane.setColumnIndex(control, null);
-            GridPane.setRowIndex(control, null);
-            rc.setMinHeight(0);
-            rc.setMaxHeight(0);
-            rc.setPrefHeight(0);
-
-//            grid.setPrefHeight(gridPH - control.prefHeight(-1));
-//            grid.setMinHeight(gridmH - control.minHeight(-1));
-//            grid.setMaxHeight(gridPH - control.prefHeight(-1));
-            grid.setPadding(new Insets(padding.getTop() - vgap, padding.getRight(), padding.getBottom(),
-                    padding.getLeft()));
-        }
-        System.out.println("row min/pref/max h= "
-                + minHeight + "/"
-                + prefHeight + "/"
-                + maxHeight);
-        System.out.println("grid min/pref/max h= "
-                + grid.minHeight(-1) + "/"
-                + grid.prefHeight(-1) + "/"
-                + grid.maxHeight(-1));
-        System.out.println(
-                "control min/pref/max h= "
-                + control.minHeight(-1) + "/"
-                + control.prefHeight(-1) + "/"
-                + control.maxHeight(-1));
-        System.out.println("paddingTop= " + padding.getTop() + " vgap= " + vgap);
-        grid.requestLayout();
-        grid.getParent().requestLayout();
-    }
-
+    
     private static void manageGridCell(GridPane gridPane, Node node, Integer columnIndex, Integer rowIndex,
             double minHeight,
-            double maxHeight, double prefHeight, double vgap, Insets padding, boolean value) {
+            double maxHeight, double prefHeight, boolean value) {
         RowConstraints rc = gridPane.getRowConstraints().get(rowIndex);
-        System.out.println("insets= " + padding);
+
         if (value) {
             GridPane.setConstraints(node, columnIndex, rowIndex);
             rc.setMinHeight(minHeight);
             rc.setMaxHeight(maxHeight);
-            rc.setPrefHeight(prefHeight);
-            System.out.println("min/pref/max h= " + minHeight + "/" + prefHeight + "/" + maxHeight);
-            System.out.println("paddingTop= " + padding.getTop() + " vgap= " + vgap);
-            gridPane.setPadding(new Insets(padding.getTop(), padding.getRight(), padding.getBottom(), padding.getLeft()));
+            rc.setPrefHeight(prefHeight);          
         } else {
             GridPane.setColumnIndex(node, null);
             GridPane.setRowIndex(node, null);
             rc.setMinHeight(0);
             rc.setMaxHeight(0);
             rc.setPrefHeight(0);
-            System.out.println("min/pref/max h= " + minHeight + "/" + prefHeight + "/" + maxHeight);
-            System.out.println("paddingTop= " + padding.getTop() + " vgap= " + vgap);
-            gridPane.setPadding(new Insets(padding.getTop() - vgap, padding.getRight(), padding.getBottom(),
-                    padding.getLeft()));
         }
     }
 
