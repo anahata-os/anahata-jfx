@@ -573,6 +573,19 @@ public class Binder implements BindForm {
         refreshBindFormBindings();
     }
     
+    /**
+     * Get the target bean for the given bean id.
+     * 
+     * @param id The bean id. Required.
+     * @return The target bean.
+     * @throws NullPointerException If id is null.
+     */
+    public Object getTargetBean(String id) {
+        Validate.notNull(id);
+        TargetBean tb = targetBeans.get(id);
+        return tb == null ? null : tb.getTargetBean().get();
+    }
+    
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {

@@ -61,7 +61,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * For each column, a property path for fetching the value.
      */
     private final Map<String, String> columnFields = new HashMap<>();
-
+    
+    /**
+     * Map columns to bean id's to fetch target beans.
+     */
+    private final Map<String, String> columnIds = new HashMap<>();
+    
     /**
      * Keep track of the valid status of each validation group, as we have other criteria.
      */
@@ -112,6 +117,8 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
                 final String path = MetaModelUtils.getNestedPropertyName(mmFields);
                 columnFields.put(column.id(), path);
+                log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
+                columnIds.put(column.id(), bind.id());
             }
         }
         postInit();
@@ -279,13 +286,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * Get a model value of a given model for a column id. This uses a passed in model since it is called from a
      * CellValueFactory which only has access to the model.
      *
-     * @param model    The model.
      * @param columnId The column id.
      * @return The model value.
      */
-    public final Object getModelValue(Object model, String columnId) {
+    public final Object getModelValue(String columnId) {
         try {
-            return AnahataPropertyUtils.getProperty(model, columnFields.get(columnId));
+            Object target = binder.getTargetBean(columnIds.get(columnId));
+            return target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
         } catch (NestedNullException e) {
             return null;
         }
