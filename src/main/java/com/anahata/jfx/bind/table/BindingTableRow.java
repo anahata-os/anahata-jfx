@@ -107,18 +107,19 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 // Obtain binding information to work out model field to fetch.
 
                 Bind bind = field.getAnnotation(Bind.class);
-                Validate.validState(bind != null, "@Bind missing with @BindTableColumn for field %s on object %s",
-                        field.getName(), getClass().getName());
-                final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
+                
+                if (bind != null) {
+                    final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
 
-                for (int j = 0; j < bind.property().length; j++) {
-                    mmFields[j] = ReflectionUtils.getInstance(bind.property()[j]);
+                    for (int j = 0; j < bind.property().length; j++) {
+                        mmFields[j] = ReflectionUtils.getInstance(bind.property()[j]);
+                    }
+
+                    final String path = MetaModelUtils.getNestedPropertyName(mmFields);
+                    columnFields.put(column.id(), path);
+                    log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
+                    columnIds.put(column.id(), bind.id());
                 }
-
-                final String path = MetaModelUtils.getNestedPropertyName(mmFields);
-                columnFields.put(column.id(), path);
-                log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
-                columnIds.put(column.id(), bind.id());
             }
         }
         postInit();
@@ -165,6 +166,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public void bindFromModel() {
         if (isHasValue()) {
             binder.bindFromModel();
+            postBindFromModel();
         }
     }
 
@@ -172,6 +174,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public void bindFromModelExcludingNode(Object node) {
         if (isHasValue()) {
             binder.bindFromModelExcludingNode(node);
+            postBindFromModel(node);
         }
     }
 
@@ -291,7 +294,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      */
     public final Object getModelValue(String columnId) {
         try {
-            Object target = binder.getTargetBean(columnIds.get(columnId));
+            final String bindId = columnIds.get(columnId);
+            
+            if (bindId == null) {
+                return null;
+            }
+            
+            Object target = binder.getTargetBean(bindId);
             return target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
         } catch (NestedNullException e) {
             return null;
@@ -359,5 +368,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * Callback method invoked after binder has been initialized.
      */
     protected void postInit() {
+    }
+    
+    /**
+     * Called after binding from model is completed, so custom code can be hooked in.
+     * 
+     * @param excludeNodes Nodes to exclude from binding.
+     */
+    protected void postBindFromModel(Object... excludeNodes) {
     }
 }
