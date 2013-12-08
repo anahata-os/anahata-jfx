@@ -396,6 +396,40 @@ final public class WebMap extends BorderPane {
         executeCalls();
     }
 
+    /**
+     * Sets the overlay over the map for the given locality lat-long coordinates.
+     *
+     * @param localityId     Id of the locality.
+     * @param latlongJsonStr JSON format of lat-long(s) of locality.
+     */
+    public void addOverlay(String localityId, String latlongJsonStr) {
+        if (localityId == null || localityId.isEmpty() || latlongJsonStr == null || latlongJsonStr.isEmpty()) {
+            throw new IllegalArgumentException("Locality name or latlong json string cannot be empty.");
+        }
+        calls.add(jsAddOverlay(localityId, latlongJsonStr));
+        executeCalls();
+    }
+
+    /**
+     * Removes the overlay on the map for the given locality.
+     *
+     * @param localityId Id of the locality.
+     */
+    public void removeOverlay(String localityId) {
+        if (localityId == null || localityId.isEmpty()) {
+            throw new IllegalArgumentException("Locality name cannot be empty.");
+        }
+        calls.add(jsRemoveOverlay(localityId));
+        executeCalls();
+    }
+
+    /**
+     * Clears all the overlays on the map.
+     */
+    public void removeAllOverlays() {
+        calls.add(jsRemoveAllOverlays());
+        executeCalls();
+    }
 //    /**
 //     * Not tested.
 //     *
@@ -419,6 +453,7 @@ final public class WebMap extends BorderPane {
     //---------------------------------
     //Javascript call methods
     //---------------------------------
+
     /**
      * Executes all javascript calls in {@link calls} if the component has been initialised.
      */
@@ -505,6 +540,32 @@ final public class WebMap extends BorderPane {
      */
     private JSFunctionCall jsClearMarkers() {
         return new JSFunctionCall("clearMarkers");
+    }
+
+    /**
+     * Sets the overlay over the map for the given locality lat-long coordinates.
+     *
+     * @param localityId     Id of the locality.
+     * @param latlongJsonStr JSON format of lat-long(s) of locality.
+     */
+    private JSFunctionCall jsAddOverlay(String localityId, String latlongJsonStr) {
+        return new JSFunctionCall("addOverlay", localityId, latlongJsonStr);
+    }
+
+    /**
+     * Removes the overlay on the map for the given locality.
+     *
+     * @param localityId Id of the locality.
+     */
+    private JSFunctionCall jsRemoveOverlay(String localityId) {
+        return new JSFunctionCall("removeOverlay", localityId);
+    }
+
+    /**
+     * Clears all the overlays on the map.
+     */
+    private JSFunctionCall jsRemoveAllOverlays() {
+        return new JSFunctionCall("removeAllOverlays");
     }
 
     /**

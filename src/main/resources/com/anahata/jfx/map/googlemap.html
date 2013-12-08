@@ -335,6 +335,46 @@
                     }
                 });
             };
+
+            //------------------
+            //Overlays (Polygons)
+            //------------------
+            trace("inititalising overlaying(polygon) functions");
+            var overlays = {};
+            document.addOverlay = function addOverlay(localityId, jsonStr) {
+                debug("javascript : Adding overlay for locality : " + localityId);
+                var latlong = JSON.parse(jsonStr);
+                var polygonCoords = [];
+                for (var lat in latlong) {
+                    polygonCoords.push(new google.maps.LatLng(parseFloat(lat), parseFloat(latlong[lat])));
+                }
+
+                var localityPolygon = new google.maps.Polygon({
+                    paths: polygonCoords,
+                    strokeColor: '#FF0000',
+                    strokeOpacity: 0.8,
+                    strokeWeight: 2,
+                    fillColor: '#FF0000',
+                    fillOpacity: 0.35
+                });
+                overlays[localityId] = localityPolygon;
+                localityPolygon.setMap(document.map);
+            };
+
+            document.removeOverlay = function removeOverlay(localityId) {
+                debug("javascript : Removing locality :" + localityId);
+                overlays[localityId].setMap(null);
+                overlays[localityId] = null;
+                delete overlays[localityId];
+            };
+
+            document.removeAllOverlays = function removeAllOverlays() {
+                debug("javascript : Clearing all localities overlays");
+                for (var localityId in overlays) {
+                    document.removeOverlay(localityId);
+                }
+            };
+
             trace('all document functions initialised');
             debug('document loaded');
         </script>
