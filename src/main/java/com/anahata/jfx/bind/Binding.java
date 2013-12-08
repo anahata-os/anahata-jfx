@@ -110,7 +110,9 @@ public class Binding {
     private BooleanProperty activeOnly = new SimpleBooleanProperty(false);
 
     private BooleanProperty inContext = new SimpleBooleanProperty();
-
+    
+    private String modelId;
+    
     //== initialization ===============================================================================================
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
@@ -130,7 +132,7 @@ public class Binding {
     @SuppressWarnings("unchecked")
     Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
             MetaModelProperty[] properties, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
-            boolean readOnly) {
+            boolean readOnly, String modelId) {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node,
@@ -141,7 +143,9 @@ public class Binding {
                 (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
         Validate.notNull(properties);
         Validate.notNull(jfxMessages);
-
+        Validate.notNull(modelId);
+        
+        this.modelId = modelId;
         this.binder = binder;
         this.validator = validator;
         this.node = node;

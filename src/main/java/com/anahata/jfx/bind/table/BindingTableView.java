@@ -126,7 +126,7 @@ public class BindingTableView implements BindForm {
                         @Override
                         public ObservableValue call(CellDataFeatures features) {
                             return new ReadOnlyObjectWrapper<>(
-                                    tempRow.getModelValue(features.getValue(), column.getId()));
+                                    tempRow.getModelValue(column.getId()));
                         }
                     });
                 }

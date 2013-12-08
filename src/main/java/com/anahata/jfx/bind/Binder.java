@@ -59,7 +59,9 @@ public class Binder implements BindForm {
     private final List<Binding> bindings = new ArrayList<>(40);
 
     private Map<Object, Binding> bindingsByNode;
-
+    
+    private final Map<String, List<Binding>> bindingsById = new HashMap<>();
+    
     private final BooleanProperty formValid = new SimpleBooleanProperty(true);
 
     private final BooleanProperty thisFormValid = new SimpleBooleanProperty(true);
@@ -117,9 +119,9 @@ public class Binder implements BindForm {
      */
     public void init(Object controller) {
         Validate.notNull(controller);
+        log.debug("init: ENTRY controller={}", controller.getClass().getSimpleName());
         this.controller = controller;
         controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
-        int i = 0;
 
         for (final Field field : controllerFields) {
             BindModel bindModel = field.getAnnotation(BindModel.class);
@@ -132,7 +134,7 @@ public class Binder implements BindForm {
                 Validate.validState(!targetBeans.containsKey(bindModel.id()),
                         "A @BindModel with id %s has already been defined, field %s.%s is invalid",
                         bindModel.id(), controller.getClass().getSimpleName(), field.getName());
-                targetBeans.put(bindModel.id(), new TargetBean(i++, targetBean, bindModel.autoBind()));
+                targetBeans.put(bindModel.id(), new TargetBean(bindModel.id(), targetBean, bindModel.autoBind()));
             }
 
             BindView bindView = field.getAnnotation(BindView.class);
@@ -185,9 +187,18 @@ public class Binder implements BindForm {
                     final Object node = ReflectionUtils.readField(controller, Object.class, field);
                     final Class[] args = ReflectionUtils.getGenericArgs(field);
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
-                            targetBean.getTargetBean(), mmFields, converter, filter, jfxMessages, bind.readOnly());
+                            targetBean.getTargetBean(), mmFields, converter, filter, jfxMessages, bind.readOnly(),
+                            bind.id());
                     bindings.add(binding);
-
+                    List<Binding> idBindings = bindingsById.get(bind.id());
+                    
+                    if (idBindings == null) {
+                        idBindings = new ArrayList<>();
+                        bindingsById.put(bind.id(), idBindings);
+                    }
+                    
+                    idBindings.add(binding);
+                    
                     if (BindForm.class.isAssignableFrom(field.getType())) {
                         final BindForm bindForm = (BindForm)node;
                         bindForm.setParentBindForm(this);
@@ -218,9 +229,17 @@ public class Binder implements BindForm {
                 bindingTableView.setParentBindForm(this);
                 bindForms.add(bindingTableView);
                 final Binding binding = new Binding(this, validator, tableView, null, targetBean.getTargetBean(),
-                        mmFields, null, null, jfxMessages, true);
+                        mmFields, null, null, jfxMessages, true, bindTable.id());
                 bindingTableView.setParentBinding(binding);
                 bindings.add(binding);
+                List<Binding> idBindings = bindingsById.get(bindTable.id());
+
+                if (idBindings == null) {
+                    idBindings = new ArrayList<>();
+                    bindingsById.put(bindTable.id(), idBindings);
+                }
+
+                idBindings.add(binding);
             }
 
             // Bind the valid and modified properties to any child BindForm implementations.
@@ -252,15 +271,18 @@ public class Binder implements BindForm {
         }
 
         for (final TargetBean targetBean : targetBeans.values()) {
-            targetBean.getTargetBean().addListener(new InvalidationListener() {
-                @Override
-                public void invalidated(Observable o) {
-                    if (targetBean.isAutoBind()) {
-                        // FIXME if there are multiple beans, this will redo all of the bindings multiple times
-                        bindFromModel();
+            if (targetBean.isAutoBind()) {
+                targetBean.getTargetBean().addListener(new InvalidationListener() {
+                    @Override
+                    public void invalidated(Observable o) {
+                        final List<Binding> bindingsList = bindingsById.get(targetBean.getId());
+                        
+                        if (bindingsList != null) {
+                            bindFromModelList(bindingsList);
+                        }
                     }
-                }
-            });
+                });
+            }
         }
 
         // Map controls to bindings.
@@ -291,6 +313,8 @@ public class Binder implements BindForm {
                 subViews.put(pane, subView);
             }
         }
+        
+        log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());
     }
 
     /**
@@ -305,7 +329,6 @@ public class Binder implements BindForm {
         }
 
         globalValid.set(true);
-//        thisFormModified.set(false);
         invalidProperties.clear();
 
         for (Binding binding : bindings) {
@@ -339,7 +362,19 @@ public class Binder implements BindForm {
         validate(false);
         bindingPhase.set(BindingPhase.USER_INPUT);
     }
+    
+    private void bindFromModelList(List<Binding> bindingList) {
+        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+        globalValid.set(true);
+        
+        for (Binding binding : bindingList) {
+            binding.bindFromModel();
+        }
 
+        validate(false);
+        bindingPhase.set(BindingPhase.USER_INPUT);
+    }
+    
     /**
      * A property indicating if the form is valid.
      *
@@ -573,6 +608,19 @@ public class Binder implements BindForm {
         refreshBindFormBindings();
     }
     
+    /**
+     * Get the target bean for the given bean id.
+     * 
+     * @param id The bean id. Required.
+     * @return The target bean.
+     * @throws NullPointerException If id is null.
+     */
+    public Object getTargetBean(String id) {
+        Validate.notNull(id);
+        TargetBean tb = targetBeans.get(id);
+        return tb == null ? null : tb.getTargetBean().get();
+    }
+    
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -700,7 +748,7 @@ public class Binder implements BindForm {
     @EqualsAndHashCode(of = "id")
     @Getter
     static class TargetBean {
-        private final int id;
+        private final String id;
 
         private final ObjectProperty<?> targetBean;
 
