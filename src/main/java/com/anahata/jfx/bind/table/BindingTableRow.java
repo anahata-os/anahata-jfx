@@ -288,8 +288,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     /**
-     * Get a model value of a given model for a column id. This uses a passed in model since it is called from a
-     * CellValueFactory which only has access to the model.
+     * Get a model value of a given model for a column id.
      *
      * @param columnId The column id.
      * @return The model value.
