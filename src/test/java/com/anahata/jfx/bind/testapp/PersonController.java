@@ -1,0 +1,129 @@
+package com.anahata.jfx.bind.testapp;
+
+import com.anahata.jfx.bind.*;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javax.annotation.PostConstruct;
+import javax.inject.Inject;
+import lombok.Getter;
+import static com.anahata.jfx.test.TestJfxUtils.*;
+
+@Getter
+public class PersonController {
+    @Inject
+    private Binder binder;
+
+    @BindView
+    private VBox vbox;
+
+    private TabPane tabPane;
+
+    //== first tab ==============================================
+    private Tab firstTab;
+
+    @BindSubView
+    private VBox firstVbox;
+
+    private GridPane firstGridPane;
+
+    private Label firstNameLabel;
+
+    @Bind(property = Person_mm.firstName.class)
+    private TextField firstName;
+
+    private Label lastNameLabel;
+
+    @Bind(property = Person_mm.lastName.class)
+    private TextField lastName;
+
+    //== second tab =============================================
+    private Tab secondTab;
+
+    @BindSubView
+    private VBox secondVbox;
+
+    private GridPane secondGridPane;
+
+    private Label phoneNumberLabel;
+
+    @Bind(property = Person_mm.phoneNumber.class)
+    private TextField phoneNumber;
+
+    //== other ==================================================
+    private Button validate;
+
+    @BindModel
+    private final ObjectProperty<Person> model = new SimpleObjectProperty<>(new Person());
+
+    @PostConstruct
+    public void postConstruct() {
+        tabPane = new TabPane();
+
+        firstVbox = new VBox(8);
+        firstVbox.setPadding(new Insets(8, 8, 8, 100));
+
+        firstGridPane = new GridPane();
+        firstGridPane.setHgap(8);
+        firstGridPane.setVgap(8);
+        firstGridPane.setPadding(new Insets(0, 0, 0, 50));
+        ColumnConstraints col1 = new ColumnConstraints(100);
+        ColumnConstraints col2 = new ColumnConstraints(100, 100, Double.MAX_VALUE);
+        firstGridPane.getColumnConstraints().addAll(col1, col2);
+
+        firstNameLabel = new Label("First Name");
+        firstGridPane.add(firstNameLabel, 0, 0);
+
+        firstName = new TextField();
+        firstGridPane.add(firstName, 1, 0);
+
+        lastNameLabel = new Label("Last Name");
+        firstGridPane.add(lastNameLabel, 0, 1);
+
+        lastName = new TextField();
+        firstGridPane.add(lastName, 1, 1);
+
+        firstVbox.getChildren().add(firstGridPane);
+
+        firstTab = tab(tabPane, "Name", firstVbox);
+
+        secondVbox = new VBox(8);
+        secondVbox.setPadding(new Insets(8, 8, 8, 8));
+
+        secondGridPane = new GridPane();
+        secondGridPane.setHgap(8);
+        secondGridPane.setVgap(8);
+        secondGridPane.getColumnConstraints().addAll(col1, col2);
+
+        phoneNumberLabel = new Label("Phone Number");
+        secondGridPane.add(phoneNumberLabel, 0, 0);
+
+        phoneNumber = new TextField();
+        secondGridPane.add(phoneNumber, 1, 0);
+
+        secondVbox.getChildren().add(secondGridPane);
+        secondTab = tab(tabPane, "Phone", secondVbox);
+
+        vbox = new VBox(8);
+
+        validate = new Button("Validate");
+
+        validate.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent t) {
+                binder.validate(true);
+            }
+        });
+
+        vbox.getChildren().add(tabPane);
+        vbox.getChildren().add(validate);
+
+        binder.init(this);
+    }
+}
