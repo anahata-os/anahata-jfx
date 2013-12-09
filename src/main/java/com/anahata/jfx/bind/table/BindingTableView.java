@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -72,8 +73,8 @@ public class BindingTableView implements BindForm {
      */
     private View view;
 
-    private Map<Binding, View> bindingViews = new HashMap<>();
-
+    private final Map<Binding, View> bindingViews = new HashMap<>();
+    
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -106,7 +107,7 @@ public class BindingTableView implements BindForm {
         for (int i = 0; i < leafColumns.size(); i++) {
             final TableColumn column = leafColumns.get(i);
             log.debug("Processing column #{} id={}", i, column.getId());
-
+            
             if (column.getId() != null) {
                 columnIds.add(column.getId());
                 Object target = tempRow.getTarget(column.getId());
@@ -125,14 +126,22 @@ public class BindingTableView implements BindForm {
                     column.setCellValueFactory(new Callback<CellDataFeatures, ObservableValue>() {
                         @Override
                         public ObservableValue call(CellDataFeatures features) {
-                            return new ReadOnlyObjectWrapper<>(
-                                    tempRow.getModelValue(column.getId()));
+                            BindingTableView btv = (BindingTableView)features.getTableView().getUserData();
+                            BindingTableRow btr = btv.getRow(features.getValue());
+                            
+                            if (btr == null) {
+                                return new ReadOnlyObjectWrapper<>(null);
+                            }
+                            
+                            Object modelValue = btr.getModelValue(column.getId());
+                            log.debug("cell value factory: value={}", modelValue);
+                            return new ReadOnlyObjectWrapper<>(modelValue);
                         }
                     });
                 }
             }
         }
-
+        
         final Collection<String> missingIds = CollectionUtils.subtract(tempRow.getColumnIds(), columnIds);
 
         // If there are BindTableColumn id's defined but no matching id in a TableColumn definition, throw an error.
@@ -350,7 +359,27 @@ public class BindingTableView implements BindForm {
 
         return null;
     }
-
+    
+    /**
+     * For the given model, get the BindingTableRow associated with it.
+     * 
+     * @param model The model.
+     * @return The row.
+     */
+    public BindingTableRow getRow(Object model) {
+        if (model == null) {
+            return null;
+        }
+        
+        for (BindingTableRow row : tableRows) {
+            if (ObjectUtils.equals(model, row.getModel())) {
+                return row;
+            }
+        }
+        
+        return null;
+    }
+    
     //== private methods ==============================================================================================
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);

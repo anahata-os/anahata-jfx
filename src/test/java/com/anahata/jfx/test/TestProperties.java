@@ -11,7 +11,7 @@ import lombok.Getter;
  */
 public class TestProperties implements ApplicationPropertiesFactory {
     @Getter
-    private static Properties props = new Properties();
+    private static final Properties props = new Properties();
     
     @Override
     public Properties getAppProperties() {

@@ -1,6 +1,7 @@
 package com.anahata.jfx.bind.table;
 
 import com.anahata.jfx.bind.*;
+import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.reflect.AnahataPropertyUtils;
@@ -65,7 +66,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     /**
      * Map columns to bean id's to fetch target beans.
      */
-    private final Map<String, String> columnIds = new HashMap<>();
+    private final Map<String, Bind> columnIds = new HashMap<>();
     
     /**
      * Keep track of the valid status of each validation group, as we have other criteria.
@@ -118,10 +119,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     final String path = MetaModelUtils.getNestedPropertyName(mmFields);
                     columnFields.put(column.id(), path);
                     log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
-                    columnIds.put(column.id(), bind.id());
+                    columnIds.put(column.id(), bind);
                 }
             }
         }
+        
         postInit();
     }
 
@@ -292,16 +294,27 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * @param columnId The column id.
      * @return The model value.
      */
+    @SuppressWarnings("unchecked")
     public final Object getModelValue(String columnId) {
         try {
-            final String bindId = columnIds.get(columnId);
+            final Bind bind = columnIds.get(columnId);
             
-            if (bindId == null) {
+            if (bind == null) {
                 return null;
             }
             
-            Object target = binder.getTargetBean(bindId);
-            return target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
+            Object target = binder.getTargetBean(bind.id());
+            Object value = target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
+            
+            if (value != null) {
+                final Converter converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, bind.converter());
+                
+                if (converter != null) {
+                    value = converter.getAsNodeModelValue(null, value);
+                }
+            }
+            
+            return value;
         } catch (NestedNullException e) {
             return null;
         }
