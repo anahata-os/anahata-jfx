@@ -1,9 +1,6 @@
 package com.anahata.jfx.bind.converter;
 
-import com.anahata.jfx.bind.converter.string.BigDecimalConverter;
-import com.anahata.jfx.bind.converter.string.IntegerConverter;
-import com.anahata.jfx.bind.converter.string.LongConverter;
-import com.anahata.jfx.bind.converter.string.NullEmptyStringConverter;
+import com.anahata.jfx.bind.converter.string.*;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -24,6 +21,7 @@ public class ConverterFactory {
     private static final List<? extends Converter> DEFAULT_CONVERTERS = Arrays.asList(
             NullEmptyStringConverter.INSTANCE,
             LongConverter.INSTANCE,
+            DoubleConverter.INSTANCE,
             IntegerConverter.INSTANCE,
             BigDecimalConverter.INSTANCE);
 
