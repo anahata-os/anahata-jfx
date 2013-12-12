@@ -1,8 +1,13 @@
 package com.anahata.jfx;
 
+import com.anahata.jfx.bind.Binder;
 import java.util.List;
 import javafx.application.Platform;
+import javafx.beans.property.ListProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -48,6 +53,33 @@ public class Jfx22Utils {
             @Override
             public void run() {
                 tableView.getItems().addAll(items);
+            }
+        });
+    }
+    
+    /**
+     * 
+     * @param <T>
+     * @param combo
+     * @param itemsList
+     * @param binder 
+     */
+    public static <T> void bindItems(final ComboBox<T> combo, final ListProperty<T> itemsList, final Binder binder) {
+        itemsList.addListener(new ChangeListener<ObservableList<T>>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends ObservableList<T>> ov, ObservableList<T> t,
+                    ObservableList<T> t1) {
+                boolean block = binder.isBlock();                
+                binder.setBlock(true);
+                T value = combo.getValue();
+                combo.getItems().setAll(t1);
+                
+                combo.setValue(null);
+                if (t1.contains(value)) {
+                    combo.setValue(value);
+                } 
+                binder.setBlock(block);
             }
         });
     }
