@@ -158,6 +158,10 @@ public class Binding {
         this.filter = filter;
         java.beans.PropertyDescriptor beanPropDesc = AnahataPropertyUtils.getPropertyDescriptor(
                 leafProp.getDeclaringClass(), leafProp.getName());
+        Validate.notNull(beanPropDesc, "Could not find property descriptor for leafProperty %s.%s. "
+                + "Most likely the metamodel object is in a stale state. "
+                + "Try a clean and build of the project containg the class %s and clean and build of the java-fx project", 
+                leafProp.getDeclaringClass(), leafProp.getName(), beanClass);
         this.writeable = beanPropDesc.getWriteMethod() != null && !readOnly;
 
         final BeanDescriptor valBeanDesc = validator.getConstraintsForClass(beanClass);
