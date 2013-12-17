@@ -306,11 +306,15 @@ public class Binding {
             }
 
             Collection coll = (Collection)modelValue;
-
-            if (activeOnly.get()) {
-                list.setAll(ActivePredicate.list(coll));
+            
+            if (coll == null) {
+                list.clear();
             } else {
-                list.setAll(coll);
+                if (activeOnly.get()) {
+                    list.setAll(ActivePredicate.list(coll));
+                } else {
+                    list.setAll(coll);
+                }
             }
         } else if (collection) {
             final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
@@ -322,11 +326,15 @@ public class Binding {
             }
 
             Collection coll = (Collection)modelValue;
-
-            if (activeOnly.get()) {
-                list.setAll(ActivePredicate.list(coll));
+            
+            if (coll == null) {
+                list.clear();
             } else {
-                list.setAll(coll);
+                if (activeOnly.get()) {
+                    list.setAll(ActivePredicate.list(coll));
+                } else {
+                    list.setAll(coll);
+                }
             }
         } else if (set) {
             SetPropertyBase value = (SetPropertyBase)nodeModel.getNodeModelValueProperty(node);
@@ -339,11 +347,13 @@ public class Binding {
 
             Set currSet = (Set)modelValue;
             oset.clear();
-
-            if (activeOnly.get()) {
-                oset.addAll(ActivePredicate.list(currSet));
-            } else {
-                oset.addAll(currSet);
+            
+            if (currSet != null) {
+                if (activeOnly.get()) {
+                    oset.addAll(ActivePredicate.list(currSet));
+                } else {
+                    oset.addAll(currSet);
+                }
             }
         } else {
             try {
