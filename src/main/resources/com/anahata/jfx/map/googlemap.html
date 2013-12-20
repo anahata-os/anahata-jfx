@@ -341,6 +341,7 @@
             //------------------
             trace("inititalising overlaying(polygon) functions");
             var overlays = {};
+            var highlightedLocalityId;
             document.addOverlay = function addOverlay(localityId, jsonStr) {
                 debug("javascript : Adding overlay for locality : " + localityId);
                 var latlong = JSON.parse(jsonStr);
@@ -359,6 +360,11 @@
                 });
                 overlays[localityId] = localityPolygon;
                 localityPolygon.setMap(document.map);
+                google.maps.event.addListener(localityPolygon, 'click', function() {
+                    debug('locality overlay clicked ' + localityId);
+                    document.selectLocality(localityId);
+                    java.localityClicked(localityId);
+                });
             };
 
             document.removeOverlay = function removeOverlay(localityId) {
@@ -375,6 +381,24 @@
                 }
             };
 
+            document.selectLocality = function(localityId){
+                if(highlightedLocalityId!=null && highlightedLocalityId!=undefined){
+                    document.dehighlightOverlay(highlightedLocalityId);
+                }
+                document.highlightOverlay(localityId);
+                highlightedLocalityId = localityId;
+            }
+            
+            document.highlightOverlay = function(id){
+                var polygon = overlays[id];
+                polygon.setOptions({fillColor: '#FF8000',fillOpacity: 0.6});
+            }
+            
+            document.dehighlightOverlay = function(id){
+                var polygon = overlays[id];
+                polygon.setOptions({fillColor: '#FF0000',fillOpacity: 0.35});
+            }
+            
             trace('all document functions initialised');
             debug('document loaded');
         </script>
