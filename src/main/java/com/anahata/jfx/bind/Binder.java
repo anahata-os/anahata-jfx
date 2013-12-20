@@ -180,7 +180,15 @@ public class Binder implements BindForm {
 
                 if (targetBean != null) {
                     final Class<? extends Converter> converterClass = bind.converter();
-                    final Converter converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, converterClass);
+                    Converter converter;
+                    
+                    try {
+                        converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, converterClass);
+                    } catch (Exception e) {
+                        // Try an inner class.
+                        converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, converterClass, controller);
+                    }
+                    
                     final Class<? extends KeystrokeFilter> filterClass = bind.keystrokeFilter();
                     final KeystrokeFilter filter = ReflectionUtils.getInstanceIfNotBase(KeystrokeFilter.class,
                             filterClass);
