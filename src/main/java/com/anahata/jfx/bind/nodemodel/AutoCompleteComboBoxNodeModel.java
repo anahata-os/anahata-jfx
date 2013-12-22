@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class AutoCompleteComboBoxNodeModel implements NodeModel<AutoCompleteComboBox, ObjectProperty> {
-    public static final AutoCompleteComboBoxNodeModel INSTANCE = new AutoCompleteComboBoxNodeModel();
-    
     @Override
     public ObjectProperty getNodeModelValueProperty(AutoCompleteComboBox node) {
         return node.valueProperty();

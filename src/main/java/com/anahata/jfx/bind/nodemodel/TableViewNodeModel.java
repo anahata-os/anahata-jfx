@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TableViewNodeModel implements NodeModel<TableView, ObjectProperty<ObservableList>> {
-    public static final TableViewNodeModel INSTANCE = new TableViewNodeModel();
-    
     @Override
     @SuppressWarnings("unchecked")
     public ObjectProperty<ObservableList> getNodeModelValueProperty(TableView node) {

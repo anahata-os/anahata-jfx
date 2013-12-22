@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ComboBoxNodeModel implements NodeModel<ComboBox, ObjectProperty> {
-    public static final ComboBoxNodeModel INSTANCE = new ComboBoxNodeModel();
-    
     @Override
     public ObjectProperty getNodeModelValueProperty(ComboBox node) {
         return node.valueProperty();
