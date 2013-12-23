@@ -369,6 +369,7 @@
 
             document.removeOverlay = function removeOverlay(localityId) {
                 debug("javascript : Removing locality :" + localityId);
+                highlightedLocalityId=null;
                 overlays[localityId].setMap(null);
                 overlays[localityId] = null;
                 delete overlays[localityId];
@@ -376,6 +377,7 @@
 
             document.removeAllOverlays = function removeAllOverlays() {
                 debug("javascript : Clearing all localities overlays");
+                highlightedLocalityId=null;
                 for (var localityId in overlays) {
                     document.removeOverlay(localityId);
                 }
