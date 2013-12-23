@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TextInputControlNodeModel implements NodeModel<TextInputControl, StringProperty> {
-    public static final TextInputControlNodeModel INSTANCE = new TextInputControlNodeModel();
-    
     @Override
     public StringProperty getNodeModelValueProperty(TextInputControl node) {
         return node.textProperty();

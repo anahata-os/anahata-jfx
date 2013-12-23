@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ToggleButtonNodeModel implements NodeModel<ToggleButton, BooleanProperty> {
-    public static final ToggleButtonNodeModel INSTANCE = new ToggleButtonNodeModel();
-    
     @Override
     public BooleanProperty getNodeModelValueProperty(ToggleButton node) {
         return node.selectedProperty();

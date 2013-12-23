@@ -11,8 +11,6 @@ import jfxtras.labs.scene.control.CalendarTextField;
  */
 @Singleton
 public class CalendarTextFieldNodeModel implements NodeModel<CalendarTextField, ObjectProperty> {
-    public static final CalendarTextFieldNodeModel INSTANCE = new CalendarTextFieldNodeModel();
-    
     @Override
     public ObjectProperty getNodeModelValueProperty(CalendarTextField node) {        
         return node.valueProperty();

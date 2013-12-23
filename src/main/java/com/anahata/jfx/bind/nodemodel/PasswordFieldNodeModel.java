@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class PasswordFieldNodeModel implements NodeModel<PasswordField, StringProperty> {
-    public static final PasswordFieldNodeModel INSTANCE = new PasswordFieldNodeModel();
-    
     @Override
     public StringProperty getNodeModelValueProperty(PasswordField node) {
         return node.textProperty();

@@ -1,6 +1,7 @@
 package com.anahata.jfx.map;
 
 import com.anahata.jfx.JfxUtils;
+import com.anahata.jfx.map.event.LocalityOverlayListener;
 import com.anahata.jfx.map.event.MarkerListener;
 import com.google.code.geocoder.model.LatLng;
 import com.google.code.geocoder.model.LatLngBounds;
@@ -19,6 +20,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.concurrent.Worker.State;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
@@ -94,6 +96,13 @@ final public class WebMap extends BorderPane {
     private MarkerListener markerListener;
 
     /**
+     * Listens for click events on locality overlays.
+     */
+    @Getter
+    @Setter
+    private LocalityOverlayListener localityOverlayListener;
+
+    /**
      * The toolbar, inititally disabled, enabled once the javascript code is initialsed.
      */
     private ToolBar toolBar;
@@ -160,13 +169,21 @@ final public class WebMap extends BorderPane {
                 log.debug("{} javascript alert: {}", WebMap.this, event);
             }
         });
-        JSObject jsobj = (JSObject)webEngine.executeScript("window");
-        jsobj.setMember("java", new JavaBridgeImpl());
         webEngine.load(getClass().getResource("googlemap.html").toString());
         webEngine.documentProperty().addListener(new ChangeListener() {
             @Override
             public void changed(ObservableValue observable, Object oldValue, Object newValue) {
                 initialiseMap();
+            }
+        });
+        webEngine.getLoadWorker().stateProperty().addListener(new ChangeListener<State>(){
+            @Override
+            public void changed(
+                    ObservableValue<? extends State> ov, State t, State t1) {
+                if(t1 == State.SUCCEEDED){
+                    JSObject jsobj = (JSObject)webEngine.executeScript("window");
+                    jsobj.setMember("java", new JavaBridgeImpl());
+                }
             }
         });
         // create map type buttons
@@ -656,6 +673,8 @@ final public class WebMap extends BorderPane {
         public void locationGecodingError();
 
         public void markerClicked(Object id);
+
+        public void localityClicked(Object id);
     }
 
     /**
@@ -675,6 +694,15 @@ final public class WebMap extends BorderPane {
         public void locationGecodingError() {
             log.debug("locationGecodingError()");
             showAddressNotFound();
+        }
+
+        @Override
+        public void localityClicked(Object id) {
+            if (localityOverlayListener != null) {
+                localityOverlayListener.localityClicked(id);
+            } else {
+                log.debug("Locality {} clicked but no listener set", id);
+            }
         }
     }
 }

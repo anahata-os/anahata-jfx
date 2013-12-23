@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class LabelNodeModel implements NodeModel<Label, StringProperty> {
-    public static final LabelNodeModel INSTANCE = new LabelNodeModel();
-    
     @Override
     public StringProperty getNodeModelValueProperty(Label node) {
         return node.textProperty();

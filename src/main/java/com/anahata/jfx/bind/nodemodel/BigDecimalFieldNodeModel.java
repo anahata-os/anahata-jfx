@@ -12,8 +12,6 @@ import jfxtras.labs.scene.control.BigDecimalField;
  */
 @Singleton
 public class BigDecimalFieldNodeModel implements NodeModel<BigDecimalField, ObjectProperty<BigDecimal>> {
-    public static final BigDecimalFieldNodeModel INSTANCE = new BigDecimalFieldNodeModel();
-    
     @Override
     public ObjectProperty<BigDecimal> getNodeModelValueProperty(BigDecimalField node) {
         return node.numberProperty();

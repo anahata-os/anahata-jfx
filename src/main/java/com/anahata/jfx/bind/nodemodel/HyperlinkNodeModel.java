@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class HyperlinkNodeModel implements NodeModel<Hyperlink, StringProperty> {
-    public static final HyperlinkNodeModel INSTANCE = new HyperlinkNodeModel();
-    
     @Override
     public StringProperty getNodeModelValueProperty(Hyperlink node) {
         return node.textProperty();

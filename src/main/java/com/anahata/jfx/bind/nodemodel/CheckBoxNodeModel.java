@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CheckBoxNodeModel implements NodeModel<CheckBox, BooleanProperty> {
-    public static final CheckBoxNodeModel INSTANCE = new CheckBoxNodeModel();
-    
     @Override
     public BooleanProperty getNodeModelValueProperty(CheckBox node) {
         return node.selectedProperty();

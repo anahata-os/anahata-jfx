@@ -2,7 +2,7 @@ package com.anahata.jfx.bind.nodemodel;
 
 import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
-import com.anahata.util.reflect.ReflectionUtils;
+import com.anahata.util.cdi.Cdi;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.beans.property.Property;
@@ -60,6 +60,7 @@ public class NodeModelFactory {
      * @param node The node.
      * @return The node model. This will be null if there is none.
      */
+    @SuppressWarnings("unchecked")
     public static NodeModel getNodeModel(Object node) {
         // A node can implement NodeModel. In this case, return itself.
 
@@ -78,6 +79,13 @@ public class NodeModelFactory {
         }
 
         Validate.isTrue(modelClass != null, "Could not get a model class for node class %s", node.getClass());
-        return ReflectionUtils.getInstance(modelClass, node);
+        NodeModel nodeModel = Cdi.get(modelClass);
+        
+        if (nodeModel instanceof InitializableNodeModel) {
+            InitializableNodeModel inm = (InitializableNodeModel)nodeModel;
+            inm.setNode(node);
+        }
+        
+        return nodeModel;
     }
 }

@@ -18,9 +18,10 @@ import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
+import javafx.stage.FileChooserBuilder;
+import javafx.stage.Window;
 import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -36,6 +37,18 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ImageUtils {
+    public static final String[] IMAGE_SUFFIXES;
+    
+    public static final List<String> IMAGE_EXTENSIONS = new ArrayList<>();
+    
+    static {
+        IMAGE_SUFFIXES = ImageIO.getReaderFileSuffixes();
+        
+        for (String suffix : IMAGE_SUFFIXES) {
+            IMAGE_EXTENSIONS.add("*." + suffix);
+        }
+    }
+    
     public static Group getOverLayedImage(Image base, Image overlay, int size, boolean fade, Pos position) {
         ImageView iconImageView = JfxUtils.makeIcon(base, size);
         return getOverLayedImage(iconImageView, overlay, size, 0, fade, position);
@@ -112,7 +125,31 @@ public class ImageUtils {
 
         return g;
     }
-
+    
+    /**
+     * Display a file chooser to select a single image.
+     * 
+     * @param parent The parent window. Can be null.
+     * @return The selection, or null if nothing selected.
+     */
+    public static File showOpenImageDialog(Window parent) {
+        final FileChooser fc = FileChooserBuilder.create().extensionFilters(new ExtensionFilter(
+                "Image Files", IMAGE_EXTENSIONS)).title("Choose image").build();
+        return fc.showOpenDialog(parent);
+    }
+    
+    /**
+     * Display a file chooser to select images.
+     * 
+     * @param parent The parent window. Can be null.
+     * @return The selection(s), or null if nothing selected.
+     */
+    public static List<File> showOpenMultipleImageDialog(Window parent) {
+        final FileChooser fc = FileChooserBuilder.create().extensionFilters(new ExtensionFilter(
+                "Image Files", IMAGE_EXTENSIONS)).title("Choose images").build();
+        return fc.showOpenMultipleDialog(parent);
+    }
+    
     /**
      * Display a file chooser to upload an image, store it in the userData property of an ImageView.
      *
@@ -121,16 +158,7 @@ public class ImageUtils {
      * @return The uploaded image, or null if not set.
      */
     public static byte[] uploadImage(String message, ImageView imageView) {
-        String[] suffixes = ImageIO.getReaderFileSuffixes();
-        List<String> extensions = new ArrayList<>();
-
-        for (int i = 0; i < suffixes.length; i++) {
-            extensions.add("*." + suffixes[i]);
-        }
-
-        final FileChooser fc = javafx.stage.FileChooserBuilder.create().extensionFilters(new ExtensionFilter(
-                "Image Files", extensions)).title("Choose logo").build();
-        File f = fc.showOpenDialog(null);
+        File f = showOpenImageDialog(null);
 
         if (f != null) {
             try {

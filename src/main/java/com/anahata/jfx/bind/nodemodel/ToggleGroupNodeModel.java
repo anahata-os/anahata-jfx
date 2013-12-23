@@ -8,7 +8,6 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
-import javax.inject.Singleton;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -16,17 +15,23 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-@Singleton
-public class ToggleGroupNodeModel implements NodeModel<ToggleGroup, ObjectProperty> {
-    private Map<Object, Toggle> toggles = new HashMap<>();
+public class ToggleGroupNodeModel implements InitializableNodeModel<ToggleGroup, ObjectProperty> {
+    private final Map<Object, Toggle> toggles = new HashMap<>();
     
-    private ObjectProperty value = new SimpleObjectProperty();
+    private final ObjectProperty value = new SimpleObjectProperty();
     
     private boolean block = false;
     
     private ToggleGroup toggleGroup;
     
-    public ToggleGroupNodeModel(ToggleGroup tg) {
+    @Override
+    public ObjectProperty getNodeModelValueProperty(ToggleGroup node) {
+        return value;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void setNode(ToggleGroup tg) {
         Validate.notNull(tg);
         toggleGroup = tg;
         
@@ -56,10 +61,5 @@ public class ToggleGroupNodeModel implements NodeModel<ToggleGroup, ObjectProper
                 toggleGroup.selectToggle(toggle);
             }
         });
-    }
-    
-    @Override
-    public ObjectProperty getNodeModelValueProperty(ToggleGroup node) {
-        return value;
     }
 }

@@ -11,8 +11,6 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ImageViewNodeModel implements NodeModel<ImageView, ObjectProperty<byte[]>> {
-    public static final ImageViewNodeModel INSTANCE = new ImageViewNodeModel();
-    
     @Override
     public ObjectProperty<byte[]> getNodeModelValueProperty(ImageView node) {
         return (ObjectProperty<byte[]>)node.getUserData();
