@@ -426,19 +426,22 @@ public class Binding {
 
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
-            Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean,
-                    ValidationUtils.getValidationGroups(parentTargetBean));
+            
+            if (parentTargetBean != null) {
+                Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean,
+                        ValidationUtils.getValidationGroups(parentTargetBean));
 
-            for (ConstraintViolation<Object> cv : violations) {
-                // Only validate active entries.
+                for (ConstraintViolation<Object> cv : violations) {
+                    // Only validate active entries.
 
-                if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                    String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                    String firstProp = StringUtils.substringBefore(valPropName, ".");
-                    String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                    if (ActivatableUtils.isActive(cv.getLeafBean())) {
+                        String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                        String firstProp = StringUtils.substringBefore(valPropName, ".");
+                        String lastProp = StringUtils.substringAfterLast(valPropName, ".");
 
-                    if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
-                        cvs.add(cv);
+                        if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                            cvs.add(cv);
+                        }
                     }
                 }
             }
@@ -506,24 +509,28 @@ public class Binding {
     }
 
     //== private methods ==============================================================================================
+    
     private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
 
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
-            Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
+            
+            if (parentTargetBean != null) {
+                Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
 
-            for (ConstraintViolation<Object> cv : violations) {
-                // Only validate active entries.
+                for (ConstraintViolation<Object> cv : violations) {
+                    // Only validate active entries.
 
-                if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                    String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                    String firstProp = StringUtils.substringBefore(valPropName, ".");
-                    String lastProp = StringUtils.substringAfterLast(valPropName, ".");
+                    if (ActivatableUtils.isActive(cv.getLeafBean())) {
+                        String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                        String firstProp = StringUtils.substringBefore(valPropName, ".");
+                        String lastProp = StringUtils.substringAfterLast(valPropName, ".");
 
-                    if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
-                        cvs.add(cv);
+                        if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
+                            cvs.add(cv);
+                        }
                     }
                 }
             }
