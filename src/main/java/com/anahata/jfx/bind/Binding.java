@@ -291,7 +291,7 @@ public class Binding {
         block = true;
         final Object modelValue = getModelValue();
 
-        log.debug("BINDING MODEL -> UI: {}.{}={} bean hash={} value hash={}",
+        log.debug("BINDING MODEL -> UI: {}.{}={} bean identityHashCode={} value identityHashCode={}",
                 beanClass.getSimpleName(), propertyName, modelValue,
                 System.identityHashCode(targetBean), System.identityHashCode(modelValue));
 

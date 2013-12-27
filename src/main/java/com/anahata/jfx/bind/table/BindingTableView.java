@@ -134,7 +134,7 @@ public class BindingTableView implements BindForm {
                             }
                             
                             Object modelValue = btr.getModelValue(column.getId());
-                            log.debug("cell value factory: value={}", modelValue);
+                            log.debug("cell value factory: value={} columnId={}, model={}", modelValue, column.getId(), btr.getModel());
                             return new ReadOnlyObjectWrapper<>(modelValue);
                         }
                     });
