@@ -41,11 +41,11 @@ public class BackgroundLoadingTask<T> {
         this(backgroundLoading, node, "Loading...");
     }
 
-    public BackgroundLoadingTask(BackgroundLoading<T> backgroundLoading, Node node, String message) {
-        this(backgroundLoading, node, message, null);
+    public BackgroundLoadingTask(BackgroundLoading<T> backgroundLoading, Node node, String title) {
+        this(backgroundLoading, node, title, null);
     }
 
-    public BackgroundLoadingTask(BackgroundLoading<T> backgroundLoading, Node node, String message, String title) {
+    public BackgroundLoadingTask(BackgroundLoading<T> backgroundLoading, Node node, String title, String message) {
         this.backgroundLoading = backgroundLoading;
         this.node = node;
         this.message = message;
