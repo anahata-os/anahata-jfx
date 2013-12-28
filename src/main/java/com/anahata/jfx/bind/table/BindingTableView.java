@@ -75,6 +75,8 @@ public class BindingTableView implements BindForm {
 
     private final Map<Binding, View> bindingViews = new HashMap<>();
     
+    private final BooleanProperty readOnly = new SimpleBooleanProperty();
+    
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -93,6 +95,7 @@ public class BindingTableView implements BindForm {
                 BindingTableRow tableRow = Cdi.get(BindingTableView.this.tableRowClass);
                 tableRow.setBindingTableView(BindingTableView.this);
                 tableRow.setParentBindForm(BindingTableView.this);
+                tableRow.readOnlyProperty().bind(readOnly);
                 addTableRow(tableRow);
                 return tableRow;
             }
@@ -332,6 +335,19 @@ public class BindingTableView implements BindForm {
     }
 
     //== public methods ===============================================================================================
+    
+    public boolean isReadOnly() {
+        return readOnly.get();
+    }
+    
+    public void setReadOnly(boolean readOnly) {
+        this.readOnly.set(readOnly);
+    }
+    
+    public BooleanProperty readOnlyProperty() {
+        return readOnly;
+    }
+    
     public ObjectProperty userDataProperty() {
         return userData;
     }

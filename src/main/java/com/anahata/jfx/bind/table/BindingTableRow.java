@@ -84,6 +84,8 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @BindModel(autoBind = false)
     private final ObjectProperty<T> model = new SimpleObjectProperty<>();
     
+    private final BooleanProperty readOnly = new SimpleBooleanProperty();
+    
     //== initialization ===============================================================================================
     
     @PostConstruct
@@ -120,6 +122,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     columnFields.put(column.id(), path);
                     log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
                     columnIds.put(column.id(), bind);
+                }
+                
+                // Bind the disabled property to the read only property.
+                
+                if (target instanceof Node) {
+                    Node node = (Node)target;
+                    node.disableProperty().bind(readOnly);
                 }
             }
         }
@@ -337,6 +346,18 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return modelProperty().getValue();
     }
 
+    public boolean isReadOnly() {
+        return readOnly.get();
+    }
+    
+    public void setReadOnly(boolean readOnly) {
+        this.readOnly.set(readOnly);
+    }
+    
+    public BooleanProperty readOnlyProperty() {
+        return readOnly;
+    }
+    
     //== package methods ==============================================================================================
     
     /**
