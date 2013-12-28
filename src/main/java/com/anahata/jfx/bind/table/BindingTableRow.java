@@ -315,7 +315,14 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             Object value = target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
             
             if (value != null) {
-                final Converter converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, bind.converter());
+                Converter converter;
+
+                try {
+                    converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, bind.converter());
+                } catch (Exception e) {
+                    // Try an inner class.
+                    converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, bind.converter(), this);
+                }
                 
                 if (converter != null) {
                     value = converter.getAsNodeModelValue(null, value);
