@@ -385,8 +385,13 @@ public class Binding {
     }
 
     void validate(boolean publishError) {
-        if (targetBean.getValue() == null || block) {
-            log.debug("Validate: {}.{} Exiting due to null value or blocked", beanClass.getSimpleName(), propertyName);
+        if (block) {
+            log.debug("Validate: {}.{} Exiting due to blocked", beanClass.getSimpleName(), propertyName);
+            return;
+        }
+
+        if (targetBean.getValue() == null) {
+            log.debug("Validate: {}.{} Exiting due to null targetBean value", beanClass.getSimpleName(), propertyName);
             return;
         }
 
