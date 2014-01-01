@@ -16,6 +16,7 @@ import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.Event;
 import javafx.event.EventHandler;
@@ -117,11 +118,14 @@ public class Binder implements BindForm {
      *
      * @param controller The controller. Required.
      */
+    @SuppressWarnings("unchecked")
     public void init(Object controller) {
         Validate.notNull(controller);
         log.debug("init: ENTRY controller={}", controller.getClass().getSimpleName());
         this.controller = controller;
         controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
+        ObservableValue<? extends Boolean> readOnly = null;
+        final List<Node> readOnlyNodes = new ArrayList<>();
 
         for (final Field field : controllerFields) {
             BindModel bindModel = field.getAnnotation(BindModel.class);
@@ -148,6 +152,30 @@ public class Binder implements BindForm {
                         "A @BindView has already been defined, use @BindSubView for child views; node={}", pane);
                 log.debug("Registering view with pane: {}", pane);
                 view = new View(pane);
+            }
+            
+            BindReadOnly bindReadOnly = field.getAnnotation(BindReadOnly.class);
+            
+            if (bindReadOnly != null) {
+                Validate.validState(Node.class.isAssignableFrom(field.getType()),
+                        "@BindReadOnly field %s is not a Node", field.getName());
+                Node node = ReflectionUtils.readField(controller, Node.class, field);
+                Validate.validState(node != null, "@BindReadOnly field %s is null", field.getName());
+                readOnlyNodes.add(node);
+            }
+            
+            BindReadOnlyModel bindReadOnlyModel = field.getAnnotation(BindReadOnlyModel.class);
+            
+            if (bindReadOnlyModel != null) {
+                Validate.validState(ObservableValue.class.isAssignableFrom(field.getType()),
+                        "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
+                Class[] genericArgs = ReflectionUtils.getGenericArgs(field);
+                Validate.validState(genericArgs != null && genericArgs.length == 1
+                        && Boolean.class.isAssignableFrom(genericArgs[0]),
+                        "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
+                Validate.validState(readOnly == null,
+                        "A @BindReadOnlyModel has been defined twice, second one is for field %s", field.getName());
+                readOnly = ReflectionUtils.readField(controller, ObservableValue.class, field);
             }
         }
 
@@ -320,6 +348,11 @@ public class Binder implements BindForm {
                 View subView = new View(pane);
                 subViews.put(pane, subView);
             }
+        }
+        
+        // Set up read only node processing.
+        
+        if (readOnly != null) {
         }
         
         log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());
