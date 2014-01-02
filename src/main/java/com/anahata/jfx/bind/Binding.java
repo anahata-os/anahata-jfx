@@ -709,12 +709,14 @@ public class Binding {
                 }
             }
 
-            // Domain model validation.
-
             final Object value = prepareModelValue(newValue);
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
-            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, value);
+            
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, value)) {
+                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+            }
+            
             validate(true);
             block = true;
             binder.setFormModified(Binding.this);
@@ -779,7 +781,11 @@ public class Binding {
             @SuppressWarnings("unchecked")
             final List list = new ArrayList(change.getList());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
-            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, list);
+            
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, list)) {
+                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+            }
+            
             validate(true);
             binder.setFormModified(Binding.this);
         }
@@ -795,7 +801,11 @@ public class Binding {
             @SuppressWarnings("unchecked")
             final Set set = new HashSet(change.getSet());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
-            AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, set);
+            
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, set)) {
+                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+            }
+            
             validate(true);
             binder.setFormModified(Binding.this);
         }
