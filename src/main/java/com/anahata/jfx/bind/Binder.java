@@ -5,8 +5,10 @@ import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
 import com.anahata.jfx.bind.table.BindTable;
 import com.anahata.jfx.bind.table.BindingTableView;
+import com.anahata.jfx.bind.table.BindingTableViewUtils;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
+import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.jfx.message.JfxMessages;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.reflect.ReflectionUtils;
@@ -21,6 +23,7 @@ import javafx.collections.FXCollections;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseEvent;
@@ -47,7 +50,10 @@ public class Binder implements BindForm {
 
     @Inject
     private Validator validator;
-
+    
+    @Inject
+    private JavaFXConfig config;
+    
     @Getter
     private Object controller;
 
@@ -125,7 +131,9 @@ public class Binder implements BindForm {
         this.controller = controller;
         controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
         ObservableValue<? extends Boolean> readOnly = null;
+        Parent readOnlyParent = null;
         final List<Node> readOnlyNodes = new ArrayList<>();
+        final List<TableView> readOnlyTables = new ArrayList<>();
 
         for (final Field field : controllerFields) {
             BindModel bindModel = field.getAnnotation(BindModel.class);
@@ -161,7 +169,12 @@ public class Binder implements BindForm {
                         "@BindReadOnly field %s is not a Node", field.getName());
                 Node node = ReflectionUtils.readField(controller, Node.class, field);
                 Validate.validState(node != null, "@BindReadOnly field %s is null", field.getName());
-                readOnlyNodes.add(node);
+                
+                if (TableView.class.isAssignableFrom(field.getType())) {
+                    readOnlyTables.add((TableView)node);
+                } else {
+                    readOnlyNodes.add(node);
+                }
             }
             
             BindReadOnlyModel bindReadOnlyModel = field.getAnnotation(BindReadOnlyModel.class);
@@ -169,13 +182,19 @@ public class Binder implements BindForm {
             if (bindReadOnlyModel != null) {
                 Validate.validState(ObservableValue.class.isAssignableFrom(field.getType()),
                         "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
-                Class[] genericArgs = ReflectionUtils.getGenericArgs(field);
-                Validate.validState(genericArgs != null && genericArgs.length == 1
-                        && Boolean.class.isAssignableFrom(genericArgs[0]),
-                        "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
                 Validate.validState(readOnly == null,
                         "A @BindReadOnlyModel has been defined twice, second one is for field %s", field.getName());
                 readOnly = ReflectionUtils.readField(controller, ObservableValue.class, field);
+            }
+            
+            BindReadOnlyParent bindReadOnlyParent = field.getAnnotation(BindReadOnlyParent.class);
+            
+            if (bindReadOnlyParent != null) {
+                Validate.validState(Parent.class.isAssignableFrom(field.getType()),
+                        "@BindReadOnlyParent field %s is not a Parent", field.getName());
+                Validate.validState(readOnlyParent == null,
+                        "A @BindReadOnlyParent has been defined twice, second one is for field %s", field.getName());
+                readOnlyParent = ReflectionUtils.readField(controller, Parent.class, field);
             }
         }
 
@@ -353,6 +372,12 @@ public class Binder implements BindForm {
         // Set up read only node processing.
         
         if (readOnly != null) {
+            log.debug("init: Have a read only model, processing read only nodes");
+            Validate.validState(readOnlyParent != null,
+                    "A @BindReadOnlyModel was defined with a @BindReadOnlyParent. The parent must be defined as the readonly.css stylesheet is dynamically attached to this.");
+            JfxUtils.bindStylesheet(readOnlyParent, readOnly, config.getReadOnlyCssPath());
+            JfxUtils.bindDisabled(readOnly, readOnlyNodes);
+            BindingTableViewUtils.bindReadOnly(readOnly, readOnlyTables);
         }
         
         log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());

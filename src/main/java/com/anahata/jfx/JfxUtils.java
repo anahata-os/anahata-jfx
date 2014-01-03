@@ -353,13 +353,31 @@ public class JfxUtils {
      * Binds the disableProperty() of a list of nodes.
      *
      * @param ov    The ObservableValue. Required.
-     * @param nodes The node. Required.
+     * @param nodes The nodes. Required.
      * @throws NullPointerException If any arg is null.
      */
     public static void bindDisabled(ObservableValue<? extends Boolean> ov, Node... nodes) {
         Validate.notNull(ov);
         Validate.notNull(nodes);
         Validate.notEmpty(nodes);
+        
+        for (Node node : nodes) {
+            node.disableProperty().bind(ov);
+        }
+    }
+
+    /**
+     * Binds the disableProperty() of a list of nodes.
+     *
+     * @param ov    The ObservableValue. Required.
+     * @param nodes The nodes. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void bindDisabled(ObservableValue<? extends Boolean> ov, List<Node> nodes) {
+        Validate.notNull(ov);
+        Validate.notNull(nodes);
+        Validate.notEmpty(nodes);
+        
         for (Node node : nodes) {
             node.disableProperty().bind(ov);
         }
