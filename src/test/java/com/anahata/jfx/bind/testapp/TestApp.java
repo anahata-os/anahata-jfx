@@ -27,6 +27,7 @@ public class TestApp extends Application {
         TestProperties.getProps().setProperty("anahatajfx.message.growl.fadeout.millis", "100");
         TestProperties.getProps().setProperty("anahatajfx.message.growl.pause.millis", "100");
         TestProperties.getProps().setProperty("anahatajfx.icon.delete", "delete.png");
+        TestProperties.getProps().setProperty("anahatajfx.css.readonly", "readonly.css");
         
         stage.setWidth(1000);
         stage.setHeight(800);
