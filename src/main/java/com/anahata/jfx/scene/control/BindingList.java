@@ -338,7 +338,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     //== private methods ==============================================================================================
     
     @SuppressWarnings("unchecked")
-    private List<C> getChildItems() {
+    public List<C> getChildItems() {
         List<?> childItems = getChildren();
         return (List<C>)childItems;
     }
