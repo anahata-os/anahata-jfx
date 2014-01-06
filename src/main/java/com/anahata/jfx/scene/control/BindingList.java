@@ -38,17 +38,17 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Setter
     private BindForm parentBindForm;
     
-    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+    private final BooleanProperty formValid = new SimpleBooleanProperty(true);
 
-    private BooleanProperty formModified = new SimpleBooleanProperty(false);
+    private final BooleanProperty formModified = new SimpleBooleanProperty(false);
 
     private BooleanArrayBinding childValid = new BooleanArrayBinding(BindingMode.AND);
 
     private BooleanArrayBinding childModified = new BooleanArrayBinding(BindingMode.OR);
 
-    private SimpleListProperty<M> items;
+    private final SimpleListProperty<M> items;
 
-    private BooleanProperty showDeleted = new SimpleBooleanProperty(false);
+    private final BooleanProperty showDeleted = new SimpleBooleanProperty(false);
     
     @Getter
     @Setter
@@ -56,7 +56,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
     
-    private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
+    private final BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
     private Set<Object> excludes = Collections.emptySet();
     
@@ -67,7 +67,9 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     /** The view which defines the base pane to overlay error messages onto. */
     private View view;
     
-    private Map<Binding, View> bindingViews = new HashMap<>();
+    private final Map<Binding, View> bindingViews = new HashMap<>();
+    
+    private boolean block = false;
     
     //== constructor ==================================================================================================
     
@@ -78,6 +80,10 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         items.addListener(new DeltaListChangeListener<M>() {
             @Override
             public void onChanged(List<M> added, List<M> removed, List<M> updated) {
+                if (block) {
+                    return;
+                }
+                
                 // Remove first.
                 
                 for (M item : removed) {
@@ -113,7 +119,25 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         items.add(model);
         return model;
     }
-
+    
+    /**
+     * Remove all values from the UI side.
+     */
+    public void clear() {
+        block = true;
+        boolean parentBlock = getParentBinding().getBinder().isBlock();
+        getParentBinding().getBinder().setBlock(true);
+        
+        for (C control : getChildItems()) {
+            unbind(control);
+        }
+        
+        getChildren().clear();
+        rebind();
+        block = false;
+        getParentBinding().getBinder().setBlock(parentBlock);
+    }
+    
     //== BindForm =====================================================================================================
     
     @Override
