@@ -1,0 +1,7 @@
+<#if licenseFirst??>
+${licenseFirst}
+</#if>
+${licensePrefix} Copyright © - 2013 Anahata Technologies.
+<#if licenseLast??>
+${licenseLast}
+</#if>
