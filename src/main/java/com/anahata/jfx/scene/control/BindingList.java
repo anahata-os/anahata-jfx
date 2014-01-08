@@ -45,7 +45,8 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private BooleanArrayBinding childValid = new BooleanArrayBinding(BindingMode.AND);
 
     private BooleanArrayBinding childModified = new BooleanArrayBinding(BindingMode.OR);
-
+    
+    @Getter
     private final SimpleListProperty<M> items;
 
     private final BooleanProperty showDeleted = new SimpleBooleanProperty(false);
@@ -69,6 +70,8 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     private final Map<Binding, View> bindingViews = new HashMap<>();
     
+    @Getter
+    @Setter
     private boolean block = false;
     
     //== constructor ==================================================================================================
