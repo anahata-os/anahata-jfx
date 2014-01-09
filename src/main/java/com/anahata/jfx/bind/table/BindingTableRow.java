@@ -101,11 +101,20 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             BindTableColumn column = field.getAnnotation(BindTableColumn.class);
 
             if (column != null) {
-                Validate.validState(StringUtils.isNotBlank(column.id()),
-                        "An id must be provided for @BindTableColumn for field %s on object %s",
-                        field.getName(), getClass().getName());
+//                Validate.validState(StringUtils.isNotBlank(column.id()),
+//                        "An id must be provided for @BindTableColumn for field %s on object %s",
+//                        field.getName(), getClass().getName());
+                String id = column.id();
+                
+                if (StringUtils.isEmpty(id)) {
+                    log.debug("@BindTableColumn annotation without id on {}.{}"
+                            + " field name will be used as column id", 
+                            getClass().getName(), field.getName());
+                    id = field.getName();
+                }
+                
                 Object target = ReflectionUtils.readField(this, Object.class, field);
-                targets.put(column.id(), target);
+                targets.put(id, target);
 
                 // Obtain binding information to work out model field to fetch.
 
@@ -119,9 +128,9 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     }
 
                     final String path = MetaModelUtils.getNestedPropertyName(mmFields);
-                    columnFields.put(column.id(), path);
+                    columnFields.put(id, path);
                     log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
-                    columnIds.put(column.id(), bind);
+                    columnIds.put(id, bind);
                 }
                 
                 // Bind the disabled property to the read only property.

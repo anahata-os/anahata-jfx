@@ -14,7 +14,8 @@ import static java.lang.annotation.RetentionPolicy.*;
 @Retention(RUNTIME)
 public @interface BindTableColumn {
     /**
-     * @return The id of the TableColumn to map to. Required.
+     * @return The id of the TableColumn to map to. Optional. If not present the field name 
+     * will be assumed as the id of the TableColumn.
      */
-    String id();
+    String id() default "";
 }
