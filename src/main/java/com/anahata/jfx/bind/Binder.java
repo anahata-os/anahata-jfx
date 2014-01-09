@@ -76,7 +76,7 @@ public class Binder implements BindForm {
     private final BooleanProperty globalValid = new SimpleBooleanProperty(true);
 
     private final BooleanProperty formModified = new SimpleBooleanProperty(false);
-
+    
     private final BooleanProperty thisFormModified = new SimpleBooleanProperty(false);
 
     private final SetProperty<String> invalidProperties = new SimpleSetProperty<>(FXCollections.observableSet(
@@ -657,6 +657,14 @@ public class Binder implements BindForm {
         for (BindForm bindForm : bindForms) {
             bindForm.resetFormModified();
         }
+    }
+    
+    public boolean isThisFormModified() {
+        return thisFormModified.get();
+    }
+    
+    public void setThisFormModified(boolean modified) {
+        thisFormModified.set(modified);
     }
     
     public void addBindForm(BindForm bindForm) {

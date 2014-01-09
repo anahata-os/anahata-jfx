@@ -93,6 +93,7 @@ public class Binding {
 
     private BooleanProperty valid = new SimpleBooleanProperty(true);
 
+    @Getter
     private Binder binder;
 
     private boolean observableList;
