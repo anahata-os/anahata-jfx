@@ -4,7 +4,6 @@ import com.anahata.jfx.bind.*;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
-import com.anahata.jfx.scene.control.ControlTableCellFactory;
 import com.anahata.util.cdi.Cdi;
 import java.util.*;
 import javafx.beans.InvalidationListener;
@@ -12,6 +11,7 @@ import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellDataFeatures;
 import javafx.scene.control.TableRow;
@@ -117,11 +117,29 @@ public class BindingTableView implements BindForm {
 
                 if (target != null) {
                     if (target instanceof Node) {
-                        column.setCellFactory(new ControlTableCellFactory() {
+                        column.setCellFactory(new Callback<TableColumn, TableCell>() {
                             @Override
-                            public Node getGraphic(TableRow tableRow) {
-                                BindingTableRow bindingTableRow = (BindingTableRow)tableRow;
-                                return (Node)bindingTableRow.getTarget(column.getId());
+                            public TableCell call(TableColumn tc) {
+                                return new TableCell() {
+                                    @Override
+                                    protected void updateItem(Object item, boolean empty) {
+                                        super.updateItem(item, empty);
+                                        final TableRow row = super.getTableRow();
+                                        Node graphic = null;
+
+                                        if (row != null && row.getItem() != null) {
+                                            BindingTableRow bindingTableRow = (BindingTableRow)row;
+                                            graphic = (Node)bindingTableRow.getTarget(column.getId());
+                                            String styleClass = bindingTableRow.getStyleClass(column.getId());
+                                            
+                                            if (styleClass != null) {
+                                                getStyleClass().add(styleClass);
+                                            }
+                                        }
+
+                                        setGraphic(graphic);
+                                    }
+                                };
                             }
                         });
                     }

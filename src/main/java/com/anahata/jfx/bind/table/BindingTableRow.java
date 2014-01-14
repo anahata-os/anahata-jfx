@@ -72,7 +72,10 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * Keep track of the valid status of each validation group, as we have other criteria.
      */
     private final Map<Class<?>, BooleanProperty> valids = new HashMap<>();
-
+    
+    /** Map column id's to style classes. */
+    private final Map<String, String> styleClasses = new HashMap<>();
+    
     /**
      * The parent BindingTableView.
      */
@@ -101,9 +104,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             BindTableColumn column = field.getAnnotation(BindTableColumn.class);
 
             if (column != null) {
-//                Validate.validState(StringUtils.isNotBlank(column.id()),
-//                        "An id must be provided for @BindTableColumn for field %s on object %s",
-//                        field.getName(), getClass().getName());
                 String id = column.id();
                 
                 if (StringUtils.isEmpty(id)) {
@@ -138,6 +138,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 if (target instanceof Node) {
                     Node node = (Node)target;
                     node.disableProperty().bind(readOnly);
+                }
+                
+                // Map a style class.
+                
+                if (!StringUtils.isBlank(column.styleClass())) {
+                    styleClasses.put(id, column.styleClass());
                 }
             }
         }
@@ -304,7 +310,17 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public final Object getTarget(String columnId) {
         return targets.get(columnId);
     }
-
+    
+    /**
+     * Get the style class set for the column id, to be applied to the cell.
+     * 
+     * @param columnId The column id.
+     * @return The style class, or null if not set.
+     */
+    public final String getStyleClass(String columnId) {
+        return styleClasses.get(columnId);
+    }
+    
     /**
      * Get a model value of a given model for a column id.
      *

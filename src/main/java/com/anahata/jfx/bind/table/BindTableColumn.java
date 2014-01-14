@@ -18,4 +18,9 @@ public @interface BindTableColumn {
      * will be assumed as the id of the TableColumn.
      */
     String id() default "";
+    
+    /**
+     * @return The style class for styling the cell. Optional.
+     */
+    String styleClass() default "";
 }
