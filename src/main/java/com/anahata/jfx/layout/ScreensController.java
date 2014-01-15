@@ -16,11 +16,13 @@ import javafx.stage.Stage;
 import lombok.AllArgsConstructor;
 import lombok.Delegate;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public class ScreensController extends StackPane {
     /**
      * A list of all managed screens indexed by screen name.
@@ -39,11 +41,13 @@ public class ScreensController extends StackPane {
     public ScreensController() {
         super();
         navigator = Cdi.get(Navigator.class);
+        log.debug("screenController navigator= " + navigator);
     }
 
     public ScreensController(ScreensController source) {
         super();
         navigator = Cdi.get(Navigator.class);
+        log.debug("screenController navigator= " + navigator);
         for (Map.Entry<String, ScreenInfo> entry : source.screens.entrySet()) {
             ScreenInfo clone = entry.getValue().clone(this);
             screens.put(entry.getKey(), clone);

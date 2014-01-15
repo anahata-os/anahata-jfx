@@ -13,7 +13,7 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-//@ApplicationScoped
+@ApplicationScoped
 @Slf4j
 public class Navigator implements Serializable {
     private Set<NavigationConfirmation> confirmations = new HashSet<>();
