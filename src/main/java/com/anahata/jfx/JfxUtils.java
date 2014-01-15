@@ -34,6 +34,7 @@ import javafx.stage.Window;
 import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -334,7 +335,20 @@ public class JfxUtils {
         node.visibleProperty().bind(ov);
         node.managedProperty().bind(node.visibleProperty());
     }
-
+    
+    /**
+     * Directly set a list of nodes display status.
+     * 
+     * @param displayed Set to true to display, false to hide (collapses other nodes).
+     * @param nodes     The Nodes.
+     */
+    public static void setDisplayed(boolean displayed, @NonNull Node... nodes) {
+        for (Node node : nodes) {
+            node.setVisible(displayed);
+            node.managedProperty().bind(node.visibleProperty());
+        }
+    }
+    
     /**
      * Bind a a list of node's display status - which is defined as it's visibility that will make other nodes collapse
      * around it if it's hidden - to the given boolean observable.
