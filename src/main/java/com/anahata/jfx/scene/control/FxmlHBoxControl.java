@@ -9,6 +9,7 @@ import com.anahata.jfx.bind.View;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.Set;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -34,6 +35,18 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
      * @param controllerClass The controller class.
      */
     protected FxmlHBoxControl(String fxml, Class<T> controllerClass) {
+        this(fxml, controllerClass, null);
+    }
+    
+    /**
+     * Constructor.
+     * 
+     * @param fxml            The FXML to load.
+     * @param controllerClass The controller class.
+     * @param resources       The resource bundle.
+     */
+    protected FxmlHBoxControl(String fxml, Class<T> controllerClass, ResourceBundle resources) {
+        super();
         FXMLLoader loader = JfxUtils.loader(fxml);
         loader.setRoot(this);
         controller = Cdi.get(controllerClass);

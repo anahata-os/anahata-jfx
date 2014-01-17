@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
@@ -59,13 +60,28 @@ public class JfxUtils {
      * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader loader(String path) {
+        return(loader(path, null));
+    }
+    
+    /**
+     * Creates a CDI enabled FXMLLoader.
+     *
+     * @param path      The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is
+     *                  not required).
+     * @param resources The resource bundle.
+     * @return The loader.
+     * @throws NullPointerException     If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException         If the loading fails.
+     */
+    public static FXMLLoader loader(String path, ResourceBundle resources) {
         Validate.notNull(path, "The path is required");
         Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
         final String fullPath = PATH_PREFIX + path;
         URL url = JfxUtils.class.getResource(fullPath);
         Validate.notNull(url, "Could not locate fxml with path %s", fullPath);
         log.debug("loading from URL {} ", url);
-        FXMLLoader loader = new FXMLLoader(url);
+        FXMLLoader loader = new FXMLLoader(url, resources);
         loader.setControllerFactory(CdiControllerFactory.INSTANCE);
         return loader;
     }
