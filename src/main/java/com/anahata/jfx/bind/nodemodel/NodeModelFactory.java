@@ -1,6 +1,6 @@
 package com.anahata.jfx.bind.nodemodel;
 
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+import com.anahata.jfx.scene.control.AutoCompleteComboBoxOld;
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.cdi.Cdi;
 import java.util.HashMap;
@@ -38,7 +38,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
-        DEFAULT_MODELS.put(AutoCompleteComboBox.class, AutoCompleteComboBoxNodeModel.class);
+        DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModel.class);
     }
 
     /**
