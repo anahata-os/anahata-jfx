@@ -1,15 +1,19 @@
 package com.anahata.jfx.bind.testapp;
 
 import com.anahata.jfx.JfxUtils;
+import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.test.TestProperties;
 import com.anahata.util.cdi.Cdi;
 import javafx.application.Application;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import static com.anahata.jfx.test.TestJfxUtils.*;
@@ -36,6 +40,7 @@ public class TestApp extends Application {
         tab(tabPane, "Disabled Processing", createDisabledTab());
         tab(tabPane, "Validation", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
+        tab(tabPane, "AutoCompleteComboBox", createComboTab());
         
         Scene scene = new Scene(tabPane);
         stage.setScene(scene);
@@ -122,6 +127,21 @@ public class TestApp extends Application {
     private VBox createValidationTab() {
         PersonController controller = Cdi.get(PersonController.class);
         return controller.getVbox();
+    }
+    
+    private Pane createComboTab() {
+        String[] items = new String[]{
+            "auto",
+            "test",
+            "combo"
+        };
+        
+        AutoCompleteComboBox<String> combo = new AutoCompleteComboBox<>();
+        combo.setItems(FXCollections.<String>observableArrayList(items));
+        //
+        StackPane sp = new StackPane();
+        sp.getChildren().add(combo);
+        return sp;
     }
     
     public static void main(String[] args) {

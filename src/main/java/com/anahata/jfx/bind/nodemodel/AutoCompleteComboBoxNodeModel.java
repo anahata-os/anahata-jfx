@@ -1,6 +1,6 @@
 package com.anahata.jfx.bind.nodemodel;
 
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+import com.anahata.jfx.scene.control.AutoCompleteComboBoxOld;
 import javafx.beans.property.ObjectProperty;
 import javax.inject.Singleton;
 
@@ -10,9 +10,9 @@ import javax.inject.Singleton;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Singleton
-public class AutoCompleteComboBoxNodeModel implements NodeModel<AutoCompleteComboBox, ObjectProperty> {
+public class AutoCompleteComboBoxNodeModel implements NodeModel<AutoCompleteComboBoxOld, ObjectProperty> {
     @Override
-    public ObjectProperty getNodeModelValueProperty(AutoCompleteComboBox node) {
+    public ObjectProperty getNodeModelValueProperty(AutoCompleteComboBoxOld node) {
         return node.valueProperty();
     }
 }
