@@ -53,6 +53,10 @@ public class BackgroundLoadingTask<T> {
     }
 
     public void loadInBackground() {
+        loadInBackground(true);
+    }
+
+    public void loadInBackground(boolean disableNodeWhileRunning) {
 
         if (task != null) {
             task.cancel();
@@ -86,7 +90,9 @@ public class BackgroundLoadingTask<T> {
 //                }
 //            }
         };
-        node.disableProperty().bind(task.stateProperty().isNotEqualTo(State.SUCCEEDED));
+        if (disableNodeWhileRunning) {
+            node.disableProperty().bind(task.stateProperty().isNotEqualTo(State.SUCCEEDED));
+        }
         task.launch();
     }
 }
