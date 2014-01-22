@@ -4,12 +4,17 @@
 package com.anahata.jfx.scene.control;
 
 import com.anahata.jfx.internal.scene.control.skin.AutoCompleteComboBoxSkin;
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.ComboBoxBase;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.SingleSelectionModel;
+import javafx.util.Callback;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -28,14 +33,16 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
 
     public AutoCompleteComboBox(ObservableList<T> items) {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
+        setItems(items);
 
     }
 
     // == PROPERTIES ===========================================================================
+    // == ITEMS
     private final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<ObservableList<T>>(this, "items") {
         @Override protected void invalidated() {
             // update items in skin (listView)
-            if (getSkin() != null) {
+            if (getSkin() instanceof AutoCompleteComboBoxSkin) {
                 AutoCompleteComboBoxSkin skin = (AutoCompleteComboBoxSkin)getSkin();
                 skin.updateItems();
             }
@@ -52,6 +59,38 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
 
     public ObjectProperty<ObservableList<T>> itemsProperty() {
         return items;
+    }
+
+    // == CELL FACTORY
+    private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory
+            = new SimpleObjectProperty<>(this, "cellFactory");
+
+    public final void setCellFactory(Callback<ListView<T>, ListCell<T>> value) {
+        cellFactoryProperty().set(value);
+    }
+
+    public final Callback<ListView<T>, ListCell<T>> getCellFactory() {
+        return cellFactoryProperty().get();
+    }
+
+    public ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactoryProperty() {
+        return cellFactory;
+    }
+
+    // == VISIBLE ROW COUNT
+    private final IntegerProperty visibleRowCount
+            = new SimpleIntegerProperty(this, "visibleRowCount", 10);
+
+    public final void setVisibleRowCount(int value) {
+        visibleRowCount.set(value);
+    }
+
+    public final int getVisibleRowCount() {
+        return visibleRowCount.get();
+    }
+
+    public final IntegerProperty visibleRowCountProperty() {
+        return visibleRowCount;
     }
 
     // == HELPERS ==============================================================================

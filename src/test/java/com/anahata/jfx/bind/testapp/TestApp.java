@@ -32,80 +32,77 @@ public class TestApp extends Application {
         TestProperties.getProps().setProperty("anahatajfx.message.growl.pause.millis", "100");
         TestProperties.getProps().setProperty("anahatajfx.icon.delete", "delete.png");
         TestProperties.getProps().setProperty("anahatajfx.css.readonly", "readonly.css");
-        
+
         stage.setWidth(1000);
         stage.setHeight(800);
-        
+
         TabPane tabPane = new TabPane();
         tab(tabPane, "Disabled Processing", createDisabledTab());
         tab(tabPane, "Validation", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
         tab(tabPane, "AutoCompleteComboBox", createComboTab());
-        
+
         Scene scene = new Scene(tabPane);
         stage.setScene(scene);
         stage.show();
     }
-    
+
     private VBox createDisabledTab() {
         VBox vbox = new VBox(8);
         vbox.setPadding(new Insets(8, 8, 8, 8));
-        
+
         // Actions
-        
         HBox actions = new HBox(8);
-        
+
         ToggleButton enabled = new ToggleButton("Enabled");
         enabled.setSelected(true);
         actions.getChildren().add(enabled);
-        
+
         ToggleButton readOnlyCss = new ToggleButton("Read Only CSS");
         actions.getChildren().add(readOnlyCss);
-        
+
         ToggleButton readOnly = new ToggleButton("Read Only");
         actions.getChildren().add(readOnly);
-        
+
         ToggleButton disableText = new ToggleButton("Disable Text");
         actions.getChildren().add(disableText);
-        
+
         vbox.getChildren().add(actions);
-        
+
         // Controls
-        
         HBox controls = new HBox(8);
-        
+
         final Button button = new Button("Button");
         controls.getChildren().add(button);
-        
+
         final Hyperlink hyperlink = new Hyperlink("Test Link");
         controls.getChildren().add(hyperlink);
-        
+
         final Label label = new Label("Label:");
         controls.getChildren().add(label);
-        
+
         final TextField textField = new TextField("Some text");
         controls.getChildren().add(textField);
-        
+
         final ComboBox<String> comboBox = new ComboBox<>();
         comboBox.getItems().add("First");
         comboBox.getItems().add("Second");
         comboBox.setValue("First");
         controls.getChildren().add(comboBox);
-        
+
         final ChoiceBox<String> choiceBox = new ChoiceBox<>();
         choiceBox.getItems().add("First");
         choiceBox.getItems().add("Second");
         choiceBox.setValue("First");
         controls.getChildren().add(choiceBox);
-        
+
         vbox.getChildren().add(controls);
-        
+
         // Other
-        
         controls.disableProperty().bind(enabled.selectedProperty().not());
         JfxUtils.bindStylesheet(vbox, readOnlyCss.selectedProperty(), "/css/readonly.css");
         textField.disableProperty().bind(disableText.selectedProperty());
-        
+
         readOnly.selectedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, Boolean t, Boolean t1) {
@@ -120,22 +117,31 @@ public class TestApp extends Application {
                 }
             }
         });
-        
+
         return vbox;
     }
-    
+
     private VBox createValidationTab() {
         PersonController controller = Cdi.get(PersonController.class);
         return controller.getVbox();
     }
-    
+
     private Pane createComboTab() {
         String[] items = new String[]{
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
             "auto",
             "test",
-            "combo"
-        };
-        
+            "combo",};
+
         AutoCompleteComboBox<String> combo = new AutoCompleteComboBox<>();
         combo.setItems(FXCollections.<String>observableArrayList(items));
         //
@@ -143,7 +149,7 @@ public class TestApp extends Application {
         sp.getChildren().add(combo);
         return sp;
     }
-    
+
     public static void main(String[] args) {
         launch(args);
     }
