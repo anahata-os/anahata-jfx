@@ -60,9 +60,9 @@ public class JfxUtils {
      * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader loader(String path) {
-        return(loader(path, null));
+        return (loader(path, null));
     }
-    
+
     /**
      * Creates a CDI enabled FXMLLoader.
      *
@@ -351,10 +351,10 @@ public class JfxUtils {
         node.visibleProperty().bind(ov);
         node.managedProperty().bind(node.visibleProperty());
     }
-    
+
     /**
      * Directly set a list of nodes display status.
-     * 
+     *
      * @param displayed Set to true to display, false to hide (collapses other nodes).
      * @param nodes     The Nodes.
      */
@@ -364,7 +364,7 @@ public class JfxUtils {
             node.managedProperty().bind(node.visibleProperty());
         }
     }
-    
+
     /**
      * Bind a a list of node's display status - which is defined as it's visibility that will make other nodes collapse
      * around it if it's hidden - to the given boolean observable.
@@ -390,7 +390,7 @@ public class JfxUtils {
         Validate.notNull(ov);
         Validate.notNull(nodes);
         Validate.notEmpty(nodes);
-        
+
         for (Node node : nodes) {
             node.disableProperty().bind(ov);
         }
@@ -407,7 +407,7 @@ public class JfxUtils {
         Validate.notNull(ov);
         Validate.notNull(nodes);
         Validate.notEmpty(nodes);
-        
+
         for (Node node : nodes) {
             node.disableProperty().bind(ov);
         }
@@ -645,6 +645,17 @@ public class JfxUtils {
         }
 
         return nodes;
+    }
+
+    /**
+     * Binds the managed property of one or more javafx nodes to it's own visible property.
+     *
+     * @param nodes
+     */
+    public static void bindManagedToVisible(Node... nodes) {
+        for (Node node : nodes) {
+            node.managedProperty().bind(node.visibleProperty());
+        }
     }
 
     //== private classes ==============================================================================================
