@@ -87,6 +87,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
                     return;
                 }
                 
+                // Work out updated ourselves as the binder may not report updated entries.
+                
+                updated = new ArrayList<>(items.getValue());
+                updated.removeAll(removed);
+                
                 // Remove first.
                 
                 for (M item : removed) {
@@ -301,7 +306,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     public BooleanProperty showDeletedProperty() {
         return showDeleted;
     }
-    
+
     //== abstract methods =============================================================================================
     
     /**

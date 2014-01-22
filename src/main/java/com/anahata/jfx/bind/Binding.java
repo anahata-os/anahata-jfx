@@ -3,12 +3,14 @@ package com.anahata.jfx.bind;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.converter.ConverterFactory;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
+import com.anahata.jfx.bind.nodemodel.ManualNodeModel;
 import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.bind.nodemodel.NodeModelFactory;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessages;
 import com.anahata.jfx.validator.FieldValidator;
 import com.anahata.jfx.validator.FieldValidatorFactory;
+import com.anahata.util.collections.ListUtils;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.model.ActivatableUtils;
@@ -299,26 +301,32 @@ public class Binding {
         if (nodeIsBindForm) {
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
         }
-
+        
         if (observableList) {
-            final ObjectProperty<ObservableList> value = (ObjectProperty<ObservableList>)nodeModel.getNodeModelValueProperty(
-                    node);
-            ObservableList list = value.get();
-
-            if (list == null) {
-                list = FXCollections.observableArrayList();
-                value.set(list);
-            }
-
-            Collection coll = (Collection)modelValue;
-            
-            if (coll == null) {
-                list.clear();
+            if (nodeModel instanceof ManualNodeModel) {
+                Collection coll = (Collection)modelValue;
+                ManualNodeModel mnm = (ManualNodeModel)nodeModel;
+                mnm.setValue(node, activeOnly.get() ? ActivePredicate.list(coll) : coll);
             } else {
-                if (activeOnly.get()) {
-                    list.setAll(ActivePredicate.list(coll));
+                final ObjectProperty<ObservableList> value = (ObjectProperty<ObservableList>)nodeModel.getNodeModelValueProperty(
+                        node);
+                ObservableList list = value.get();
+
+                if (list == null) {
+                    list = FXCollections.observableArrayList();
+                    value.set(list);
+                }
+
+                List modelList = (List)modelValue;
+
+                if (modelList == null) {
+                    list.clear();
                 } else {
-                    list.setAll(coll);
+                    if (activeOnly.get()) {
+                        ListUtils.setAll(list, ActivePredicate.list(modelList));
+                    } else {
+                        ListUtils.setAll(list, modelList);
+                    }
                 }
             }
         } else if (collection) {
@@ -330,15 +338,15 @@ public class Binding {
                 value.set(list);
             }
 
-            Collection coll = (Collection)modelValue;
+            List modelList = (List)modelValue;
             
-            if (coll == null) {
+            if (modelList == null) {
                 list.clear();
             } else {
                 if (activeOnly.get()) {
-                    list.setAll(ActivePredicate.list(coll));
+                    ListUtils.setAll(list, ActivePredicate.list(modelList));
                 } else {
-                    list.setAll(coll);
+                    ListUtils.setAll(list, modelList);
                 }
             }
         } else if (set) {
