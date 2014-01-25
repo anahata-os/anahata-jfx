@@ -20,7 +20,8 @@ public class BigDecimalPercentConverter implements Converter<BigDecimal, String>
     
     @Override
     public BigDecimal getAsDomainModelValue(Object node, String nodeModelValue) {
-        return !StringUtils.isBlank(nodeModelValue) ? new BigDecimal(StringUtils.trim(nodeModelValue)) : null;
+        return !StringUtils.isBlank(nodeModelValue) ? new BigDecimal(StringUtils.trim(nodeModelValue)).divide(
+                ONE_HUNDRED) : null;
     }
 
     @Override
@@ -31,7 +32,7 @@ public class BigDecimalPercentConverter implements Converter<BigDecimal, String>
         
         FORMAT.setMinimumFractionDigits(domainModelValue.scale());
         FORMAT.setMaximumFractionDigits(domainModelValue.scale());
-        return FORMAT.format(domainModelValue.multiply(ONE_HUNDRED)) + " %";
+        return FORMAT.format(domainModelValue.multiply(ONE_HUNDRED));
     }
 
     @Override
