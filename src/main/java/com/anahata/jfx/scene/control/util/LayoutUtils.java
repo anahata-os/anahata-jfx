@@ -15,7 +15,7 @@ import static javafx.scene.control.Control.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LayoutUtils {
     /**
-     * Set the preferred, minimum and maximum widths of a control.
+     * Set the preferred, minimum and maximum width of a control.
      * 
      * @param control The control.
      * @param widths  The preferred width, with optional min / max afterwards. If min or max are omitted, they default
@@ -31,7 +31,23 @@ public class LayoutUtils {
     }
     
     /**
-     * Set the preferred, minimum and maximum widths of a region.
+     * Set the preferred, minimum and maximum height of a control.
+     * 
+     * @param control The control.
+     * @param heights The preferred height, with optional min / max afterwards. If min or max are omitted, they default
+     *                to USE_PREF_SIZE.
+     */
+    public static void setHeight(Control control, double... heights) {
+        Validate.notNull(heights);
+        Validate.isTrue(heights.length >= 1, "Require at least one height");
+        Validate.isTrue(heights.length <= 3, "Require no more than three heights");
+        control.setPrefHeight(heights[0]);
+        control.setMinHeight(heights.length >= 2 ? heights[1] : USE_PREF_SIZE);
+        control.setMaxHeight(heights.length >= 3 ? heights[2] : USE_PREF_SIZE);
+    }
+    
+    /**
+     * Set the preferred, minimum and maximum width of a region.
      * 
      * @param region  The region.
      * @param widths  The preferred width, with optional min / max afterwards. If min or max are omitted, they default

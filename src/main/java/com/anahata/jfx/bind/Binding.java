@@ -741,7 +741,7 @@ public class Binding {
     private class LostFocusListener implements ChangeListener<Boolean> {
         @Override
         public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
-            if (!isInContext()) {
+            if (!isInContext() || block || binder.isBlock()) {
                 return;
             }
 
