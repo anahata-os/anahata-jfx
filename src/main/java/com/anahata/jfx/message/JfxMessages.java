@@ -122,7 +122,11 @@ public class JfxMessages {
         idMessages.clear();
         clearAllMessagesEvent.fire(this);
     }
-
+    
+    public void clearIdMessages() {
+        idMessages.clear();
+    }
+    
     /**
      * Clear all messages for a given control.
      *
