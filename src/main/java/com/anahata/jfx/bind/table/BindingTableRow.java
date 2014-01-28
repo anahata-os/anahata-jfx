@@ -346,7 +346,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             }
             
             Object target = binder.getTargetBean(bind.id());
-            Object value = target == null ? null : AnahataPropertyUtils.getProperty(target, columnFields.get(columnId));
+            Object value = isInContext(target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(columnId)) : null;
             
             if (value != null) {
                 Converter converter;
@@ -450,5 +450,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * @param excludeNodes Nodes to exclude from binding.
      */
     protected void postBindFromModel(Object... excludeNodes) {
+    }
+    
+    //== private methods ==============================================================================================
+    
+    private boolean isInContext(Object target) {
+        return target != null && model.get() != null ? model.get().getClass().isAssignableFrom(target.getClass()) : false;
     }
 }
