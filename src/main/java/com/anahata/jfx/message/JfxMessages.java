@@ -2,6 +2,7 @@ package com.anahata.jfx.message;
 
 import com.anahata.jfx.bind.View;
 import java.util.*;
+import java.util.Map.Entry;
 import javafx.scene.Node;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Event;
@@ -124,7 +125,11 @@ public class JfxMessages {
     }
     
     public void clearIdMessages() {
-        idMessages.clear();
+        for (Entry<Node, List<JfxMessageContext>> entry : idMessages.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                clearMessageEvent.fire(new JfxMessageClearContext(entry.getKey()));
+            }
+        }
     }
     
     /**
