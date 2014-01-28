@@ -154,6 +154,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     //== BindForm =====================================================================================================
     
     @Override
+    public Binder getRootBinder() {
+        return bindingTableView.getRootBinder();
+    }
+
+    @Override
+    public void setRootBinder(Binder binder) {
+    }
+    
+    @Override
     public BindForm getParentBindForm() {
         return binder.getParentBindForm();
     }

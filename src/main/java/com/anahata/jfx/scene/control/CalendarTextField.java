@@ -29,16 +29,14 @@
 
 package com.anahata.jfx.scene.control;
 
+import com.anahata.jfx.bind.nodemodel.NodeModel;
 import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
-import javafx.beans.property.ListProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleListProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.*;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Control;
 import javafx.util.Callback;
@@ -58,8 +56,11 @@ import javafx.util.Callback;
  * 
  * @author Tom Eugelink
  */
-public class CalendarTextField extends Control {
-	// ==================================================================================================================
+public class CalendarTextField extends Control implements NodeModel<CalendarTextField, ObjectProperty> {
+    /** Indicates if the text field has focus. */
+    private final BooleanProperty textFieldFocused = new SimpleBooleanProperty(false);
+    
+    // ================================================================================================================
     // CONSTRUCTOR
 
     /**
@@ -259,4 +260,13 @@ public class CalendarTextField extends Control {
     // EVENTS
 	// ==================================================================================================================
     // BEHAVIOR
+    
+    @Override
+    public ObjectProperty getNodeModelValueProperty(CalendarTextField node) {        
+        return node.calendarProperty();
+    }
+    
+    public BooleanProperty textFieldFocusedProperty() {
+        return textFieldFocused;
+    }
 }

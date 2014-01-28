@@ -523,7 +523,31 @@ public class JfxUtils {
             }
         });
     }
-
+    
+    /**
+     * This will set focus on a node, if it exists. For text fields it will move the cursor to the end, so that the
+     * entire field is not highlighted.
+     * 
+     * @param node The node to focus to. Can be null.
+     * @param runLater Set to true to run in Platform.runLater().
+     */
+    public static void focusNicely(final Node node, boolean runLater) {
+        if (node == null) {
+            return;
+        }
+        
+        if (runLater) {
+            Platform.runLater(new Runnable() {
+                @Override
+                public void run() {
+                    focusNicelyImpl(node);
+                }
+            });
+        } else {
+            focusNicelyImpl(node);
+        }
+    }
+    
     /**
      * Set focus on a node in the next refresh cycle.
      *
@@ -670,7 +694,20 @@ public class JfxUtils {
         }
     }
     
+    //== private methods ==============================================================================================
+    
+    private static void focusNicelyImpl(Node node) {
+        node.requestFocus();
+        
+        if (node instanceof TextField) {
+            TextField textField = (TextField)node;
+            String text = textField.getText();
+            textField.positionCaret(text == null ? 0 : text.length());
+        }
+    }
+    
     //== private classes ==============================================================================================
+    
     /**
      * Simple helper class.
      *

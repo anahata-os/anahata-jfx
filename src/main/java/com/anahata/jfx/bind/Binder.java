@@ -110,7 +110,15 @@ public class Binder implements BindForm {
     private final Map<Binding, View> bindingViews = new HashMap<>();
 
     private final Map<Pane, View> subViews = new HashMap<>();
-
+    
+    @Getter
+    @Setter
+    private Binder rootBinder;
+    
+    @Getter
+    @Setter
+    private Node focusedField;
+    
     //== initialization ===============================================================================================
     
     public Binder() {
@@ -128,6 +136,7 @@ public class Binder implements BindForm {
     public void init(Object controller) {
         Validate.notNull(controller);
         log.debug("init: ENTRY controller={}", controller.getClass().getSimpleName());
+        rootBinder = this;
         this.controller = controller;
         controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
         ObservableValue<? extends Boolean> readOnly = null;
@@ -258,6 +267,7 @@ public class Binder implements BindForm {
                         final BindForm bindForm = (BindForm)node;
                         bindForm.setParentBindForm(this);
                         bindForm.setParentBinding(binding);
+                        bindForm.setRootBinder(rootBinder);
                         bindForms.add(bindForm);
                     }
                 }
@@ -286,6 +296,7 @@ public class Binder implements BindForm {
                 final Binding binding = new Binding(this, validator, tableView, null, targetBean.getTargetBean(),
                         mmFields, null, null, jfxMessages, true, bindTable.id());
                 bindingTableView.setParentBinding(binding);
+                bindingTableView.setRootBinder(rootBinder);
                 bindings.add(binding);
                 List<Binding> idBindings = bindingsById.get(bindTable.id());
 
@@ -693,6 +704,15 @@ public class Binder implements BindForm {
         Validate.notNull(id);
         TargetBean tb = targetBeans.get(id);
         return tb == null ? null : tb.getTargetBean().get();
+    }
+    
+    /**
+     * Focus to the last edited field, if set.
+     * 
+     * @param runLater Set to true to run it later.
+     */
+    public void focusLastEdited(boolean runLater) {
+        JfxUtils.focusNicely(getRootBinder().getFocusedField(), runLater);
     }
     
     //== package methods ==============================================================================================

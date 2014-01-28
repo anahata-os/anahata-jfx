@@ -13,6 +13,6 @@ import jfxtras.labs.scene.control.CalendarTextField;
 public class CalendarTextFieldNodeModel implements NodeModel<CalendarTextField, ObjectProperty> {
     @Override
     public ObjectProperty getNodeModelValueProperty(CalendarTextField node) {        
-        return node.valueProperty();
+        return node.calendarProperty();
     }
 }

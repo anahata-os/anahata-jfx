@@ -1,7 +1,7 @@
 package com.anahata.jfx.scene.control;
 
-import com.anahata.util.formatting.Displayable;
 import com.anahata.jfx.bind.nodemodel.NodeModel;
+import com.anahata.util.formatting.Displayable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -14,9 +14,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
-import static javafx.scene.layout.Region.*;
 import javafx.scene.layout.VBox;
 import org.apache.commons.lang3.Validate;
+import static javafx.scene.layout.Region.*;
 
 /**
  * A JavaFX control that presents a list of checkbox (boolean) choices for a set of possible.
@@ -39,7 +39,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
     }
     //</editor-fold>
 
-    private SetProperty<T> value = new SimpleSetProperty<>();
+    private final SetProperty<T> value = new SimpleSetProperty<>();
 
     public void init(T[] values) {
         init(Arrays.asList(values));

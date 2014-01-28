@@ -72,6 +72,10 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     @Getter
     @Setter
+    private Binder rootBinder;
+    
+    @Getter
+    @Setter
     private boolean block = false;
     
     //== constructor ==================================================================================================

@@ -12,6 +12,10 @@ import javafx.scene.Node;
 public interface BindForm extends Validations {
     //== general ======================================================================================================
     
+    Binder getRootBinder();
+    
+    void setRootBinder(Binder binder);
+    
     BindForm getParentBindForm();
     
     /**

@@ -2,10 +2,7 @@ package com.anahata.jfx.scene.control;
 
 import com.anahata.jfx.DelegatingControl;
 import com.anahata.jfx.JfxUtils;
-import com.anahata.jfx.bind.BindForm;
-import com.anahata.jfx.bind.Binding;
-import com.anahata.jfx.bind.BindingController;
-import com.anahata.jfx.bind.View;
+import com.anahata.jfx.bind.*;
 import com.anahata.util.cdi.Cdi;
 import java.io.IOException;
 import java.util.Map;
@@ -60,6 +57,16 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     }
     
     //== BindForm =====================================================================================================
+    
+    @Override
+    public Binder getRootBinder() {
+        return controller.getBinder().getRootBinder();
+    }
+
+    @Override
+    public void setRootBinder(Binder binder) {
+        controller.getBinder().setRootBinder(binder);
+    }
     
     @Override
     public BindForm getParentBindForm() {

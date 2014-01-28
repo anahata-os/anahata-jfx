@@ -69,7 +69,7 @@ import jfxtras.labs.util.NodeUtil;
  * Possible extension: drop down list or grid for quick selection
  */
 public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, CalendarTextFieldBehavior> {
-	// ==================================================================================================================
+    // ==================================================================================================================
     // CONSTRUCTOR
 
     /**
@@ -102,6 +102,9 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
                 refreshValue();
             }
         });
+        
+        getSkinnable().textFieldFocusedProperty().bind(textField.focusedProperty());
+        
         refreshValue();
 
         // focus
@@ -137,7 +140,7 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         });
     }
 
-	// ==================================================================================================================
+    // ==================================================================================================================
     // DRAW
     /**
      * construct the nodes

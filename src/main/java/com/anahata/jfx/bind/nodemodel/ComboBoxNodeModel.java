@@ -1,6 +1,6 @@
 package com.anahata.jfx.bind.nodemodel;
 
-import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.Property;
 import javafx.scene.control.ComboBox;
 import javax.inject.Singleton;
 
@@ -10,9 +10,9 @@ import javax.inject.Singleton;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Singleton
-public class ComboBoxNodeModel implements NodeModel<ComboBox, ObjectProperty> {
+public class ComboBoxNodeModel implements NodeModel<ComboBox, Property> {
     @Override
-    public ObjectProperty getNodeModelValueProperty(ComboBox node) {
-        return node.valueProperty();
+    public Property getNodeModelValueProperty(ComboBox node) {
+        return node.isEditable() ? node.getEditor().textProperty() : node.valueProperty();
     }
 }

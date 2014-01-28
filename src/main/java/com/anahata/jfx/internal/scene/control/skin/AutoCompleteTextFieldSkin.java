@@ -70,7 +70,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      */
     private Popup popup = new Popup();
 
-    private Timeline showImageTimeline = new Timeline();
+    private final Timeline showImageTimeline = new Timeline();
 
     private T itemToShowInImage;
 
@@ -94,8 +94,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
         control.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
-            public void changed(
-                    ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+            public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
                 if (newValue) {
                     Platform.runLater(new Runnable() {
                         @Override

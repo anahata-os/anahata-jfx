@@ -77,6 +77,10 @@ public class BindingTableView implements BindForm {
     
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
     
+    @Getter
+    @Setter
+    private Binder rootBinder;
+    
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -221,6 +225,7 @@ public class BindingTableView implements BindForm {
     }
 
     //== BindForm =====================================================================================================
+    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {

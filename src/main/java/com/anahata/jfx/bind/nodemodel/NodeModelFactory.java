@@ -36,7 +36,6 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
-        DEFAULT_MODELS.put(com.anahata.jfx.scene.control.CalendarTextField.class, AnahataCalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
         DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModel.class);

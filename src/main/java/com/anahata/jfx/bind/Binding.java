@@ -8,6 +8,8 @@ import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.bind.nodemodel.NodeModelFactory;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessages;
+import com.anahata.jfx.scene.control.AutoCompleteTextField;
+import com.anahata.jfx.scene.control.CalendarTextField;
 import com.anahata.jfx.validator.FieldValidator;
 import com.anahata.jfx.validator.FieldValidatorFactory;
 import com.anahata.util.collections.ListUtils;
@@ -212,10 +214,17 @@ public class Binding {
                 oset.addListener(new SetPropertyChangeListener());
             } else if (!(nodeIsBindForm)) {
                 value.addListener(new PropertyChangeListener());
-
-                if (node instanceof Node) {
+                
+                if (node instanceof CalendarTextField) {
+                    final CalendarTextField n = (CalendarTextField)node;
+                    n.textFieldFocusedProperty().addListener(new FocusListener());
+                } else if (node instanceof AutoCompleteTextField) {
+                    // The AutoCompleteTextField requires access to the text component.
+                    final AutoCompleteTextField n = (AutoCompleteTextField)node;
+                    n.textFieldFocusedProperty().addListener(new FocusListener());
+                } else if (node instanceof Node) {
                     final Node n = (Node)node;
-                    n.focusedProperty().addListener(new LostFocusListener());
+                    n.focusedProperty().addListener(new FocusListener());
                 }
             }
 
@@ -734,18 +743,24 @@ public class Binding {
     }
 
     /**
-     * The LostFocusListener is executed when a user tabs out of the field. It executes class level validators which
+     * The FocusListener is executed when a user tabs out of the field. It executes class level validators which
      * will run all of the validations. Only class level validations are reported since field level ones are taken care
      * of by validation as the user types.
      */
-    private class LostFocusListener implements ChangeListener<Boolean> {
+    private class FocusListener implements ChangeListener<Boolean> {
         @Override
         public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
             if (!isInContext() || block || binder.isBlock()) {
                 return;
             }
 
-            if (!newValue) {
+            if (newValue) {
+                log.debug("Gaining focus to field {}", node);
+                
+                if (node instanceof Node) {
+                    getBinder().getRootBinder().setFocusedField((Node)node);
+                }
+            } else {
                 boolean hasViolation = false;
                 final Object modelValue = targetBean.getValue();
 
