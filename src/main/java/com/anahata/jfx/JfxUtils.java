@@ -657,7 +657,19 @@ public class JfxUtils {
             node.managedProperty().bind(node.visibleProperty());
         }
     }
-
+    
+    /**
+     * Bind the visible property of a set of nodes to an observable boolean value.
+     * 
+     * @param ov    The observable boolean. Required.
+     * @param nodes The nodes. Required.
+     */
+    public static void bindVisible(@NonNull ObservableValue<? extends Boolean> ov, @NonNull Node... nodes) {
+        for (Node node : nodes) {
+            node.visibleProperty().bind(ov);
+        }
+    }
+    
     //== private classes ==============================================================================================
     /**
      * Simple helper class.
