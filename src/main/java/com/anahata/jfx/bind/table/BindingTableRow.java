@@ -59,6 +59,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     private final Map<String, Object> targets = new HashMap<>();
 
     /**
+     * For each column, the class it was defined against. Used to check if bind valid.
+     */
+    private final Map<String, Class> propertyTypes = new HashMap<>();
+    
+    /**
      * For each column, a property path for fetching the value.
      */
     private final Map<String, String> columnFields = new HashMap<>();
@@ -131,6 +136,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     columnFields.put(id, path);
                     log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
                     columnIds.put(id, bind);
+                    propertyTypes.put(id, mmFields[0].getType());
                 }
                 
                 // Bind the disabled property to the read only property.
@@ -346,7 +352,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
             }
             
             Object target = binder.getTargetBean(bind.id());
-            Object value = isInContext(target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(columnId)) : null;
+            Object value = isInContext(bind.id(), target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(columnId)) : null;
             
             if (value != null) {
                 Converter converter;
@@ -454,7 +460,9 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     
     //== private methods ==============================================================================================
     
-    private boolean isInContext(Object target) {
-        return target != null && model.get() != null ? model.get().getClass().isAssignableFrom(target.getClass()) : false;
+    @SuppressWarnings("unchecked")
+    private boolean isInContext(String id, Object target) {
+        Class bindType = propertyTypes.get(id);
+        return target != null && bindType != null ? bindType.isAssignableFrom(target.getClass()) : false;
     }
 }
