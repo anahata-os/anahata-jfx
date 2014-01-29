@@ -48,8 +48,8 @@ public class TableController {
         column("secondLastName", "2nd Last Name");
         vbox.getChildren().add(personTable);
         
-        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222"));
-        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444"));
+        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222", 45));
+        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444", 55));
         
         binder.init(this);
         binder.bindFromModel();

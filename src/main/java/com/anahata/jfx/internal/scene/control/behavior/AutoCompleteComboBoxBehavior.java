@@ -18,6 +18,11 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
         super(combo);
         this.combo = combo;
+        init();
+    }
+    
+    private void init() {
+
     }
     
 }

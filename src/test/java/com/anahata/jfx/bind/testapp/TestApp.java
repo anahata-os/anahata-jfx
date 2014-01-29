@@ -2,13 +2,18 @@ package com.anahata.jfx.bind.testapp;
 
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+import com.anahata.jfx.scene.control.AutoCompleteComboBox.DataFilter;
+import com.anahata.jfx.scene.control.AutoCompleteComboBoxOld;
 import com.anahata.jfx.test.TestProperties;
 import com.anahata.util.cdi.Cdi;
 import javafx.application.Application;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -16,6 +21,10 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Callback;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 import static com.anahata.jfx.test.TestJfxUtils.*;
 import static javafx.application.Application.*;
 
@@ -140,14 +149,102 @@ public class TestApp extends Application {
             "10",
             "auto",
             "test",
-            "combo",};
+            "tea",
+            "teb",
+            "tec",
+            "ted",
+            "tesa",
+            "combo"
+        };
+        //
+        InvalidationListener valueListener = new InvalidationListener() {
 
+            @Override
+            public void invalidated(Observable o) {
+                System.out.println("o= " + o);
+            }
+        };
+        //
         AutoCompleteComboBox<String> combo = new AutoCompleteComboBox<>();
         combo.setItems(FXCollections.<String>observableArrayList(items));
+        combo.setVisibleRowCount(4);
+        combo.valueProperty().addListener(valueListener);
+        //
+        AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
+        intCombo.setItems(FXCollections.observableArrayList(
+                1,
+                10,
+                111,
+                112,
+                1112,
+                1111,
+                1113,
+                2,
+                22,
+                29,
+                3,
+                30,
+                300,
+                3_000,
+                30_000
+        ));
+        intCombo.valueProperty().addListener(valueListener);
+        //
+        AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
+        modelCombo.setItems(FXCollections.<Model>observableArrayList(
+                new Model("test title"),
+                new Model("title2"),
+                new Model("tiabc")
+        ));
+        
+        modelCombo.setCellFactory(new Callback<ListView<Model>, ListCell<Model>>() {
+
+            @Override
+            public ListCell<Model> call(ListView<Model> p) {
+                return new ListCell<Model>() {
+
+                    @Override
+                    protected void updateItem(Model item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (item != null && !empty) {
+                            setText(item.getTitle());
+                        }
+                    }
+                };
+            }
+        });
+
+        modelCombo.setDataFilter(new DataFilter<Model>() {
+
+            @Override
+            public boolean matches(Model item, String text) {
+                return StringUtils.startsWithIgnoreCase(item.title, text);
+            }
+        });
+        modelCombo.valueProperty().addListener(valueListener);
+        //
+        ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
+        normalCombo.setEditable(true);
+        normalCombo.setStyle("-fx-border-color:blue;");
+        //
+        AutoCompleteComboBoxOld<String> oldCombo = new AutoCompleteComboBoxOld<>();
+        oldCombo.setItems(FXCollections.observableArrayList(items));
+        oldCombo.setStyle("-fx-border-color: green;");
+        //
+        VBox vb = new VBox(10);
+        vb.setAlignment(Pos.CENTER);
+        vb.getChildren().addAll(combo, intCombo, modelCombo, normalCombo, oldCombo);
+
         //
         StackPane sp = new StackPane();
-        sp.getChildren().add(combo);
+        sp.getChildren().addAll(vb);
         return sp;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class Model {
+        private String title;
     }
 
     public static void main(String[] args) {
