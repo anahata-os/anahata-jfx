@@ -8,6 +8,8 @@ import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.sun.javafx.Utils;
 import com.sun.javafx.scene.control.skin.ComboBoxPopupControl;
 import com.sun.javafx.scene.control.skin.VirtualContainerBase;
+import com.sun.javafx.scene.control.skin.VirtualFlow;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import javafx.beans.InvalidationListener;
@@ -24,7 +26,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.StackPane;
 import javafx.util.Callback;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -53,6 +54,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private static final String VALUE_PROP_NAME = "VALUE";
 
+    private static final String PROMPT_TEXT_PROP_NAME = "PROMPT_TEXT";
+
     // == FIELDS 
     private final AutoCompleteComboBox<T> combo;
 
@@ -70,10 +73,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // items that go to listView
     private ObservableList<T> listViewItems;
 
-    private StackPane popupContentPane;
-
-    private boolean settingText = false;
-
+    // pane with list and placeholder
+    //private StackPane popupContentPane; 
     // == LISTENERS 
     // == CONTRUCTORS
     public AutoCompleteComboBoxSkin(AutoCompleteComboBox<T> combo) {
@@ -92,6 +93,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         updateItems();
         // update cell factory
         updateCellFactory();
+        // update textField
+        // update value
+        updateValue();
     }
 
     private void initListeners() {
@@ -108,8 +112,11 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
             @Override
             public void invalidated(Observable o) {
-                int index = listView.getSelectionModel().getSelectedIndex();
-                combo.getSelectionModel().select(index);
+                // not with index cuz list is filtered.
+//                int index = listView.getSelectionModel().getSelectedIndex();
+//                combo.getSelectionModel().select(index);
+                T item = listView.getSelectionModel().getSelectedItem();
+                combo.getSelectionModel().select(item);
             }
         });
         //
@@ -124,6 +131,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         return listView;
     }
 
+    //
     private void updateVisibleRowCount() {
         if (listView != null) {
             listView.setPrefHeight(computeListViewPrefHeight(listView, combo.getVisibleRowCount()));
@@ -137,6 +145,16 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         cellFactory = cf != null ? cf : getDefaultCellFactory();
         log.debug("cf= " + cellFactory);
         listView.setCellFactory(cellFactory);
+    }
+
+    private void updateValue() {
+        log.debug("updateValue");
+        T item = combo.getValue();
+        if (item != null) {
+            // hm? StringConverter try to get flow.get
+            textField.setText(item.toString());
+        }
+        log.debug("item= {}", item);
     }
 
     private Callback<ListView<T>, ListCell<T>> getDefaultCellFactory() {
@@ -174,14 +192,17 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 }
             }
         });
-
+        textField.promptTextProperty().bind(combo.promptTextProperty());
         //
         textField.textProperty().addListener(new InvalidationListener() {
 
             private String oldText = "";
 
+            private boolean settingText = false;
+
             @Override
             public void invalidated(Observable o) {
+                getListCell(listView, 0);
                 if (settingText) {
                     // block on setting text
                     log.debug("caretPos= " + textField.getCaretPosition());
@@ -297,6 +318,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     @Override
     protected void handleControlPropertyChanged(String property) {
         super.handleControlPropertyChanged(property);
+        //
         switch (property) {
             case ITEMS_PROP_NAME:
                 updateItems();
@@ -308,7 +330,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 updateCellFactory();
                 break;
             case VALUE_PROP_NAME:
-
+                updateValue();
                 break;
         }
     }
@@ -352,6 +374,48 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     }
 
     // == UTILITY METHODS ================================================================
+    
+    private static <T> String getListCellText(ListView<T> lv, int index) {
+        ListCell<T> cell = getListCell(lv, index);
+        // cell text should not be null even if item is null text should be empty string
+        return cell == null ? "" : cell.getText(); 
+    }
+    
+    /**
+     * Gets cell from index
+     *
+     * @param <T>   type of list
+     * @param lv    listView from which we need cell
+     * @param index index of cell
+     * @return cell if found null otherwise.
+     */
+    private static <T> ListCell<T> getListCell(ListView<T> lv, int index) {
+        Validate.notNull(lv);
+        log.debug("getListCell");
+        if (index < 0) {
+            return null;
+        }
+        ListCell<T> cell = null;
+        if (lv.getSkin() instanceof VirtualContainerBase) {
+            try {
+                VirtualContainerBase<?, ?, ?> skin = (VirtualContainerBase<?, ?, ?>)lv.getSkin();
+                //
+                Field flowField = skin.getClass().getSuperclass().getDeclaredField("flow");
+                flowField.setAccessible(true);
+                VirtualFlow flow = (VirtualFlow)flowField.get(skin);
+                //
+                Method getCellMethod = flow.getClass().getDeclaredMethod("getCell", int.class);
+                getCellMethod.setAccessible(true);
+                //
+                cell = (ListCell<T>)getCellMethod.invoke(flow, index);
+            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException | NoSuchMethodException | InvocationTargetException ignored) {
+                // maybe log.trace??
+                ignored.printStackTrace();                
+            }
+        }
+        return cell;
+    }
+
     /**
      * Calculates listView prefHeight based on visibleRowCount property
      *
@@ -376,7 +440,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 // end reflection
             } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException ignored) {
                 // ignored
-//                ignored.printStackTrace();
+                ignored.printStackTrace();
                 double itemsPref = lv.getItems().size() * 25; // 25 is pref cell height
                 ph = Math.min(itemsPref, 200); // not more then 200
             }

@@ -138,6 +138,7 @@ public class TestApp extends Application {
     private Pane createComboTab() {
         String[] items = new String[]{
             "1",
+            null,
             "2",
             "3",
             "4",
@@ -189,6 +190,7 @@ public class TestApp extends Application {
                 30_000
         ));
         intCombo.valueProperty().addListener(valueListener);
+        intCombo.setPromptText("type a number");
         //
         AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
         modelCombo.setItems(FXCollections.<Model>observableArrayList(

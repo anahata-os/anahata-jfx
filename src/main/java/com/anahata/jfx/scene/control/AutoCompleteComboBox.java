@@ -3,13 +3,13 @@
  */
 package com.anahata.jfx.scene.control;
 
+import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.internal.scene.control.skin.AutoCompleteComboBoxSkin;
+import com.anahata.util.formatting.Displayable;
+import javafx.beans.DefaultProperty;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
@@ -32,7 +32,8 @@ import org.apache.commons.lang3.Validate;
  *            TODO: fix focus so when combo is focuses move it to textField
  */
 @Slf4j
-public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
+@DefaultProperty(value = "items")
+public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeModel<AutoCompleteComboBox, Property> {
 
     // == LISTENERS
     private final InvalidationListener selectedItemListener = new InvalidationListener() {
@@ -101,7 +102,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     //</editor-fold>
 
     //<editor-fold defaultstate="collapsed" desc="DATA FILTER FX PROPERTY">
-    // == FILTER PROPERTY ====================================================================
+    // == FILTER PROPERTY ====================================================================    
     private final ObjectProperty<DataFilter<T>> dataFilter
             = new SimpleObjectProperty<>(this, "filter");
 
@@ -112,7 +113,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     public final DataFilter<T> getDataFilter() {
         return dataFilterProperty().get();
     }
-
+    
     public ObjectProperty<DataFilter<T>> dataFilterProperty() {
         return dataFilter;
     }
@@ -137,9 +138,14 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     //</editor-fold>
 
     //<editor-fold defaultstate="collapsed" desc="PLACEHOLDER FX PROPERTY">
-    // == PLACEHOLDER
+    // == PLACEHOLDER == MAYBE LATER
     private ObjectProperty<Node> placeholder;
 
+    /**
+     * Placeholder for popup if no items in list.
+     * NOTE: Currently not used we may implement it later if there will be need for it.
+     * @return placeholder property.
+     */
     public final ObjectProperty<Node> placeholderProperty() {
         if (placeholder == null) {
             placeholder = new SimpleObjectProperty<>(this, "placeholder");
@@ -184,7 +190,9 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     }
     //</editor-fold>
 
-    // == PROMPT TEXT
+    // == PLACEHOLDER TEXT
+    // 
+    
     // == PRIVATE METHODS ========================================================================
     private void init() {
         setDataFilter(new DefaultDataFilter());
@@ -196,6 +204,12 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
         setValue(item); // check if bound it could throw ex
     }
 
+    // == NODE MODEL IMPLEMENTATION
+    @Override
+    public Property getNodeModelValueProperty(AutoCompleteComboBox node) {
+        return valueProperty();
+    }
+    
     // == HELPERS ==============================================================================
     //    
     // == SELECTION MODEL IMPL FOR AUTO COMBO ==================================================
@@ -236,17 +250,32 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
         }
     }
 
-    // == DATA FORMATTER
+    // == DATA FILTER INTERFACE 
     public static interface DataFilter<T> {
+        /**
+         * Checks if item matches string entered into auto complete combo.
+         * @param item item that is iterated.
+         * @param text text from text field.
+         * @return true if matches false otherwise.
+         */
         boolean matches(T item, String text);
     }
 
-    // == DEFAULT DATA FORMATTER FOR COMBO
+    // == DEFAULT DATA FILTER FOR COMBO
     private static class DefaultDataFilter<T> implements DataFilter<T> {
 
         @Override
         public boolean matches(T item, String text) {
-            return StringUtils.startsWithIgnoreCase(item.toString(), text);
+            boolean match = false;
+            if (item != null) {
+                if (item instanceof Displayable) {
+                    Displayable displayable = (Displayable)item;
+                    match = StringUtils.startsWithIgnoreCase(displayable.getDisplayValue(), text);
+                } else {
+                    match = StringUtils.startsWithIgnoreCase(item.toString(), text);
+                }
+            }
+            return match;
         }
     }
 
