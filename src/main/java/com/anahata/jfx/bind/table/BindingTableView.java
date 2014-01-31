@@ -249,14 +249,17 @@ public class BindingTableView implements BindForm {
     }
 
     /**
-     * Binds from model the row containing the speficied model value.
+     * Binds from model the all rows containing the speficied model value.
      *
      * @param model the model object.
      */
     public void bindFromModel(Object model) {
-        BindingTableRow row = getRow(model);
-        if (row != null) {
-            row.bindFromModel();
+        for (BindingTableRow row : tableRows) {
+            if (ObjectUtils.equals(model, row.getModel())) {
+                if (row.isHasValue()) {
+                    row.bindFromModel();
+                }
+            }
         }
     }
 
