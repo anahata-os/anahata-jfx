@@ -3,28 +3,47 @@
  */
 package com.anahata.jfx.scene.control;
 
+import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.internal.scene.control.skin.AutoCompleteComboBoxSkin;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import com.anahata.util.formatting.Displayable;
+import javafx.beans.DefaultProperty;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.SingleSelectionModel;
 import javafx.util.Callback;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
- * @param <T> type of combo
+ * @param <T> type of combo.
+ *            TODO: fix selection model it should auto select first item in list view and show it in label
+ *            TODO: fix value property maybe to setText of first item and select text part that is not typed
+ *            TODO: add placeHolder node when there is no items in list, label -> no matches.
+ *            TODO: fix focus so when combo is focuses move it to textField
  */
 @Slf4j
-public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
+@DefaultProperty(value = "items")
+public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeModel<AutoCompleteComboBox, Property> {
+
+    // == LISTENERS
+    private final InvalidationListener selectedItemListener = new InvalidationListener() {
+
+        @Override
+        public void invalidated(Observable o) {
+            T item = getSelectionModel().getSelectedItem();
+            updateValue(item);
+        }
+    };
 
     // == CONSTRUCTORS ==========================================================================
     public AutoCompleteComboBox() {
@@ -34,11 +53,13 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     public AutoCompleteComboBox(ObservableList<T> items) {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         setItems(items);
-
+        init();
     }
 
     // == PROPERTIES ===========================================================================
-    // == ITEMS
+    //
+    //<editor-fold defaultstate="collapsed" desc="ITEMS FX PROPERTY">
+    // == ITEMS ================================================================================
     private final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<ObservableList<T>>(this, "items") {
         @Override protected void invalidated() {
             // update items in skin (listView)
@@ -60,8 +81,10 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     public ObjectProperty<ObservableList<T>> itemsProperty() {
         return items;
     }
+    //</editor-fold>
 
-    // == CELL FACTORY
+    //<editor-fold defaultstate="collapsed" desc="CELL FACTORY FX PROPERTY">
+    // == CELL FACTORY =======================================================================
     private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory
             = new SimpleObjectProperty<>(this, "cellFactory");
 
@@ -76,8 +99,28 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     public ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactoryProperty() {
         return cellFactory;
     }
+    //</editor-fold>
 
-    // == VISIBLE ROW COUNT
+    //<editor-fold defaultstate="collapsed" desc="DATA FILTER FX PROPERTY">
+    // == FILTER PROPERTY ====================================================================    
+    private final ObjectProperty<DataFilter<T>> dataFilter
+            = new SimpleObjectProperty<>(this, "filter");
+
+    public final void setDataFilter(DataFilter<T> value) {
+        dataFilterProperty().set(value);
+    }
+
+    public final DataFilter<T> getDataFilter() {
+        return dataFilterProperty().get();
+    }
+    
+    public ObjectProperty<DataFilter<T>> dataFilterProperty() {
+        return dataFilter;
+    }
+    //</editor-fold>
+
+    //<editor-fold defaultstate="collapsed" desc="VISIBLE ROW COUNT">
+    // == VISIBLE ROW COUNT ==================================================================
     private final IntegerProperty visibleRowCount
             = new SimpleIntegerProperty(this, "visibleRowCount", 10);
 
@@ -92,9 +135,84 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
     public final IntegerProperty visibleRowCountProperty() {
         return visibleRowCount;
     }
+    //</editor-fold>
 
+    //<editor-fold defaultstate="collapsed" desc="PLACEHOLDER FX PROPERTY">
+    // == PLACEHOLDER == MAYBE LATER
+    private ObjectProperty<Node> placeholder;
+
+    /**
+     * Placeholder for popup if no items in list.
+     * NOTE: Currently not used we may implement it later if there will be need for it.
+     * @return placeholder property.
+     */
+    public final ObjectProperty<Node> placeholderProperty() {
+        if (placeholder == null) {
+            placeholder = new SimpleObjectProperty<>(this, "placeholder");
+        }
+        return placeholder;
+    }
+
+    public final void setPlaceholder(Node node) {
+        placeholderProperty().set(node);
+    }
+
+    public final Node getPlaceholder() {
+        return placeholder == null ? null : placeholder.get();
+    }
+    //</editor-fold>
+
+    //<editor-fold defaultstate="collapsed" desc="SELECTION MODEL FX PROPERTY">
+    // == SELECTION MODEL
+    private final ObjectProperty<SingleSelectionModel<T>> selectionModel = new SimpleObjectProperty<SingleSelectionModel<T>>() {
+
+        @Override
+        protected void invalidated() {
+            super.invalidated(); //To change body of generated methods, choose Tools | Templates.
+            SingleSelectionModel<T> sm = get();
+            if (sm != null) {
+                log.debug("selectionModel set= {}", sm);
+                sm.selectedItemProperty().addListener(selectedItemListener);
+            }
+        }
+    };
+
+    public final ObjectProperty<SingleSelectionModel<T>> selectionModelProperty() {
+        return selectionModel;
+    }
+
+    public final SingleSelectionModel<T> getSelectionModel() {
+        return selectionModel.get();
+    }
+
+    public final void setSelectionModel(SingleSelectionModel<T> value) {
+        selectionModel.set(value);
+    }
+    //</editor-fold>
+
+    // == PLACEHOLDER TEXT
+    // 
+    
+    // == PRIVATE METHODS ========================================================================
+    private void init() {
+        setDataFilter(new DefaultDataFilter());
+        setSelectionModel(new AutoComboBoxSelectionModel<>(this));
+    }
+
+    private void updateValue(T item) {
+        log.debug("updateValue= {}", item);
+        setValue(item); // check if bound it could throw ex
+    }
+
+    // == NODE MODEL IMPLEMENTATION
+    @Override
+    public Property getNodeModelValueProperty(AutoCompleteComboBox node) {
+        return valueProperty();
+    }
+    
     // == HELPERS ==============================================================================
-    // SELECTION MODEL IMPL FOR AUTO COMBO
+    //    
+    // == SELECTION MODEL IMPL FOR AUTO COMBO ==================================================
     private static class AutoComboBoxSelectionModel<T> extends SingleSelectionModel<T> {
 
         private final AutoCompleteComboBox<T> combo;
@@ -103,6 +221,13 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
             Validate.notNull(combo, "Combo cant be null.");
             this.combo = combo;
 
+            selectedIndexProperty().addListener(new InvalidationListener() {
+
+                @Override
+                public void invalidated(Observable o) {
+                    setSelectedItem(getModelItem(getSelectedIndex()));
+                }
+            });
         }
 
         @Override
@@ -122,6 +247,35 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> {
         protected int getItemCount() {
             final ObservableList<T> items = combo.getItems();
             return items == null ? 0 : items.size();
+        }
+    }
+
+    // == DATA FILTER INTERFACE 
+    public static interface DataFilter<T> {
+        /**
+         * Checks if item matches string entered into auto complete combo.
+         * @param item item that is iterated.
+         * @param text text from text field.
+         * @return true if matches false otherwise.
+         */
+        boolean matches(T item, String text);
+    }
+
+    // == DEFAULT DATA FILTER FOR COMBO
+    private static class DefaultDataFilter<T> implements DataFilter<T> {
+
+        @Override
+        public boolean matches(T item, String text) {
+            boolean match = false;
+            if (item != null) {
+                if (item instanceof Displayable) {
+                    Displayable displayable = (Displayable)item;
+                    match = StringUtils.startsWithIgnoreCase(displayable.getDisplayValue(), text);
+                } else {
+                    match = StringUtils.startsWithIgnoreCase(item.toString(), text);
+                }
+            }
+            return match;
         }
     }
 

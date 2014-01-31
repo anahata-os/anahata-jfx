@@ -33,4 +33,12 @@ public class Person_mm extends MetaModel {
             super(Person.class, String.class, "phoneNumber");
         }
     }
+    
+    public static class age extends MetaModelProperty {
+        public static final Person_mm.age INSTANCE = new Person_mm.age();
+
+        public age() {
+            super(Person.class, Integer.class, "age");
+        }
+    }
 }

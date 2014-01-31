@@ -32,5 +32,5 @@ public class PersonTableRow extends BindingTableRow<Person> {
     private final StringProperty secondLastName = new SimpleStringProperty();
     
     @BindModel(id = "secondPerson")
-    private final ObjectProperty<Person> secondPerson = new SimpleObjectProperty<>(new Person("Second", "Person", "08 9555 6666"));
+    private final ObjectProperty<Person> secondPerson = new SimpleObjectProperty<>(new Person("Second", "Person", "08 9555 6666", 55));
 }

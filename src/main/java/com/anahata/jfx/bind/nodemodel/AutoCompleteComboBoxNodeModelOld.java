@@ -10,7 +10,7 @@ import javax.inject.Singleton;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Singleton
-public class AutoCompleteComboBoxNodeModel implements NodeModel<AutoCompleteComboBoxOld, ObjectProperty> {
+public class AutoCompleteComboBoxNodeModelOld implements NodeModel<AutoCompleteComboBoxOld, ObjectProperty> {
     @Override
     public ObjectProperty getNodeModelValueProperty(AutoCompleteComboBoxOld node) {
         return node.valueProperty();

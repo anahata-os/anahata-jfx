@@ -38,7 +38,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
-        DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModel.class);
+        DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModelOld.class);        
     }
 
     /**
