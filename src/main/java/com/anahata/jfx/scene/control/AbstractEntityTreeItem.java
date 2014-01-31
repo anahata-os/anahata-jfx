@@ -38,7 +38,9 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
     private Image deleteIcon;
 
-    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
+    //<editor-fold defaultstate="collapsed" desc="@FXProperty entity">
+    private ObjectProperty<T> entity = new SimpleObjectProperty<>();
+
     public T getEntity() {
         return entity.getValue();
     }
@@ -53,9 +55,22 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
     }
     //</editor-fold>
 
-    private ObjectProperty<T> entity = new SimpleObjectProperty<>();
+    //<editor-fold defaultstate="collapsed" desc="@FXProperty showDeletedChildren">
+    /**
+     * Property to indicate if deleted children are being displayed or not, updating this property updates the displayed
+     * children list.
+     */
+    private BooleanProperty showDeletedChildren = new SimpleBooleanProperty(false);
 
-    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
+    /**
+     * JavaFX {@link #showDeletedChildren} property.
+     *
+     * @return {@link #showDeletedChildren} property.
+     */
+    public final BooleanProperty showDeletedChildrenProperty() {
+        return showDeletedChildren;
+    }
+
     /**
      * Checks if this node is displaying deleted children.
      *
@@ -74,23 +89,13 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         showDeletedChildrenProperty().set(showDeletedChildren);
     }
 
-    /**
-     * JavaFX {@link #showDeletedChildren} property.
-     *
-     * @return {@link #showDeletedChildren} property.
-     */
-    public final BooleanProperty showDeletedChildrenProperty() {
-        return showDeletedChildren;
-    }
     //</editor-fold>
-
+    //<editor-fold defaultstate="collapsed" desc="@FXProperty filter">
     /**
-     * Property to indicate if deleted children are being displayed or not, updating this property updates the displayed
-     * children list.
+     * Filter tree nodes using a predicate.
      */
-    private BooleanProperty showDeletedChildren = new SimpleBooleanProperty(false);
+    private ObjectProperty<Predicate> filter = new SimpleObjectProperty<>();
 
-    //<editor-fold defaultstate="collapsed" desc="@FXProperty">
     public Predicate getFilter() {
         return filter.getValue();
     }
@@ -103,11 +108,6 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         return filter;
     }
     //</editor-fold>
-
-    /**
-     * Filter tree nodes using a predicate.
-     */
-    private ObjectProperty<Predicate> filter = new SimpleObjectProperty<>();
 
     /**
      * The nodes children. This is different to super.getChildren() as this contains the entire list, not just those
@@ -251,8 +251,10 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + " " + getDisplayName() + " active=" + isActive() + "" + System.identityHashCode(
-                this);
+        return getClass().getSimpleName()
+                + " value=" + getValue()
+                + " active=" + isActive()
+                + " identityHashCode=" + System.identityHashCode(this);
     }
 
     //== private methods ==============================================================================================
@@ -288,7 +290,6 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         }
 
         // Filter the list.
-
         List<AbstractEntityTreeItem> filtered = new ArrayList<>();
 
         for (AbstractEntityTreeItem item : items) {
@@ -364,7 +365,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 }
             } else {
                 //not in current list, create new wrapper
-                newAllChildrenArr[idx] = wrapChildEntity(child);
+                AbstractEntityTreeItem childTreeItem = wrapChildEntity(child);
+                newAllChildrenArr[idx] = childTreeItem;
                 newAllChildrenArr[idx].showDeletedChildren.bind(showDeletedChildren);
                 newAllChildrenArr[idx].filter.bind(filter);
             }
@@ -384,7 +386,6 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         allChildren = newAllChildrenList;
 
         //update tree list with as little events being fired as possible
-
         ObservableList currentDisplayedChildren = getChildren(); // this is an observable list
         List newDisplayedChildren = computeDisplayedChildren();
 
@@ -416,7 +417,6 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 //                int removeStart = newDisplayedChildren.size();
 //                int removeEnd = currentDisplayedChildren.size();
 //                currentDisplayedChildren.remove(removeStart, removeEnd);
-
 //            }
 //    }
     }
