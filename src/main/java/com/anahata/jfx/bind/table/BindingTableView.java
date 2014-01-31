@@ -74,13 +74,13 @@ public class BindingTableView implements BindForm {
     private View view;
 
     private final Map<Binding, View> bindingViews = new HashMap<>();
-    
+
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
-    
+
     @Getter
     @Setter
     private Binder rootBinder;
-    
+
     //== initialization ===============================================================================================
     @SuppressWarnings("unchecked")
     public BindingTableView(TableView tableView, Class<? extends BindingTableRow> tableRowClass) {
@@ -114,7 +114,7 @@ public class BindingTableView implements BindForm {
         for (int i = 0; i < leafColumns.size(); i++) {
             final TableColumn column = leafColumns.get(i);
             log.debug("Processing column #{} id={}", i, column.getId());
-            
+
             if (column.getId() != null) {
                 columnIds.add(column.getId());
                 Object target = tempRow.getTarget(column.getId());
@@ -135,7 +135,7 @@ public class BindingTableView implements BindForm {
                                             BindingTableRow bindingTableRow = (BindingTableRow)row;
                                             graphic = (Node)bindingTableRow.getTarget(column.getId());
                                             String styleClass = bindingTableRow.getStyleClass(column.getId());
-                                            
+
                                             if (styleClass != null) {
                                                 getStyleClass().add(styleClass);
                                             }
@@ -153,31 +153,30 @@ public class BindingTableView implements BindForm {
                         public ObservableValue call(CellDataFeatures features) {
                             BindingTableView btv = (BindingTableView)features.getTableView().getUserData();
                             BindingTableRow btr = btv.getRow(features.getValue());
-                            
+
                             if (btr == null) {
                                 return new ReadOnlyObjectWrapper<>(null);
                             }
-                            
+
                             Object modelValue = btr.getModelValue(column.getId());
-                            log.debug("cell value factory: value={} columnId={}, model={}", modelValue, column.getId(), btr.getModel());
+                            log.debug("cell value factory: value={} columnId={}, model={}", modelValue, column.getId(),
+                                    btr.getModel());
                             return new ReadOnlyObjectWrapper<>(modelValue);
                         }
                     });
                 }
             }
         }
-        
+
         final Collection<String> missingIds = CollectionUtils.subtract(tempRow.getColumnIds(), columnIds);
 
         // If there are BindTableColumn id's defined but no matching id in a TableColumn definition, throw an error.
-
         Validate.validState(missingIds.isEmpty(),
                 "There are id's defined in the BindingTableRow [%s] of TableView [%s] without a corresponding "
                 + "leaf TableColumn id: %s. Available leaf TableColumn ids are: %s",
                 tableRowClass.getSimpleName(), tableView.getId(), missingIds, columnIds);
 
         // Listen for changed rows to refresh bindings.
-
         tableView.getItems().addListener(new DeltaListChangeListener() {
             @Override
             protected void onChanged(List added, List removed, List updated) {
@@ -211,7 +210,6 @@ public class BindingTableView implements BindForm {
         });
 
         // Listen for userData changes and propogate to children.
-
         userData.addListener(new InvalidationListener() {
             @Override
             public void invalidated(javafx.beans.Observable o) {
@@ -224,8 +222,17 @@ public class BindingTableView implements BindForm {
         });
     }
 
+    /**
+     * Gets the BindingTableView object associated to a TableView
+     *
+     * @param table the table
+     * @return the associated BindingTableView or null if no BTV is associated.
+     */
+    public static BindingTableView get(TableView table) {
+        return (BindingTableView)table.getUserData();
+    }
+
     //== BindForm =====================================================================================================
-    
     @Override
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
@@ -238,6 +245,18 @@ public class BindingTableView implements BindForm {
     public void bindFromModelExcludingNode(Object excludeNode) {
         if (parentBindForm != null) {
             parentBindForm.bindFromModelExcludingNode(excludeNode);
+        }
+    }
+
+    /**
+     * Binds from model the row containing the speficied model value.
+     *
+     * @param model the model object.
+     */
+    public void bindFromModel(Object model) {
+        BindingTableRow row = getRow(model);
+        if (row != null) {
+            row.bindFromModel();
         }
     }
 
@@ -270,14 +289,14 @@ public class BindingTableView implements BindForm {
             bindingViews.put(binding, view);
         }
     }
-    
+
     @Override
     public void resetFormModified() {
         for (BindingTableRow tableRow : tableRows) {
             tableRow.resetFormModified();
         }
     }
-    
+
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
@@ -358,19 +377,18 @@ public class BindingTableView implements BindForm {
     }
 
     //== public methods ===============================================================================================
-    
     public boolean isReadOnly() {
         return readOnly.get();
     }
-    
+
     public void setReadOnly(boolean readOnly) {
         this.readOnly.set(readOnly);
     }
-    
+
     public BooleanProperty readOnlyProperty() {
         return readOnly;
     }
-    
+
     public ObjectProperty userDataProperty() {
         return userData;
     }
@@ -398,10 +416,10 @@ public class BindingTableView implements BindForm {
 
         return null;
     }
-    
+
     /**
      * For the given model, get the BindingTableRow associated with it.
-     * 
+     *
      * @param model The model.
      * @return The row.
      */
@@ -409,16 +427,18 @@ public class BindingTableView implements BindForm {
         if (model == null) {
             return null;
         }
-        
+
         for (BindingTableRow row : tableRows) {
             if (ObjectUtils.equals(model, row.getModel())) {
-                return row;
+                if (row.isHasValue()) {
+                    return row;
+                }
             }
         }
-        
+
         return null;
     }
-    
+
     //== private methods ==============================================================================================
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
