@@ -1,9 +1,14 @@
 package com.anahata.jfx.scene.control.util;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
 import javafx.scene.control.Control;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 import static javafx.scene.control.Control.*;
 
@@ -14,6 +19,40 @@ import static javafx.scene.control.Control.*;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LayoutUtils {
+    /**
+     * For a given node, find the coordinates of it relative to a given parent pane.
+     * 
+     * @param node The node. Required.
+     * @param pane The pane. Required.
+     * @return The bounds. Never null.
+     * @throws NullPointerException If node or pane are null.
+     */
+    public static Bounds getNodeBoundsInPane(@NonNull Node node, @NonNull Pane pane) {
+        Pane currPane = (node instanceof Pane ? (Pane)node : null);
+        Bounds nodeBounds = node.getBoundsInParent();
+        double x = nodeBounds.getMinX();
+        double y = nodeBounds.getMinY();
+        
+        while (node.getParent() != null) {
+            node = node.getParent();
+            
+            if (node instanceof Pane) {
+                currPane = (Pane)node;
+            }
+            
+            if (currPane != null && currPane.equals(pane)) {
+                break;
+            }
+            
+            Bounds bounds = node.getBoundsInParent();
+            x += bounds.getMinX();
+            y += bounds.getMinY();
+        }
+        
+        Validate.validState(currPane != null, "Pane not found for node %s", node);
+        return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
+    }
+    
     /**
      * Set the preferred, minimum and maximum width of a control.
      * 
