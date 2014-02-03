@@ -26,10 +26,8 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  * @param <T> type of combo.
- *            TODO: fix selection model it should auto select first item in list view and show it in label
- *            TODO: fix value property maybe to setText of first item and select text part that is not typed
- *            TODO: add placeHolder node when there is no items in list, label -> no matches.
- *            TODO: fix focus so when combo is focuses move it to textField
+ *            LATER TODO: add placeHolder node when there is no items in list, label -> no matches.
+ *            DONE! TODO: fix focus so when combo is focuses move it to textField
  */
 @Slf4j
 @DefaultProperty(value = "items")
