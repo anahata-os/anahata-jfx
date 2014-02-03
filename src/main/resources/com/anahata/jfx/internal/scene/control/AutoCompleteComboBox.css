@@ -10,7 +10,7 @@ and open the template in the editor.
 
 .autocomplete-combo-box {
     -fx-skin: "com.anahata.jfx.internal.scene.control.skin.AutoCompleteComboBoxSkin";
-    -fx-border-color: red; /*testing*/
+    -fx-border-color: skyblue; /*testing*/
 }
 
 .autocomplete-combo-box .list-cell {

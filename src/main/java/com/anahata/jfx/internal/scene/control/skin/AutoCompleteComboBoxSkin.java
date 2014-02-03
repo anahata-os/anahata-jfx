@@ -130,7 +130,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             @Override
             public void invalidated(Observable o) {
                 T item = listView.getSelectionModel().getSelectedItem();
-                log.debug("selected item= {}", item);
+                log.debug("selected item= {}", item);                
                 // dont set as value in combo until enter or space pressed              
 //                combo.getSelectionModel().select(item);
             }
@@ -189,6 +189,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             settingText = true;
             String listText = getListCellText(listView, item);
             textField.setText(listText);
+            textField.end(); // move caret to end after selection
+            textField.requestFocus();
             settingText = false;
         }
         log.debug("item= {}", item);
@@ -240,6 +242,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
             @Override
             public void invalidated(Observable o) {
+                log.debug("textField-text= {}", textField.getText());
                 updateFilteredItems();
             }
         });
@@ -249,7 +252,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private void updateFilteredItems() {
         if (settingText) {
-            // return on setting text
+            log.debug("setttingText= {}", settingText);
             return;
         }
         String text = textField.getText();
