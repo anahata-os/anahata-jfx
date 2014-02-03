@@ -23,6 +23,7 @@ import javafx.stage.Stage;
 import javafx.util.Callback;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import static com.anahata.jfx.test.TestJfxUtils.*;
 import static javafx.application.Application.*;
@@ -32,6 +33,7 @@ import static javafx.application.Application.*;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public class TestApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
@@ -161,7 +163,7 @@ public class TestApp extends Application {
 
             @Override
             public void invalidated(Observable o) {
-                System.out.println("o= " + o);
+                log.debug("observable= " + o);
             }
         };
         //
@@ -170,7 +172,7 @@ public class TestApp extends Application {
         combo.setVisibleRowCount(4);
         combo.valueProperty().addListener(valueListener);
         //
-        AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
+        final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
         intCombo.setItems(FXCollections.observableArrayList(
                 1,
                 10,
@@ -190,6 +192,21 @@ public class TestApp extends Application {
         ));
         intCombo.valueProperty().addListener(valueListener);
         intCombo.setPromptText("type a number");
+        intCombo.focusedProperty().addListener(new InvalidationListener() {
+
+            @Override
+            public void invalidated(Observable o) {
+                log.debug("focus invalidated= {}, value= {}", intCombo, intCombo.isFocused());                
+            }
+        });
+        intCombo.focusedProperty().addListener(new ChangeListener<Boolean>() {
+
+            @Override
+            public void changed(
+                    ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+                log.debug("focus changed oldValue= {}, newValue= {}", oldValue, newValue);
+            }
+        });
         //
         AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
         modelCombo.setItems(FXCollections.<Model>observableArrayList(

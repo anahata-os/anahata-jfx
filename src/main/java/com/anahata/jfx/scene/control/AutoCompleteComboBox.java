@@ -13,10 +13,7 @@ import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBoxBase;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.SingleSelectionModel;
+import javafx.scene.control.*;
 import javafx.util.Callback;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -112,7 +109,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final DataFilter<T> getDataFilter() {
         return dataFilterProperty().get();
     }
-    
+
     public ObjectProperty<DataFilter<T>> dataFilterProperty() {
         return dataFilter;
     }
@@ -143,6 +140,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     /**
      * Placeholder for popup if no items in list.
      * NOTE: Currently not used we may implement it later if there will be need for it.
+     *
      * @return placeholder property.
      */
     public final ObjectProperty<Node> placeholderProperty() {
@@ -191,7 +189,25 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     // == PLACEHOLDER TEXT
     // 
-    
+    // == EDITOR
+    // used by binder try fake focus later.
+    private TextField textField;
+
+    private ReadOnlyObjectWrapper<TextField> editor;
+
+    public final TextField getEditor() {
+        return editorProperty().get();
+    }
+
+    public final ReadOnlyObjectProperty<TextField> editorProperty() {
+        if (editor == null) {
+            editor = new ReadOnlyObjectWrapper<>(this, "editor");
+            textField = new AutoCompleteComboBoxSkin.FakeFocusTextField();
+            editor.set(textField);
+        }
+        return editor.getReadOnlyProperty();
+    }
+
     // == PRIVATE METHODS ========================================================================
     private void init() {
         setDataFilter(new DefaultDataFilter());
@@ -199,7 +215,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     private void updateValue(T item) {
-        log.debug("updateValue= {}", item);
+//        log.debug("updateValue= {}", item);
         setValue(item); // check if bound it could throw ex
     }
 
@@ -208,7 +224,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public Property getNodeModelValueProperty(AutoCompleteComboBox node) {
         return valueProperty();
     }
-    
+
     // == HELPERS ==============================================================================
     //    
     // == SELECTION MODEL IMPL FOR AUTO COMBO ==================================================
@@ -253,6 +269,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public static interface DataFilter<T> {
         /**
          * Checks if item matches string entered into auto complete combo.
+         *
          * @param item item that is iterated.
          * @param text text from text field.
          * @return true if matches false otherwise.
