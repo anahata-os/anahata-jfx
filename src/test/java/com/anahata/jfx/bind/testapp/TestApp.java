@@ -3,7 +3,6 @@ package com.anahata.jfx.bind.testapp;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox.DataFilter;
-import com.anahata.jfx.scene.control.AutoCompleteComboBoxOld;
 import com.anahata.jfx.test.TestProperties;
 import com.anahata.util.cdi.Cdi;
 import javafx.application.Application;
@@ -47,7 +46,7 @@ public class TestApp extends Application {
 
         TabPane tabPane = new TabPane();
         tab(tabPane, "Disabled Processing", createDisabledTab());
-        tab(tabPane, "Validation", createValidationTab());
+        tab(tabPane, "Validation And Bindings", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
         tab(tabPane, "AutoCompleteComboBox", createComboTab());
 
@@ -227,15 +226,11 @@ public class TestApp extends Application {
         //
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
-        normalCombo.setStyle("-fx-border-color:blue;");
-        //
-        AutoCompleteComboBoxOld<String> oldCombo = new AutoCompleteComboBoxOld<>();
-        oldCombo.setItems(FXCollections.observableArrayList(items));
-        oldCombo.setStyle("-fx-border-color: green;");
+        normalCombo.setStyle("-fx-border-color:blue;");             
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
-        vb.getChildren().addAll(combo, intCombo, modelCombo, normalCombo, oldCombo);
+        vb.getChildren().addAll(combo, intCombo, modelCombo);
 
         //
         StackPane sp = new StackPane();
