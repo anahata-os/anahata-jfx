@@ -53,6 +53,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public AutoCompleteComboBox(ObservableList<T> items) {
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         setItems(items);
+        setEditable(true);
         init();
     }
 
