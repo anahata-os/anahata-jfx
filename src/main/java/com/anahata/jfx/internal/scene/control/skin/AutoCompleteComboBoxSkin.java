@@ -12,6 +12,7 @@ import com.sun.javafx.scene.control.skin.VirtualFlow;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
@@ -20,10 +21,12 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
+import javafx.event.EventTarget;
 import javafx.geometry.HPos;
 import javafx.geometry.Point2D;
 import javafx.geometry.VPos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -77,7 +80,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // items that go to listView
     private ObservableList<T> listViewItems;
 
+    // == FLAGS
     private boolean settingText = false;
+
+    private boolean selectBlock = true;
 
     // pane with list and placeholder
     //private StackPane popupContentPane; 
@@ -141,8 +147,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             @Override
             public void invalidated(Observable o) {
                 T item = listView.getSelectionModel().getSelectedItem();
-                // dont set as value in combo until enter or space pressed
-//                combo.getSelectionModel().select(item);
+                log.debug("selected item= {}", item);
+                // dont set as value in combo until enter or space pressed              
+                combo.getSelectionModel().select(item);
             }
         });
         //
@@ -150,6 +157,21 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
             @Override
             public void handle(MouseEvent t) {
+                //
+                EventTarget target = t.getTarget();
+                log.debug("mouse released target= {}", target);
+                if (target instanceof Parent) {
+                    List<String> styleClass = ((Parent)target).getStyleClass();
+                    log.debug("styleclasses= {}", styleClass);
+                    if (styleClass.contains("thumb")
+                            || styleClass.contains("track")
+                            || styleClass.contains("decrement-arrow")
+                            || styleClass.contains("increment-arrow")) {
+                        // return if clicked on any scroll-bar child, dont hide
+                        return;
+                    }
+                }
+                //
                 combo.hide(); // hide when clicked on list
             }
         });
@@ -174,7 +196,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             }
         });
         //
-//        listView.setFocusTraversable(false);        
+        listView.setFocusTraversable(false);
         //
         return listView;
     }

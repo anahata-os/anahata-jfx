@@ -40,13 +40,13 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     // == CONTRUCTORS
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
         super(combo);
-        this.combo = combo;
+        this.combo = combo;        
         init();
     }
 
     // == PRIVATE METHODS
     private void init() {
-        log.debug("behavior init");
+//        log.debug("behavior init");
     }
 
     // == OVERRIDES
