@@ -60,6 +60,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private static final String VALUE_PROP_NAME = "VALUE";
 
+    private static final String SHOWING_PROP_NAME = "SHOWING";
+
     private static final String PROMPT_TEXT_PROP_NAME = "PROMPT_TEXT";
 
     // == FIELDS 
@@ -112,8 +114,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         // update cell factory
         updateCellFactory();
         // update textField
-        // update value
+        // update value        
         updateValue();
+
     }
 
     private void initListeners() {
@@ -258,12 +261,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         T item = combo.getValue();
         log.debug("update item= {}", item);
         if (item != null) {
-            // setAll items back to listView so we can find cell with getListCell
-//            if(!combo.isShowing()) {
-
-//            }            
-            settingText = true;
+            settingText = true;            
             updateItems();
+//            listView.getSelectionModel().select(item);
             String cellText = getListCellText(listView, item);
             log.debug("cellText= {}", cellText);
             textField.setText(cellText);
@@ -332,7 +332,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private void updateFilteredItems() {
         if (settingText) {
-//            log.debug("setttingText= {}", settingText);
+            log.debug("setttingText= {}", settingText);
             return;
         }
         String text = textField.getText();
@@ -407,18 +407,18 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     /**
      * Returns popup prefered position.
      *
-     * @return
+     * @return Point2D object of pref popup position.
      */
     private Point2D getPrefPopupPosition() {
-        // com.sun.javafx.Utils has utility methods mostly for used by skins but it also has math, string, color utils
         return Utils.pointRelativeTo(getSkinnable(), getPopupContent(), HPos.CENTER, VPos.BOTTOM, -7, -10, true);
     }
 
     // == OVERRIDES ==============================================================
     @Override
     protected void handleControlPropertyChanged(String property) {
+        log.debug("handlePropertyChanged= {}", property);
         // FIX for click on arrow-button shows whole list not filtered
-        if ("SHOWING".equals(property)) {
+        if (SHOWING_PROP_NAME.equals(property)) {
             if (combo.isShowing()) {
                 updateFilteredItems();
             }
@@ -451,6 +451,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     @Override
     public Node getDisplayNode() {
         // it is always editable so textField ignoring editable from comboBox base
+//        updateTextField();
         return textField;
     }
 
@@ -474,10 +475,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         // force refresh of listView
         listView.setItems(null);
         listView.setItems(listViewItems);
-        refreshListView(listView);
 //        filteredItems.setAll(combo.getItems());
 //        listView.requestLayout();
         getSkinnable().requestLayout();
+        refreshListView(listView);
     }
 
     public ListView<T> getListView() {
@@ -488,27 +489,28 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     /**
      * Gets cell text from ListView based on item.
      *
-     * @param <T>  type of ListView
-     * @param listView   ListView
-     * @param item item
+     * @param <T>      type of ListView
+     * @param listView ListView
+     * @param item     item
      * @return text of item if found, empty string otherwise.
      */
     private static <T> String getListCellText(ListView<T> listView, T item) {
         int index = listView.getItems().indexOf(item);
         String text = "";
-        log.debug("item= {}, index= {}", item, index);
+
         if (index != -1) {
             text = getListCellText(listView, index);
         }
+        log.debug("getListCellText item= {}, index= {}, text= {}", item, index, text);
         return text;
     }
 
     /**
      * Gets cell text from listView at specified index from
      *
-     * @param <T>   type of ListView
-     * @param listView    listView
-     * @param index index
+     * @param <T>      type of ListView
+     * @param listView listView
+     * @param index    index
      * @return cells text of empty string if not found.
      */
     private static <T> String getListCellText(ListView<T> listView, int index) {
@@ -520,9 +522,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     /**
      * Gets cell from index
      *
-     * @param <T>   type of list
-     * @param listView    listView from which we need cell
-     * @param index index of cell
+     * @param <T>      type of list
+     * @param listView listView from which we need cell
+     * @param index    index of cell
      * @return cell if found null otherwise.
      */
     private static <T> ListCell<T> getListCell(ListView<T> listView, int index) {
@@ -549,12 +551,14 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 ignored.printStackTrace();
             }
         }
+        log.debug("getListCell cell= {}", cell);
         return cell;
     }
 
     /**
      * Refreshes listView, forces recreating of cells.
-     * @param <T> type of listView
+     *
+     * @param <T>      type of listView
      * @param listView listView that needs refreshing.
      */
     private static <T> void refreshListView(ListView<T> listView) {

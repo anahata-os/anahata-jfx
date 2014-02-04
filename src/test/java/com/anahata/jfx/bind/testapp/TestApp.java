@@ -206,6 +206,7 @@ public class TestApp extends Application {
         ));
         intCombo.valueProperty().addListener(valueListener);
         intCombo.setPromptText("type a number");
+        intCombo.setValue(10);
         //
 //        intCombo.focusedProperty().addListener(new InvalidationListener() {
 //
