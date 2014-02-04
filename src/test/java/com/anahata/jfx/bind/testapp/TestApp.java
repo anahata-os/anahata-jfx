@@ -157,6 +157,7 @@ public class TestApp extends Application {
             "ted",
             "tesa",
             "combo"
+//            "combo combo combo combo combo combo combo combo combo combo "
         };
         //
         InvalidationListener valueListener = new InvalidationListener() {
@@ -192,21 +193,22 @@ public class TestApp extends Application {
         ));
         intCombo.valueProperty().addListener(valueListener);
         intCombo.setPromptText("type a number");
-        intCombo.focusedProperty().addListener(new InvalidationListener() {
-
-            @Override
-            public void invalidated(Observable o) {
-                log.debug("focus invalidated= {}, value= {}", intCombo, intCombo.isFocused());                
-            }
-        });
-        intCombo.focusedProperty().addListener(new ChangeListener<Boolean>() {
-
-            @Override
-            public void changed(
-                    ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
-                log.debug("focus changed oldValue= {}, newValue= {}", oldValue, newValue);
-            }
-        });
+        //
+//        intCombo.focusedProperty().addListener(new InvalidationListener() {
+//
+//            @Override
+//            public void invalidated(Observable o) {
+//                log.debug("focus invalidated= {}, value= {}", intCombo, intCombo.isFocused());                
+//            }
+//        });
+//        intCombo.focusedProperty().addListener(new ChangeListener<Boolean>() {
+//
+//            @Override
+//            public void changed(
+//                    ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+//                log.debug("focus changed oldValue= {}, newValue= {}", oldValue, newValue);
+//            }
+//        });
         //
         AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
         modelCombo.setItems(FXCollections.<Model>observableArrayList(
@@ -244,6 +246,8 @@ public class TestApp extends Application {
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
         normalCombo.setStyle("-fx-border-color:blue;");             
+        //
+        
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);

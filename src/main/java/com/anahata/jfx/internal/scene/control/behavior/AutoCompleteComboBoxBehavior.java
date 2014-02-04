@@ -34,13 +34,15 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     private static final String SELECT_ACTION = "select";
 
+    private static final String SELECT_AND_TRAVERSE_ACTION = "selectAndTraverse";
+
     static {
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.UP, KeyEvent.KEY_PRESSED, SELECT_PREVIOUS_ACTION));
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.DOWN, KeyEvent.KEY_PRESSED, SELECT_NEXT_ACTION));
         // select keys
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.ENTER, KeyEvent.KEY_RELEASED, SELECT_ACTION));
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.SPACE, KeyEvent.KEY_RELEASED, SELECT_ACTION));
-//        AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.TAB, KeyEvent.KEY_RELEASED, SELECT_ACTION));
+        AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.TAB, KeyEvent.KEY_RELEASED, SELECT_AND_TRAVERSE_ACTION));
         AUTO_COMBO_BINDINGS.addAll(COMBO_BOX_BASE_BINDINGS);
     }
 
@@ -78,6 +80,9 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
             case SELECT_ACTION:
                 select();
                 break;
+            case SELECT_AND_TRAVERSE_ACTION:
+                selectAndTraverse();
+                break;
             default:
                 super.callAction(actionName);
                 break;
@@ -85,6 +90,28 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     }
 
     // == ACTIONS 
+    public void selectAndTraverse() {
+        // select
+        Skin skin = combo.getSkin();
+        if (skin instanceof AutoCompleteComboBoxSkin) {
+            AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
+            SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
+            log.debug("selectionModel= {}", selectionModel);
+            if (selectionModel == null) {
+                return;
+            }
+            T item = (T)selectionModel.getSelectedItem();
+            if (item != null) {
+                combo.getSelectionModel().select(item);
+            } 
+        }
+        // hide and traverse focus
+        if (combo.isShowing()) {
+            hide();
+            traverseNext();
+        }
+    }
+
     public void select() {
         Skin skin = combo.getSkin();
         if (skin instanceof AutoCompleteComboBoxSkin) {
