@@ -247,12 +247,26 @@ public class TestApp extends Application {
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
-        vb.getChildren().addAll(combo, intCombo, modelCombo, normalCombo);
+        vb.getChildren().addAll(
+                createLabeledCombo("String AutoCombo", combo),
+                createLabeledCombo("Integer AutoCombo", intCombo),
+                createLabeledCombo("Model AutoCombo", modelCombo),
+                createLabeledCombo("Normal JFX Combo", normalCombo)
+        );
 
         //
         StackPane sp = new StackPane();
+        sp.setAlignment(Pos.CENTER);
         sp.getChildren().addAll(vb);
         return sp;
+    }
+    
+    private HBox createLabeledCombo(String title, ComboBoxBase<?> combo) {
+        HBox hb = new HBox(10);
+        hb.setAlignment(Pos.CENTER);
+        Label label = new Label(title);
+        hb.getChildren().addAll(label, combo);
+        return hb;
     }
 
     @Data
