@@ -51,6 +51,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Binds a JavaFX node to an attribute of a bean.
@@ -61,7 +63,16 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Getter(AccessLevel.PACKAGE)
 @Slf4j
 public class Binding {
+    //== constants ====================================================================================================
+    
+    /** Binding logger. */
+    private static final Logger blog = LoggerFactory.getLogger(Binding.class.getName() + "#bind");
+    
+    /** Validation logger. */
+    private static final Logger vlog = LoggerFactory.getLogger(Binding.class.getName() + "#validate");
+    
     //== attributes ===================================================================================================
+    
     private Validator validator;
 
     private Object node;
@@ -295,7 +306,7 @@ public class Binding {
         }
 
         if (!isInContext()) {
-            log.debug("BINDING MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
+            blog.debug("MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
         }
@@ -303,7 +314,7 @@ public class Binding {
         block = true;
         final Object modelValue = getModelValue();
 
-        log.debug("BINDING MODEL -> UI: {}.{}={} bean identityHashCode={} value identityHashCode={}",
+        blog.debug("MODEL -> UI: {}.{}={} bean identityHashCode={} value identityHashCode={}",
                 beanClass.getSimpleName(), propertyName, modelValue,
                 System.identityHashCode(targetBean), System.identityHashCode(modelValue));
 
@@ -404,17 +415,17 @@ public class Binding {
 
     void validate(boolean publishError) {
         if (block) {
-            log.debug("Validate: {}.{} Exiting due to blocked", beanClass.getSimpleName(), propertyName);
+            vlog.debug("{}.{} Exiting due to blocked", beanClass.getSimpleName(), propertyName);
             return;
         }
 
         if (targetBean.getValue() == null) {
-            log.debug("Validate: {}.{} Exiting due to null targetBean value", beanClass.getSimpleName(), propertyName);
+            vlog.debug("{}.{} Exiting due to null targetBean value", beanClass.getSimpleName(), propertyName);
             return;
         }
 
         if (!isInContext()) {
-            log.debug("Validate: {}.{} Not validating as target bean class not compatible: {}",
+            vlog.debug("{}.{} Not validating as target bean class not compatible: {}",
                     beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
             return;
         }
@@ -424,7 +435,7 @@ public class Binding {
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
 
         if (nodeIsBindForm && !childValidation) {
-            log.debug("Validate: {}.{} Exiting due to BindForm without child validation,", beanClass.getSimpleName(),
+            vlog.debug("{}.{} Exiting due to BindForm without child validation,", beanClass.getSimpleName(),
                     propertyName);
             return;
         }
@@ -434,7 +445,7 @@ public class Binding {
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
 
         if (ActivatableUtils.isInactive(value)) {
-            log.debug("Validate: {}.{} Exiting due to inactive", beanClass.getSimpleName(), propertyName);
+            vlog.debug("{}.{} Exiting due to inactive", beanClass.getSimpleName(), propertyName);
             clearMessages();
             return;
         }
@@ -486,12 +497,12 @@ public class Binding {
         Set<Node> valNodes = new HashSet<>();
 
         if (!cvs.isEmpty()) {
-            if (log.isDebugEnabled()) {
-                log.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
+            if (vlog.isDebugEnabled()) {
+                vlog.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
                         objectToString(node), beanClass.getSimpleName(), propertyName, targetBean.get().toString());
 
                 for (ConstraintViolation<Object> cv : cvs) {
-                    log.debug("  Root={} Leaf={} Path={} Message={}",
+                    vlog.debug("  Root={} Leaf={} Path={} Message={}",
                             cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
                             cv.getPropertyPath(), cv.getMessage());
                 }
@@ -521,7 +532,7 @@ public class Binding {
         }
 
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
-            log.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
+            vlog.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
                     propertyName);
             jfxMessages.clearMessage((Node)node);
         }
@@ -569,14 +580,14 @@ public class Binding {
         }
 
         if (!cvs.isEmpty()) {
-            if (log.isDebugEnabled()) {
-                log.debug("Validation errors ({}) for group {}, {} {}.{} {}:",
+            if (vlog.isDebugEnabled()) {
+                vlog.debug("Validation errors ({}) for group {}, {} {}.{} {}:",
                         publishError ? "published" : "unpublished",
                         validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName,
                         targetBean.get().toString());
 
                 for (ConstraintViolation<Object> cv : cvs) {
-                    log.debug("  Root={} Leaf={} Path={} Message={}",
+                    vlog.debug("  Root={} Leaf={} Path={} Message={}",
                             cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(),
                             cv.getPropertyPath(), cv.getMessage());
                 }
@@ -676,9 +687,10 @@ public class Binding {
         return sb.toString();
     }
 
+    @SuppressWarnings("unchecked")
     private void refreshContext() {
-        inContext.set(
-                this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass()) : false);
+        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass())
+                : false);
     }
 
     //== classes ======================================================================================================
@@ -728,11 +740,11 @@ public class Binding {
             }
 
             final Object value = prepareModelValue(newValue);
-            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
+            blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
             
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, value)) {
-                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+                blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
             validate(true);
@@ -804,10 +816,10 @@ public class Binding {
 
             @SuppressWarnings("unchecked")
             final List list = new ArrayList(change.getList());
-            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
+            blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
             
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, list)) {
-                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+                blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
             validate(true);
@@ -824,10 +836,10 @@ public class Binding {
 
             @SuppressWarnings("unchecked")
             final Set set = new HashSet(change.getSet());
-            log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
+            blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
             
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, set)) {
-                log.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
+                blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
             validate(true);
