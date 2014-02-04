@@ -49,7 +49,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         setItems(items);
         setEditable(true);
-        init();
+        init();        
     }
 
     // == PROPERTIES ===========================================================================
@@ -168,7 +168,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             super.invalidated(); //To change body of generated methods, choose Tools | Templates.
             SingleSelectionModel<T> sm = get();
             if (sm != null) {
-                log.debug("selectionModel set= {}", sm);
+//                log.debug("selectionModel set= {}", sm);
                 sm.selectedItemProperty().addListener(selectedItemListener);
             }
         }
@@ -215,7 +215,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     private void updateValue(T item) {
-//        log.debug("updateValue= {}", item);
+        log.debug("updateValue= {}", item);
         setValue(item); // check if bound it could throw ex
     }
 

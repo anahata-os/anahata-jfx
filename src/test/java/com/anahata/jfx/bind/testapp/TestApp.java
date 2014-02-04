@@ -247,7 +247,7 @@ public class TestApp extends Application {
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
-        vb.getChildren().addAll(combo, intCombo, modelCombo);
+        vb.getChildren().addAll(combo, intCombo, modelCombo, normalCombo);
 
         //
         StackPane sp = new StackPane();

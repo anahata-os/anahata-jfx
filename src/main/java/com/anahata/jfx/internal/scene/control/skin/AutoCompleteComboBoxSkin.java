@@ -29,6 +29,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Callback;
 import lombok.extern.slf4j.Slf4j;
@@ -99,6 +100,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         listView = createListView();
         textField = createTextField();
 
+        getChildren().add(textField);
+//        getChildren().add(listView);
         // update items
         updateItems();
         // update cell factory
@@ -122,6 +125,20 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.debug("newFocus= " + newFocus);
                 wasComboFocused = true;
                 ((FakeFocusTextField)textField).setFakeFocus(newFocus);
+            }
+        });
+        
+        combo.addEventFilter(KeyEvent.ANY, new EventHandler<KeyEvent>() {
+
+            @Override
+            public void handle(KeyEvent keyEvent) {
+//                System.out.println("target= " + keyEvent.getTarget());
+                // if typing on textfield that is ok
+                if(keyEvent.getTarget().equals(textField)) {
+                    return;
+                } else { // if typing on combo textfield does not recieve events so refire it to textfield
+                    textField.fireEvent(keyEvent.copyFor(textField, textField));
+                }
             }
         });
     }
