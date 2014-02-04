@@ -286,9 +286,9 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             if (item != null) {
                 if (item instanceof Displayable) {
                     Displayable displayable = (Displayable)item;
-                    match = StringUtils.startsWithIgnoreCase(displayable.getDisplayValue(), text);
+                    match = StringUtils.containsIgnoreCase(displayable.getDisplayValue(), text);
                 } else {
-                    match = StringUtils.startsWithIgnoreCase(item.toString(), text);
+                    match = StringUtils.containsIgnoreCase(item.toString(), text);
                 }
             }
             return match;
