@@ -283,11 +283,13 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         @Override
         public boolean matches(T item, String text) {
             boolean match = false;
-            if (item != null) {
+            if (item != null) {                
                 if (item instanceof Displayable) {
+                    log.debug("DefaultDataFilter filtering displayable= {}", item);
                     Displayable displayable = (Displayable)item;
                     match = StringUtils.containsIgnoreCase(displayable.getDisplayValue(), text);
                 } else {
+                    log.debug("DefaultDataFilter filtering instance= {}", item);
                     match = StringUtils.containsIgnoreCase(item.toString(), text);
                 }
             }
