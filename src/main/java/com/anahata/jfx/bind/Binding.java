@@ -1,5 +1,6 @@
 package com.anahata.jfx.bind;
 
+import com.anahata.jfx.bind.Binder.BindingPhase;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.converter.ConverterFactory;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
@@ -722,7 +723,7 @@ public class Binding {
     private class PropertyChangeListener implements ChangeListener {
         @Override
         public void changed(ObservableValue ov, Object oldValue, Object newValue) {
-            if (!isInContext() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
 
@@ -762,7 +763,7 @@ public class Binding {
     private class FocusListener implements ChangeListener<Boolean> {
         @Override
         public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
-            if (!isInContext() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
 
@@ -810,7 +811,7 @@ public class Binding {
     private class ListPropertyChangeListener implements ListChangeListener {
         @Override
         public void onChanged(Change change) {
-            if (!isInContext() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
 
@@ -830,7 +831,7 @@ public class Binding {
     private class SetPropertyChangeListener implements SetChangeListener {
         @Override
         public void onChanged(Change change) {
-            if (!isInContext() || block || binder.isBlock()) {
+            if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
 
