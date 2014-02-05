@@ -53,8 +53,9 @@ public class TestApp extends Application {
         tab(tabPane, "Disabled Processing", createDisabledTab());
         tab(tabPane, "Validation And Bindings", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
-        tab(tabPane, "AutoCompleteComboBox", createComboTab());
-
+        Tab autoComboTab = tab(tabPane, "AutoCompleteComboBox", createComboTab());
+        tabPane.getSelectionModel().select(autoComboTab);
+        
         Scene scene = new Scene(tabPane);
         stage.setScene(scene);
         stage.show();
@@ -242,6 +243,7 @@ public class TestApp extends Application {
         //
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
+        normalCombo.setValue(items[5]);
         normalCombo.setStyle("-fx-border-color: green;");
         //
 
@@ -265,7 +267,7 @@ public class TestApp extends Application {
 
     private HBox createLabeledCombo(String title, ComboBoxBase<?> combo) {
         HBox hb = new HBox(10);
-        combo.setStyle("-fx-border-color: deepblue;");
+        combo.setStyle("-fx-border-color: deepskyblue;");
         hb.setAlignment(Pos.CENTER);
         Label label = new Label(title);
         hb.getChildren().addAll(label, combo);

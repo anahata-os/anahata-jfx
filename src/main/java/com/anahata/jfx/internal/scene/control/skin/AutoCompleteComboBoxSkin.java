@@ -108,17 +108,34 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
         getChildren().add(textField);
 
-//        getChildren().add(listView);        
+        getChildren().add(listView);        
         // update items
         updateItems();
         // update cell factory
         updateCellFactory();
         // update textField
+        updateDisplayValue();
         // update value        
         updateValue();
+        
+        
 
     }
 
+    private void updateDisplayValue() {
+//        ((FakeFocusTextField)textField).setFakeFocus(true);
+//        ((FakeFocusTextField)textField).setFakeFocus(false);
+//        ((AutoCompleteComboBoxBehavior)getBehavior()).select();
+        // fix for initial value is not shown
+        // show/hide so listview is updated try to find better way then this
+        combo.show();
+        combo.hide();
+        //
+        T item = combo.getValue();
+        int index = listView.getItems().indexOf(item);
+        log.debug("updateDisplay- item= {}, index= {}", item, index);
+    }
+    
     private void initListeners() {
         registerChangeListener(combo.itemsProperty(), ITEMS_PROP_NAME);
         registerChangeListener(combo.visibleRowCountProperty(), VISIBLE_ROW_COUNT_PROP_NAME);
