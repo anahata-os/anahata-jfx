@@ -10,6 +10,8 @@ import javafx.beans.DefaultProperty;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
@@ -49,7 +51,8 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         getStyleClass().add(DEFAULT_STYLE_CLASS);
         setItems(items);
         setEditable(true);
-        init();        
+        init();
+        initListeners();
     }
 
     // == PROPERTIES ===========================================================================
@@ -187,8 +190,29 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
     //</editor-fold>
 
+    //<editor-fold defaultstate="collapsed" desc="PREF LIST VIEW WIDTH">
+    // == PREF LIST VIEW WIDTH
+    private DoubleProperty prefListViewWidth;
+
+    public final DoubleProperty prefListViewWidthProperty() {
+        if (prefListViewWidth == null) {
+            prefListViewWidth = new SimpleDoubleProperty(this, "prefListViewWidth");
+        }
+        return prefListViewWidth;
+    }
+
+    public final double getPrefListViewWidth() {
+        return prefListViewWidth == null ? -1.0d : prefListViewWidth.get();
+    }
+
+    public final void setPrefListViewWidth(double value) {
+        prefListViewWidthProperty().set(value);
+    }
+    //</editor-fold>
+
     // == PLACEHOLDER TEXT
     // 
+    //<editor-fold defaultstate="collapsed" desc="EDITOR FX PROPERTY">
     // == EDITOR
     // used by binder try fake focus later.
     private TextField textField;
@@ -207,6 +231,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         }
         return editor.getReadOnlyProperty();
     }
+    //</editor-fold>
 
     // == PRIVATE METHODS ========================================================================
     private void init() {
@@ -214,8 +239,28 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         setSelectionModel(new AutoComboBoxSelectionModel<>(this));
     }
 
+    private void initListeners() {
+        valueProperty().addListener(new ChangeListener<T>() {
+
+            @Override
+            public void changed(
+                    ObservableValue<? extends T> ov, T oldValue, T newValue) {
+                log.debug("valueChanged oldValue= {}, newValue= {}", oldValue, newValue);
+                if (getItems() == null) {
+                    return;
+                }
+                SelectionModel<T> sm = getSelectionModel();
+                int index = getItems().indexOf(newValue);
+                log.debug("index= {}", index);
+                if(index != -1) {
+                    sm.select(index);
+                }
+            }
+        });
+    }
+
     private void updateValue(T item) {
-        log.debug("updateValue= {}", item);
+        log.debug("combo updateValue= {}", item);
         setValue(item); // check if bound it could throw ex
     }
 
@@ -283,7 +328,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         @Override
         public boolean matches(T item, String text) {
             boolean match = false;
-            if (item != null) {                
+            if (item != null) {
                 if (item instanceof Displayable) {
                     log.debug("DefaultDataFilter filtering displayable= {}", item);
                     Displayable displayable = (Displayable)item;

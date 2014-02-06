@@ -29,7 +29,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import static com.anahata.jfx.test.TestJfxUtils.*;
-import static javafx.application.Application.*;
 
 /**
  * A test application for JavaFX binding.
@@ -160,8 +159,8 @@ public class TestApp extends Application {
             "tec",
             "ted",
             "tesa",
-            "combo"
-//            "combo combo combo combo combo combo combo combo combo combo "
+            "combo",
+            "combo combo combo combo combo combo combo combo combo combo"
         };
 
         Model[] modelItems = new Model[]{
@@ -182,10 +181,12 @@ public class TestApp extends Application {
             }
         };
         //
-        AutoCompleteComboBox<String> combo = new AutoCompleteComboBox<>();
-        combo.setItems(FXCollections.<String>observableArrayList(items));
-        combo.setVisibleRowCount(4);
-        combo.valueProperty().addListener(valueListener);
+        AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
+        stringCombo.setItems(FXCollections.<String>observableArrayList(items));
+        stringCombo.setVisibleRowCount(4);
+        stringCombo.valueProperty().addListener(valueListener);
+        stringCombo.setPrefListViewWidth(180);
+        stringCombo.setPrefWidth(100);
         //
         final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
         intCombo.setItems(FXCollections.observableArrayList(
@@ -245,17 +246,18 @@ public class TestApp extends Application {
         normalCombo.setEditable(true);
         normalCombo.setValue(items[5]);
         normalCombo.setStyle("-fx-border-color: green;");
+        normalCombo.setPrefWidth(100);
         //
 
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
         vb.getChildren().addAll(
-                createLabeledCombo("String AutoCombo", combo),
-                createLabeledCombo("Integer AutoCombo", intCombo),
-                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
-                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
-                createLabeledCombo("Normal JFX Combo", normalCombo)
+//                createLabeledCombo("String AutoCombo", stringCombo),
+                createLabeledCombo("Integer AutoCombo", intCombo)
+//                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
+//                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
+//                createLabeledCombo("Normal JFX Combo", normalCombo)
         );
 
         //
