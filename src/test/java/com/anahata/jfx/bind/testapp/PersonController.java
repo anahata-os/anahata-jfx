@@ -94,9 +94,23 @@ public class PersonController {
         lastName = new TextField();
         firstGridPane.add(lastName, 1, 1);
         
+        firstGridPane.add(new Label("Age"), 0, 2);
+        
         age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
         firstGridPane.add(age, 1, 2);
-
+        
+        Button reset = new Button("Reset");
+        
+        reset.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent t) {
+                model.get().setAge(null);
+                binder.bindFromModel();
+            }
+        });
+        
+        firstGridPane.add(reset, 0, 3);
+        
         firstVbox.getChildren().add(firstGridPane);
 
         firstTab = tab(tabPane, "Name", firstVbox);
@@ -119,7 +133,7 @@ public class PersonController {
         secondTab = tab(tabPane, "Phone", secondVbox);
 
         vbox = new VBox(8);
-
+        
         validate = new Button("Validate");
 
         validate.setOnAction(new EventHandler<ActionEvent>() {
@@ -128,10 +142,9 @@ public class PersonController {
                 binder.validate(true);
             }
         });
-
+        
         vbox.getChildren().add(tabPane);
         vbox.getChildren().add(validate);
-
         binder.init(this);
     }
 }
