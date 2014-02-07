@@ -99,7 +99,8 @@ public class PersonController {
         age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
         firstGridPane.add(age, 1, 2);
         
-        Button reset = new Button("Reset");
+        Button reset = new Button("Reset Age to null");
+        firstGridPane.add(reset, 0, 3);
         
         reset.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -109,7 +110,16 @@ public class PersonController {
             }
         });
         
-        firstGridPane.add(reset, 0, 3);
+        Button setTo22 = new Button("Set Age to 22");
+        firstGridPane.add(setTo22, 1, 3);
+        
+        setTo22.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent t) {
+                model.get().setAge(22);
+                binder.bindFromModel();
+            }
+        });
         
         firstVbox.getChildren().add(firstGridPane);
 
