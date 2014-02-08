@@ -1,6 +1,7 @@
 package com.anahata.jfx.concurrent;
 
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.progress.ProgressListener;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
@@ -46,7 +47,7 @@ import org.apache.commons.lang3.Validate;
  * @author pablo
  */
 @Slf4j
-public abstract class ApplicationTask<T> extends Task<T> implements EventHandler {
+public abstract class ApplicationTask<T> extends Task<T> implements EventHandler, ProgressListener {
     /**
      * Thread pool for launching Application Tasks.
      */
@@ -81,7 +82,6 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
                 log.trace("{} scheduled", getTitle());
 
                 //notify application when there is a task status change
-
                 ChangeListener<Object> updateMainAppListener = new ChangeListener<Object>() {
                     @Override
                     public void changed(ObservableValue<? extends Object> ov, Object t, Object t1) {
@@ -99,7 +99,6 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
                 Cdi.fireEvent(ApplicationTask.this);
             }
         });
-
 
         super.setOnFailed(new EventHandler() {
             @Override
@@ -179,4 +178,10 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
 
         return mainVbox;
     }
+
+    @Override
+    public void progress(double progress) {
+        updateProgress(progress, 1);
+    }
+
 }
