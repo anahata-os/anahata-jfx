@@ -5,6 +5,7 @@ import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox.DataFilter;
 import com.anahata.jfx.test.TestProperties;
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.formatting.Displayable;
 import javafx.application.Application;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
@@ -21,12 +22,13 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Callback;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import static com.anahata.jfx.test.TestJfxUtils.*;
-import static javafx.application.Application.*;
 
 /**
  * A test application for JavaFX binding.
@@ -50,8 +52,9 @@ public class TestApp extends Application {
         tab(tabPane, "Disabled Processing", createDisabledTab());
         tab(tabPane, "Validation And Bindings", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
-        tab(tabPane, "AutoCompleteComboBox", createComboTab());
-
+        Tab autoComboTab = tab(tabPane, "AutoCompleteComboBox", createComboTab());
+        tabPane.getSelectionModel().select(autoComboTab);
+        
         Scene scene = new Scene(tabPane);
         stage.setScene(scene);
         stage.show();
@@ -156,8 +159,18 @@ public class TestApp extends Application {
             "tec",
             "ted",
             "tesa",
-            "combo"
-//            "combo combo combo combo combo combo combo combo combo combo "
+            "combo",
+            "combo combo combo combo combo combo combo combo combo combo"
+        };
+
+        Model[] modelItems = new Model[]{
+            new Model("test title"),
+            new Model("title2"),
+            new Model("tiabc"),
+            new Model("auto"),
+            new Model("combo"),
+            new Model("auto combo"),
+            new Model("combo auto")
         };
         //
         InvalidationListener valueListener = new InvalidationListener() {
@@ -168,10 +181,12 @@ public class TestApp extends Application {
             }
         };
         //
-        AutoCompleteComboBox<String> combo = new AutoCompleteComboBox<>();
-        combo.setItems(FXCollections.<String>observableArrayList(items));
-        combo.setVisibleRowCount(4);
-        combo.valueProperty().addListener(valueListener);
+        AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
+        stringCombo.setItems(FXCollections.<String>observableArrayList(items));
+        stringCombo.setVisibleRowCount(4);
+        stringCombo.valueProperty().addListener(valueListener);
+        stringCombo.setPrefListViewWidth(180);
+        stringCombo.setPrefWidth(100);
         //
         final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
         intCombo.setItems(FXCollections.observableArrayList(
@@ -193,6 +208,7 @@ public class TestApp extends Application {
         ));
         intCombo.valueProperty().addListener(valueListener);
         intCombo.setPromptText("type a number");
+        intCombo.setValue(10);
         //
 //        intCombo.focusedProperty().addListener(new InvalidationListener() {
 //
@@ -211,51 +227,37 @@ public class TestApp extends Application {
 //        });
         //
         AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
-        modelCombo.setItems(FXCollections.<Model>observableArrayList(
-                new Model("test title"),
-                new Model("title2"),
-                new Model("tiabc")
-        ));
-        
-        modelCombo.setCellFactory(new Callback<ListView<Model>, ListCell<Model>>() {
-
-            @Override
-            public ListCell<Model> call(ListView<Model> p) {
-                return new ListCell<Model>() {
-
-                    @Override
-                    protected void updateItem(Model item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (item != null && !empty) {
-                            setText(item.getTitle());
-                        }
-                    }
-                };
-            }
-        });
-
-        modelCombo.setDataFilter(new DataFilter<Model>() {
-
+        modelCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
+        modelCombo.setCellFactory(ModelCellFactory.INSTANCE);
+        modelCombo.valueProperty().addListener(valueListener);
+        //
+        AutoCompleteComboBox<Model> customFilterCombo = new AutoCompleteComboBox<>();
+        customFilterCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
+        customFilterCombo.setCellFactory(ModelCellFactory.INSTANCE);
+        customFilterCombo.setDataFilter(new DataFilter<Model>() {
+//
             @Override
             public boolean matches(Model item, String text) {
-                return StringUtils.startsWithIgnoreCase(item.title, text);
+                return StringUtils.endsWithIgnoreCase(item.title, text);
             }
         });
-        modelCombo.valueProperty().addListener(valueListener);
         //
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
-        normalCombo.setStyle("-fx-border-color:blue;");             
+        normalCombo.setValue(items[5]);
+        normalCombo.setStyle("-fx-border-color: green;");
+        normalCombo.setPrefWidth(100);
         //
-        
+
         //
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
         vb.getChildren().addAll(
-                createLabeledCombo("String AutoCombo", combo),
-                createLabeledCombo("Integer AutoCombo", intCombo),
-                createLabeledCombo("Model AutoCombo", modelCombo),
-                createLabeledCombo("Normal JFX Combo", normalCombo)
+//                createLabeledCombo("String AutoCombo", stringCombo),
+                createLabeledCombo("Integer AutoCombo", intCombo)
+//                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
+//                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
+//                createLabeledCombo("Normal JFX Combo", normalCombo)
         );
 
         //
@@ -264,19 +266,46 @@ public class TestApp extends Application {
         sp.getChildren().addAll(vb);
         return sp;
     }
-    
+
     private HBox createLabeledCombo(String title, ComboBoxBase<?> combo) {
         HBox hb = new HBox(10);
+        combo.setStyle("-fx-border-color: deepskyblue;");
         hb.setAlignment(Pos.CENTER);
         Label label = new Label(title);
         hb.getChildren().addAll(label, combo);
         return hb;
     }
 
+    
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
+    public static class ModelCellFactory implements Callback<ListView<Model>, ListCell<Model>> {
+        
+        public static ModelCellFactory INSTANCE = new ModelCellFactory();        
+        
+        @Override
+        public ListCell<Model> call(ListView<Model> p) {
+            return new ListCell<Model>() {
+
+                @Override
+                protected void updateItem(Model item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (item != null && !empty) {
+                        setText(item.getTitle());
+                    }
+                }
+            };
+        }
+    }
+
     @Data
     @AllArgsConstructor
-    public static class Model {
+    public static class Model implements Displayable {
         private String title;
+
+        @Override
+        public String getDisplayValue() {
+            return title;
+        }
     }
 
     public static void main(String[] args) {
