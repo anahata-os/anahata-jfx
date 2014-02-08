@@ -30,7 +30,7 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm {
     //== attributes ===================================================================================================
-    
+
     /**
      * Binder.
      */
@@ -62,25 +62,27 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      * For each column, the class it was defined against. Used to check if bind valid.
      */
     private final Map<String, Class> propertyTypes = new HashMap<>();
-    
+
     /**
      * For each column, a property path for fetching the value.
      */
     private final Map<String, String> columnFields = new HashMap<>();
-    
+
     /**
      * Map columns to bean id's to fetch target beans.
      */
     private final Map<String, Bind> columnIds = new HashMap<>();
-    
+
     /**
      * Keep track of the valid status of each validation group, as we have other criteria.
      */
     private final Map<Class<?>, BooleanProperty> valids = new HashMap<>();
-    
-    /** Map column id's to style classes. */
+
+    /**
+     * Map column id's to style classes.
+     */
     private final Map<String, String> styleClasses = new HashMap<>();
-    
+
     /**
      * The parent BindingTableView.
      */
@@ -88,14 +90,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Setter(AccessLevel.PACKAGE)
     private BindingTableView bindingTableView;
 
-    /** The model for binding to/from. */
+    /**
+     * The model for binding to/from.
+     */
     @BindModel(autoBind = false)
     private final ObjectProperty<T> model = new SimpleObjectProperty<>();
-    
+
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
-    
+
     //== initialization ===============================================================================================
-    
     @PostConstruct
     public void initBindingTableRow() {
         binder.init(this);
@@ -110,21 +113,20 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
             if (column != null) {
                 String id = column.id();
-                
+
                 if (StringUtils.isEmpty(id)) {
                     log.debug("@BindTableColumn annotation without id on {}.{}"
-                            + " field name will be used as column id", 
+                            + " field name will be used as column id",
                             getClass().getName(), field.getName());
                     id = field.getName();
                 }
-                
+
                 Object target = ReflectionUtils.readField(this, Object.class, field);
                 targets.put(id, target);
 
                 // Obtain binding information to work out model field to fetch.
-
                 Bind bind = field.getAnnotation(Bind.class);
-                
+
                 if (bind != null) {
                     final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
 
@@ -138,27 +140,24 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     columnIds.put(id, bind);
                     propertyTypes.put(id, mmFields[0].getType());
                 }
-                
+
                 // Bind the disabled property to the read only property.
-                
                 if (target instanceof Node) {
                     Node node = (Node)target;
                     node.disableProperty().bind(readOnly);
                 }
-                
+
                 // Map a style class.
-                
                 if (!StringUtils.isBlank(column.styleClass())) {
                     styleClasses.put(id, column.styleClass());
                 }
             }
         }
-        
+
         postInit();
     }
 
     //== BindForm =====================================================================================================
-    
     @Override
     public Binder getRootBinder() {
         return bindingTableView.getRootBinder();
@@ -167,7 +166,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     @Override
     public void setRootBinder(Binder binder) {
     }
-    
+
     @Override
     public BindForm getParentBindForm() {
         return binder.getParentBindForm();
@@ -202,7 +201,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public void resetFormModified() {
         binder.resetFormModified();
     }
-    
+
     @Override
     public void bindFromModel() {
         if (isHasValue()) {
@@ -255,7 +254,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== Validations ==================================================================================================
-    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         binder.addValidationGroup(validationGroup);
@@ -306,7 +304,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== public methods ===============================================================================================
-    
     /**
      * Determine if this row has a value.
      *
@@ -325,17 +322,17 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public final Object getTarget(String columnId) {
         return targets.get(columnId);
     }
-    
+
     /**
      * Get the style class set for the column id, to be applied to the cell.
-     * 
+     *
      * @param columnId The column id.
      * @return The style class, or null if not set.
      */
     public final String getStyleClass(String columnId) {
         return styleClasses.get(columnId);
     }
-    
+
     /**
      * Get a model value of a given model for a column id.
      *
@@ -346,14 +343,15 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public final Object getModelValue(String columnId) {
         try {
             final Bind bind = columnIds.get(columnId);
-            
+
             if (bind == null) {
                 return null;
             }
-            
+
             Object target = binder.getTargetBean(bind.id());
-            Object value = isInContext(bind.id(), target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(columnId)) : null;
-            
+            Object value = isInContext(bind.id(), target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
+                    columnId)) : null;
+
             if (value != null) {
                 Converter converter;
 
@@ -363,12 +361,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     // Try an inner class.
                     converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, bind.converter(), this);
                 }
-                
+
                 if (converter != null) {
                     value = converter.getAsNodeModelValue(null, value);
                 }
             }
-            
+
             return value;
         } catch (NestedNullException e) {
             return null;
@@ -396,17 +394,16 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public boolean isReadOnly() {
         return readOnly.get();
     }
-    
+
     public void setReadOnly(boolean readOnly) {
         this.readOnly.set(readOnly);
     }
-    
+
     public BooleanProperty readOnlyProperty() {
         return readOnly;
     }
-    
+
     //== package methods ==============================================================================================
-    
     /**
      * Get all defined column id's.
      *
@@ -421,7 +418,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     //== protected methods ============================================================================================
-    
     @Override
     protected final void updateItem(T item, boolean empty) {
         super.updateItem(item, empty);
@@ -438,6 +434,17 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     /**
+     * The parent BindingController (the controller where the TableView resides)
+     *
+     * @param <C> the controller type
+     * @return the parent controller
+     */
+    protected <C extends BindingController> C getParentController() {
+        Binder parentBinder = (Binder)getBindingTableView().getParentBindForm();
+        return (C)parentBinder.getController();
+    }
+
+    /**
      * Overridable updateItem, with a default noop implementation. This is called after the full state of the row has
      * been set, i.e. the model has been set, or nulled out, and hasValue has been set.
      */
@@ -449,17 +456,16 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
      */
     protected void postInit() {
     }
-    
+
     /**
      * Called after binding from model is completed, so custom code can be hooked in.
-     * 
+     *
      * @param excludeNodes Nodes to exclude from binding.
      */
     protected void postBindFromModel(Object... excludeNodes) {
     }
-    
+
     //== private methods ==============================================================================================
-    
     @SuppressWarnings("unchecked")
     private boolean isInContext(String id, Object target) {
         Class bindType = propertyTypes.get(id);
