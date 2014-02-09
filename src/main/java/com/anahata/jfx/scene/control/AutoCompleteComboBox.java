@@ -171,7 +171,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             super.invalidated(); //To change body of generated methods, choose Tools | Templates.
             SingleSelectionModel<T> sm = get();
             if (sm != null) {
-//                log.debug("selectionModel set= {}", sm);
+//                log.trace("selectionModel set={}", sm);
                 sm.selectedItemProperty().addListener(selectedItemListener);
             }
         }
@@ -245,13 +245,13 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             @Override
             public void changed(
                     ObservableValue<? extends T> ov, T oldValue, T newValue) {
-                log.debug("valueChanged oldValue= {}, newValue= {}", oldValue, newValue);
+                log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
                 if (getItems() == null) {
                     return;
                 }
                 SelectionModel<T> sm = getSelectionModel();
                 int index = getItems().indexOf(newValue);
-                log.debug("index= {}", index);
+                log.trace("index= {}", index);
                 if(index != -1) {
                     sm.select(index);
                 }
@@ -260,7 +260,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     private void updateValue(T item) {
-        log.debug("combo updateValue= {}", item);
+        log.trace("combo updateValue={}", item);
         setValue(item); // check if bound it could throw ex
     }
 
@@ -330,11 +330,11 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             boolean match = false;
             if (item != null) {
                 if (item instanceof Displayable) {
-                    log.debug("DefaultDataFilter filtering displayable= {}", item);
+                    log.trace("DefaultDataFilter filtering displayable={}", item);
                     Displayable displayable = (Displayable)item;
                     match = StringUtils.containsIgnoreCase(displayable.getDisplayValue(), text);
                 } else {
-                    log.debug("DefaultDataFilter filtering instance= {}", item);
+                    log.trace("DefaultDataFilter filtering instance={}", item);
                     match = StringUtils.containsIgnoreCase(item.toString(), text);
                 }
             }

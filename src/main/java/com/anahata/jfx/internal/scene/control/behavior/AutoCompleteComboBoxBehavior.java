@@ -58,7 +58,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     // == PRIVATE METHODS
     private void init() {
-//        log.debug("behavior init");
+//        log.trace("behavior init");
     }
 
     // == OVERRIDES
@@ -69,7 +69,8 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     @Override
     protected void callAction(String actionName) {
-        log.debug("calling action= {}", actionName);
+        log.trace("calling action={}", actionName);
+        
         switch (actionName) {
             case SELECT_PREVIOUS_ACTION:
                 selectPrevious();
@@ -96,10 +97,12 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
-            log.debug("selectionModel= {}", selectionModel);
+            log.trace("selectionModel={}", selectionModel);
+            
             if (selectionModel == null) {
                 return;
             }
+            
             T item = (T)selectionModel.getSelectedItem();
             if (item != null) {
                 combo.getSelectionModel().select(item);
@@ -117,7 +120,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
-            log.debug("selectionModel= {}", selectionModel);
+            log.trace("selectionModel={}", selectionModel);
             if (selectionModel == null) {
                 return;
             }
@@ -133,7 +136,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
-            log.debug("selectionModel= {}", selectionModel);
+            log.trace("selectionModel={}", selectionModel);
             if (selectionModel == null) {
                 return;
             }
@@ -146,7 +149,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
-            log.debug("selectionModel= {}", selectionModel);
+            log.trace("selectionModel={}", selectionModel);
             if (selectionModel == null) {
                 return;
             }
