@@ -8,6 +8,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ public class FxThreadInvocationHandler<T> implements InvocationHandler {
      * The delegate.
      */
     @Setter
+    @Getter
     private T delegate;
 
     @Override
