@@ -11,6 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 @NoArgsConstructor
 @Slf4j
 public class EntityTreeItemCell extends TreeCell<String> {
+    
+    private static final String INACTIVE_STYLE_CLASS = "inactive";
+    
     /**
      * Callback method to updates the item's display.
      *
@@ -27,9 +30,9 @@ public class EntityTreeItemCell extends TreeCell<String> {
             super.setText(treeItem.getDisplayName());
 
             if (treeItem.isActive()) {
-                setStyle("-fx-text-fill:white");
+                getStyleClass().remove(INACTIVE_STYLE_CLASS);
             } else {
-                setStyle("-fx-text-fill:gray");
+                getStyleClass().add(INACTIVE_STYLE_CLASS);
             }
         }
     }

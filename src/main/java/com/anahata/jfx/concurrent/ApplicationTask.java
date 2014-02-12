@@ -181,7 +181,11 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
 
     @Override
     public void progress(double progress) {
-        updateProgress(progress, 1);
+        if (progress <= 1) {
+            updateProgress(progress, 1);
+        } else {
+            updateProgress(-1, 1);
+        }
     }
 
 }
