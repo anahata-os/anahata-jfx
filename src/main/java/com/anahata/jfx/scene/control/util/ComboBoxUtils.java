@@ -3,12 +3,14 @@ package com.anahata.jfx.scene.control.util;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.DisplayableListCellFactory;
 import com.anahata.util.formatting.Displayable;
+import java.util.Collection;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.util.Callback;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -45,6 +47,17 @@ public class ComboBoxUtils {
         Validate.notNull(comboBox);
         Validate.notNull(cellFactory);
         comboBox.setCellFactory(cellFactory);
+    }
+    
+    public static <T extends Displayable> void populateDisplayableCollectionComboBox(@NonNull ComboBox<T> comboBox,
+            @NonNull Collection<T> values, boolean addNull) {
+        DisplayableListCellFactory.setComboBoxCellFactory(comboBox);
+        
+        if (addNull) {
+            comboBox.getItems().add(null);
+        }
+        
+        comboBox.getItems().addAll(values);
     }
     
     /**
