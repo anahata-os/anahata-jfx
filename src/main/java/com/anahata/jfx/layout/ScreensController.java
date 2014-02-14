@@ -88,18 +88,24 @@ public class ScreensController extends StackPane {
      * @param screenName The screen name.
      * @return The controller, or null if the screen or controller weren't found.
      */
+    @SuppressWarnings("unchecked")
     public <T> T getController(final String screenName) {
         ScreenInfo info = screens.get(screenName);
         return info == null ? null : (T)info.getController();
     }
 
     public DialogContext newDialog(final Stage owner, final String screenName, String title, double width) {
-        DialogContext info = new DialogContext(owner, this, screenName, title, width, null);
+        DialogContext info = new DialogContext(owner, this, screenName, title, width, null, true);
+        return info;
+    }
+
+    public DialogContext newDialog(final Stage owner, final String screenName, String title, double width, boolean modal) {
+        DialogContext info = new DialogContext(owner, this, screenName, title, width, null, modal);
         return info;
     }
 
     public DialogContext newDialog(final Stage owner, final String screenName, String title, double width, double height) {
-        DialogContext info = new DialogContext(owner, this, screenName, title, width, height);
+        DialogContext info = new DialogContext(owner, this, screenName, title, width, height, true);
         return info;
     }
 
@@ -187,6 +193,7 @@ public class ScreensController extends StackPane {
             this.loaded = loaded;
         }
 
+        @SuppressWarnings("unchecked")
         public <T> T getController() {
             load();
             return (T)controller;
@@ -226,10 +233,10 @@ public class ScreensController extends StackPane {
         private Stage stage;
 
         @Delegate
-        private ScreenInfo screenInfo;
+        private final ScreenInfo screenInfo;
 
         public DialogContext(Stage owner, ScreensController parent, String screenName, String screenTitle, Double width,
-                Double height) {
+                Double height, boolean modal) {
             parentScreensController = parent;
 
             ScreensController screensController = new ScreensController(parent);
@@ -256,8 +263,13 @@ public class ScreensController extends StackPane {
             if (height != null) {
                 stage.setHeight(height);
             }
-
-            stage.initModality(Modality.APPLICATION_MODAL);
+            
+            if (modal) {
+                stage.initModality(Modality.APPLICATION_MODAL);
+            } else {
+                stage.initModality(Modality.NONE);
+            }
+            
             //Scene scene = new Scene((Parent)screenInfo.node);
             SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
             Scene scene = sceneFactory.newScene((Parent)screenInfo.node);
@@ -266,6 +278,10 @@ public class ScreensController extends StackPane {
 
         public void showAndWait() {
             stage.showAndWait();
+        }
+        
+        public void show() {
+            stage.show();
         }
     }
 }
