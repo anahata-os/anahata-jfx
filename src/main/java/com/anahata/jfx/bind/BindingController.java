@@ -34,7 +34,9 @@ public abstract class BindingController {
         return binder;
     }
 
-    protected abstract void init();
+    protected void init() {
+    }
 
-    protected abstract void postInit();
+    protected void postInit() {
+    }
 }
