@@ -1,11 +1,11 @@
 package com.anahata.jfx.bind;
 
 import com.anahata.jfx.JfxUtils;
+import com.anahata.jfx.ReadOnlyUtils;
 import com.anahata.jfx.bind.converter.Converter;
 import com.anahata.jfx.bind.filter.KeystrokeFilter;
 import com.anahata.jfx.bind.table.BindTable;
 import com.anahata.jfx.bind.table.BindingTableView;
-import com.anahata.jfx.bind.table.BindingTableViewUtils;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.config.JavaFXConfig;
@@ -23,7 +23,6 @@ import javafx.collections.FXCollections;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseEvent;
@@ -140,7 +139,6 @@ public class Binder implements BindForm {
         this.controller = controller;
         controllerFields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
         ObservableValue<? extends Boolean> readOnly = null;
-        Parent readOnlyParent = null;
         final List<Node> readOnlyNodes = new ArrayList<>();
         final List<TableView> readOnlyTables = new ArrayList<>();
 
@@ -194,16 +192,6 @@ public class Binder implements BindForm {
                 Validate.validState(readOnly == null,
                         "A @BindReadOnlyModel has been defined twice, second one is for field %s", field.getName());
                 readOnly = ReflectionUtils.readField(controller, ObservableValue.class, field);
-            }
-            
-            BindReadOnlyParent bindReadOnlyParent = field.getAnnotation(BindReadOnlyParent.class);
-            
-            if (bindReadOnlyParent != null) {
-                Validate.validState(Parent.class.isAssignableFrom(field.getType()),
-                        "@BindReadOnlyParent field %s is not a Parent", field.getName());
-                Validate.validState(readOnlyParent == null,
-                        "A @BindReadOnlyParent has been defined twice, second one is for field %s", field.getName());
-                readOnlyParent = ReflectionUtils.readField(controller, Parent.class, field);
             }
         }
 
@@ -384,11 +372,9 @@ public class Binder implements BindForm {
         
         if (readOnly != null) {
             log.debug("init: Have a read only model, processing read only nodes");
-            Validate.validState(readOnlyParent != null,
-                    "A @BindReadOnlyModel was defined with a @BindReadOnlyParent. The parent must be defined as the readonly.css stylesheet is dynamically attached to this.");
-            JfxUtils.bindStylesheet(readOnlyParent, readOnly, config.getReadOnlyCssPath());
-            JfxUtils.bindDisabled(readOnly, readOnlyNodes);
-            BindingTableViewUtils.bindReadOnly(readOnly, readOnlyTables);
+            // TODO now only need one list
+            ReadOnlyUtils.bindReadOnlyList(readOnly, readOnlyNodes);
+            ReadOnlyUtils.bindReadOnlyList(readOnly, readOnlyTables);
         }
         
         log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());

@@ -453,7 +453,7 @@ public class JfxUtils {
             }
         });
     }
-
+    
     /**
      * Bind a style to a Tab dependant on a boolean property. A true style is used for a true value, a false style is
      * used for a false value.
