@@ -73,6 +73,9 @@ public class Binding {
     /** Validation logger. */
     private static final Logger vlog = LoggerFactory.getLogger(Binding.class.getName() + "#validate");
     
+    /** Timing logger. */
+    private static final Logger tlog = LoggerFactory.getLogger(Binding.class.getName() + "#timing");
+    
     //== attributes ===================================================================================================
     
     private Validator validator;
@@ -419,6 +422,8 @@ public class Binding {
     }
 
     void validate(boolean publishError) {
+        long ts1 = System.currentTimeMillis();
+        
         if (block) {
             vlog.debug("{}.{} Exiting due to blocked", beanClass.getSimpleName(), propertyName);
             return;
@@ -462,6 +467,8 @@ public class Binding {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
                 ValidationUtils.getValidationGroups(value));
+        long ts2 = System.currentTimeMillis();
+        tlog.debug("initial validation = {} ms", ts2 - ts1);
 
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
@@ -484,6 +491,8 @@ public class Binding {
                     }
                 }
             }
+            
+            tlog.debug("parent validation = {} ms", System.currentTimeMillis() - ts2);
         }
 
         for (ConstraintViolation<Object> cv : classViolations) {
@@ -502,6 +511,8 @@ public class Binding {
         Set<Node> valNodes = new HashSet<>();
 
         if (!cvs.isEmpty()) {
+            long ts3 = System.currentTimeMillis();
+            
             if (vlog.isDebugEnabled()) {
                 vlog.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
                         objectToString(node), beanClass.getSimpleName(), propertyName, targetBean.get().toString());
@@ -524,23 +535,35 @@ public class Binding {
                     valNodes.add(valNode);
                 }
             }
+            
+            tlog.debug("publishing of error = {} ms", System.currentTimeMillis() - ts3);
         } else {
+            long ts3 = System.currentTimeMillis();
             clearMessages();
+            tlog.debug("Clearing of messages = {} ms", System.currentTimeMillis() - ts3);
         }
 
         // Validation groups.
-
+        
+        long ts4 = System.currentTimeMillis();
+        
         for (Class<?> validationGroup : binder.getValidations()) {
             if (binder.getValidationActive(validationGroup).get()) {
                 validateGroup(publishError, validationGroup, valNodes);
             }
         }
-
+        
+        long ts5 = System.currentTimeMillis();
+        tlog.debug("validation of groups = {} ms", ts5 - ts4);
+        
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
             vlog.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
                     propertyName);
             jfxMessages.clearMessage((Node)node);
         }
+        
+        long ts6 = System.currentTimeMillis();
+        tlog.debug("clearing of messages = {} ms total time = {} ms", ts6 - ts5, ts6 - ts1);
     }
 
     BooleanProperty activeOnlyProperty() {
@@ -728,7 +751,6 @@ public class Binding {
         @Override
         public void changed(ObservableValue ov, Object oldValue, Object newValue) {
             long ts1 = System.currentTimeMillis();
-            log.debug("changed: ENTERING");
             
             if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
@@ -757,15 +779,15 @@ public class Binding {
             }
             
             long ts3 = System.currentTimeMillis();
-            log.debug("changed: setting time={} ms", ts3 - ts2);
+            tlog.debug("changed: setting time={} ms", ts3 - ts2);
             validate(true);
             long ts4 = System.currentTimeMillis();
-            log.debug("changed: validation={} ms", ts4 - ts3);
+            tlog.debug("changed: validation={} ms", ts4 - ts3);
             block = true;
             binder.setFormModified(Binding.this);
             block = false;
-            log.debug("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
-            log.debug("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
+            tlog.debug("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
+            tlog.debug("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
         }
     }
 
