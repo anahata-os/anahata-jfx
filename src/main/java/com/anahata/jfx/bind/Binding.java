@@ -727,6 +727,9 @@ public class Binding {
     private class PropertyChangeListener implements ChangeListener {
         @Override
         public void changed(ObservableValue ov, Object oldValue, Object newValue) {
+            long ts1 = System.currentTimeMillis();
+            log.debug("changed: ENTERING");
+            
             if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
@@ -743,7 +746,8 @@ public class Binding {
                     return;
                 }
             }
-
+            
+            long ts2 = System.currentTimeMillis();
             final Object value = prepareModelValue(newValue);
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
@@ -752,10 +756,16 @@ public class Binding {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
+            long ts3 = System.currentTimeMillis();
+            log.debug("changed: setting time={} ms", ts3 - ts2);
             validate(true);
+            long ts4 = System.currentTimeMillis();
+            log.debug("changed: validation={} ms", ts4 - ts3);
             block = true;
             binder.setFormModified(Binding.this);
             block = false;
+            log.debug("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
+            log.debug("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
         }
     }
 
