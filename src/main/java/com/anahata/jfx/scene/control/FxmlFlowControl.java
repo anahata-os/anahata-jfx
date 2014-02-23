@@ -178,4 +178,9 @@ public abstract class FxmlFlowControl<T extends BindingController> extends FlowP
     public Set<Class<?>> getValidations() {
         return controller.getBinder().getValidations();
     }
+    
+    @Override
+    public void setValidationRequired() {
+        controller.getBinder().setValidationRequired();
+    }
 }

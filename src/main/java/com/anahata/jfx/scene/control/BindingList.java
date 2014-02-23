@@ -55,7 +55,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Setter
     private boolean autoFocus = true;
     
-    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
+    private final ValidationsImpl validations = new ValidationsImpl(null, Collections.<BindForm>emptyList());
     
     private final BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
@@ -71,7 +71,6 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private final Map<Binding, View> bindingViews = new HashMap<>();
     
     @Getter
-    @Setter
     private Binder rootBinder;
     
     @Getter
@@ -257,6 +256,16 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         log.debug("Excluding nodes: {}", nodes);
         excludes = BindUtils.getAllControllers(nodes);
     }
+
+    @Override
+    public void setRootBinder(Binder binder) {
+        rootBinder = binder;
+        validations.setRootBinder(rootBinder);
+        
+        for (C child : getChildItems()) {
+            child.setRootBinder(binder);
+        }
+    }
     
     //== Validations ==================================================================================================
     
@@ -293,6 +302,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Override
     public Set<Class<?>> getValidations() {
         return validations.getValidations();
+    }
+    
+    @Override
+    public void setValidationRequired() {
+        validations.setValidationRequired();
     }
     
     //== NodeModel ====================================================================================================
@@ -380,6 +394,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private C createControl(M modelValue) {
         C control = createControl(modelValue, showDeleted);
         control.setParentBindForm(this);
+        control.setRootBinder(rootBinder);
         getChildren().add(control);
         
         if (autoFocus) {

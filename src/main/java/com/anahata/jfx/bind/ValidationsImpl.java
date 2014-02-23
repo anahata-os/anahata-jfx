@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -16,10 +17,12 @@ import org.apache.commons.lang3.Validate;
 public class ValidationsImpl implements Validations {
     private Collection<? extends BindForm> bindForms;
     
-    private Map<Class<?>, ValidationStatus> validations = new HashMap<>();
+    private final Map<Class<?>, ValidationStatus> validations = new HashMap<>();
     
-    public ValidationsImpl(Collection<? extends BindForm> bindForms) {
-        Validate.notNull(bindForms);
+    private Binder rootBinder;
+    
+    public ValidationsImpl(Binder rootBinder, @NonNull Collection<? extends BindForm> bindForms) {
+        this.rootBinder = rootBinder;
         this.bindForms = bindForms;
     }
     
@@ -43,7 +46,7 @@ public class ValidationsImpl implements Validations {
             return;
         }
         
-        final ValidationStatus status = new ValidationStatus(validationGroup, bindForms);
+        final ValidationStatus status = new ValidationStatus(rootBinder, validationGroup, bindForms);
         validations.put(validationGroup, status);
     }
     
@@ -118,6 +121,21 @@ public class ValidationsImpl implements Validations {
     public void unbind() {
         for (Class<?> validationGroup : validations.keySet()) {
             removeValidationGroup(validationGroup);
+        }
+    }
+    
+    @Override
+    public void setValidationRequired() {
+        for (BindForm bindForm : bindForms) {
+            bindForm.setValidationRequired();
+        }
+    }
+    
+    public void setRootBinder(Binder binder) {
+        rootBinder = binder;
+        
+        for (ValidationStatus status : validations.values()) {
+            status.setRootBinder(rootBinder);
         }
     }
 }

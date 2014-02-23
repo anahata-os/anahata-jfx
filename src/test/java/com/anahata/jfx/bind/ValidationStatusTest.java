@@ -21,9 +21,12 @@ public class ValidationStatusTest {
     @Mock
     private BindForm bindForm;
     
-    private BooleanProperty formValid = new SimpleBooleanProperty(true);
+    @Mock
+    private Binder rootBinder;
     
-    private BooleanProperty formActive = new SimpleBooleanProperty();
+    private final BooleanProperty formValid = new SimpleBooleanProperty(true);
+    
+    private final BooleanProperty formActive = new SimpleBooleanProperty();
     
     @Before
     public void setUp() {
@@ -34,7 +37,7 @@ public class ValidationStatusTest {
     
     @Test
     public void testIsValid() {
-        ValidationStatus status = new ValidationStatus(TestValidationGroup.class, Collections.singleton(bindForm));
+        ValidationStatus status = new ValidationStatus(rootBinder, TestValidationGroup.class, Collections.singleton(bindForm));
         assertTrue(status.isValid());
         status.setInvalid("Test");
         assertFalse(status.isValid());

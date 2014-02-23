@@ -55,4 +55,9 @@ public interface Validations {
      * @return The validations.
      */
     Set<Class<?>> getValidations();
+    
+    /**
+     * Identify that validation must be re-run.
+     */
+    void setValidationRequired();
 }

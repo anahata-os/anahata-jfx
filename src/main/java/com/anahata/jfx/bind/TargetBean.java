@@ -1,0 +1,64 @@
+/*
+ *  Copyright © - 2013 Anahata Technologies.
+ */
+package com.anahata.jfx.bind;
+
+import java.util.Collections;
+import java.util.Set;
+import javafx.beans.property.ObjectProperty;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validator;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Stores bound bean information.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+@EqualsAndHashCode(of = "id")
+@Slf4j
+public class TargetBean {
+    private final Validator validator;
+    
+    @Getter
+    private final String id;
+
+    @Getter
+    private final ObjectProperty<?> bean;
+
+    @Getter
+    private final boolean autoBind;
+
+    @Getter
+    @Setter
+    private boolean requiresValidation = true;
+    
+    private Set<ConstraintViolation<Object>> validations = Collections.emptySet();
+    
+    public TargetBean(Validator validator, String id, ObjectProperty<?> bean, boolean autoBind) {
+        this.validator = validator;
+        this.id = id;
+        this.bean = bean;
+        this.autoBind = autoBind;
+    }
+    
+    public Set<ConstraintViolation<Object>> validate(Class<?>... groups) {
+        long ts = System.currentTimeMillis();
+        
+        if (requiresValidation) {
+            if (bean.getValue() == null) {
+                validations = Collections.emptySet();
+            } else {
+                validations = validator.validate(bean.getValue(), groups);
+            }
+            
+            requiresValidation = false;
+        }
+        
+        log.trace("validation = {} ms", System.currentTimeMillis() - ts);
+        return validations;
+    }
+}

@@ -101,6 +101,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     //== initialization ===============================================================================================
     @PostConstruct
     public void initBindingTableRow() {
+        log.debug("initBindingTableRow: ENTERING");
         binder.init(this);
         formValid.bind(binder.formValidProperty().or(hasValue.not()));
         formModified.bind(binder.formModifiedProperty().and(hasValue));
@@ -153,18 +154,19 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 }
             }
         }
-
+        
         postInit();
     }
 
     //== BindForm =====================================================================================================
     @Override
     public Binder getRootBinder() {
-        return bindingTableView.getRootBinder();
+        return binder.getRootBinder();
     }
 
     @Override
     public void setRootBinder(Binder binder) {
+        this.binder.setRootBinder(binder);
     }
 
     @Override
@@ -403,6 +405,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         return readOnly;
     }
 
+    @Override
+    public void setValidationRequired() {
+        binder.setValidationRequired();
+    }
+    
     //== package methods ==============================================================================================
     /**
      * Get all defined column id's.

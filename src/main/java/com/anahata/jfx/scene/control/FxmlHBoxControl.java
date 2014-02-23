@@ -178,4 +178,9 @@ public abstract class FxmlHBoxControl<T extends BindingController> extends HBox 
     public Set<Class<?>> getValidations() {
         return controller.getBinder().getValidations();
     }
+    
+    @Override
+    public void setValidationRequired() {
+        controller.getBinder().setValidationRequired();
+    }
 }

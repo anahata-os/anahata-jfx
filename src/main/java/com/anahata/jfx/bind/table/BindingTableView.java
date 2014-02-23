@@ -64,7 +64,7 @@ public class BindingTableView implements BindForm {
 
     private ObjectProperty userData = new SimpleObjectProperty();
 
-    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
+    private final ValidationsImpl validations = new ValidationsImpl(null, Collections.<BindForm>emptyList());
 
     private BooleanProperty containerErrors = new SimpleBooleanProperty(false);
 
@@ -78,7 +78,6 @@ public class BindingTableView implements BindForm {
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
 
     @Getter
-    @Setter
     private Binder rootBinder;
 
     //== initialization ===============================================================================================
@@ -100,6 +99,9 @@ public class BindingTableView implements BindForm {
                 tableRow.setBindingTableView(BindingTableView.this);
                 tableRow.setParentBindForm(BindingTableView.this);
                 tableRow.readOnlyProperty().bind(readOnly);
+                log.debug("Setting rootBinder on BindingTableRow, rootBinder.controller={}",
+                        rootBinder.getController().getClass().getSimpleName());
+                tableRow.setRootBinder(rootBinder);
                 addTableRow(tableRow);
                 return tableRow;
             }
@@ -342,7 +344,17 @@ public class BindingTableView implements BindForm {
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-
+    
+    @Override
+    public void setRootBinder(Binder rootBinder) {
+        this.rootBinder = rootBinder;
+        validations.setRootBinder(rootBinder);
+        
+        for (BindingTableRow row : tableRows) {
+            row.setRootBinder(rootBinder);
+        }
+    }
+    
     //== Validations ==================================================================================================
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
@@ -379,6 +391,13 @@ public class BindingTableView implements BindForm {
         return validations.getValidations();
     }
 
+    @Override
+    public void setValidationRequired() {
+        for (BindingTableRow row : getTableRows()) {
+            row.setValidationRequired();
+        }
+    }
+    
     //== public methods ===============================================================================================
     public boolean isReadOnly() {
         return readOnly.get();
@@ -441,7 +460,7 @@ public class BindingTableView implements BindForm {
 
         return null;
     }
-
+    
     //== private methods ==============================================================================================
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);

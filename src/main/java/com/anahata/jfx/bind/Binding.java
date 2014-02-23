@@ -15,6 +15,7 @@ import com.anahata.jfx.scene.control.CalendarTextField;
 import com.anahata.jfx.validator.FieldValidator;
 import com.anahata.jfx.validator.FieldValidatorFactory;
 import com.anahata.util.collections.ListUtils;
+import com.anahata.util.lang.builder.DelimitedStringBuilder;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.metamodel.MetaModelUtils;
 import com.anahata.util.model.ActivatableUtils;
@@ -39,13 +40,13 @@ import javafx.scene.input.KeyEvent;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validator;
 import javax.validation.constraints.NotNull;
+import javax.validation.groups.Default;
 import javax.validation.metadata.BeanDescriptor;
 import javax.validation.metadata.ConstraintDescriptor;
 import javax.validation.metadata.PropertyDescriptor;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.NestedNullException;
 import org.apache.commons.beanutils.PropertyUtils;
@@ -67,6 +68,7 @@ import org.slf4j.LoggerFactory;
 public class Binding {
     //== constants ====================================================================================================
     
+    //<editor-fold defaultstate="collapsed" desc="constants">
     /** Binding logger. */
     private static final Logger blog = LoggerFactory.getLogger(Binding.class.getName() + "#bind");
     
@@ -75,66 +77,69 @@ public class Binding {
     
     /** Timing logger. */
     private static final Logger tlog = LoggerFactory.getLogger(Binding.class.getName() + "#timing");
+    //</editor-fold>
     
     //== attributes ===================================================================================================
     
+    //<editor-fold defaultstate="collapsed" desc="attributes">
     private Validator validator;
-
+    
     private Object node;
-
+    
     private Class nodeType;
-
-    @Setter(AccessLevel.PACKAGE)
-    private ObjectProperty<?> targetBean;
-
+    
+    private TargetBean targetBean;
+    
     private MetaModelProperty[] properties;
-
+    
     private Class beanClass;
-
+    
     private String propertyName;
-
+    
     private Class propertyType;
-
+    
     private PropertyDescriptor valPropDesc;
-
+    
     private Converter converter;
-
+    
     private KeystrokeFilter filter;
-
+    
     private boolean writeable;
-
+    
     private NodeModel nodeModel;
-
+    
     private JfxMessages jfxMessages;
-
+    
     private boolean childValidation;
-
+    
     private boolean block = false;
-
+    
     private BooleanProperty valid = new SimpleBooleanProperty(true);
-
+    
     @Getter
     private Binder binder;
-
+    
     private boolean observableList;
-
+    
     private boolean collection;
-
+    
     private boolean set;
-
+    
     private boolean conditional;
-
+    
     private FieldValidator fieldValidator;
-
+    
     private boolean nodeIsBindForm;
-
+    
     private BooleanProperty activeOnly = new SimpleBooleanProperty(false);
-
+    
     private BooleanProperty inContext = new SimpleBooleanProperty();
     
     private String modelId;
+    //</editor-fold>
     
-    //== initialization ===============================================================================================
+    //== init =========================================================================================================
+    
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
      *
@@ -151,7 +156,7 @@ public class Binding {
      * @throws NullPointerException If any arg except converter is null.
      */
     @SuppressWarnings("unchecked")
-    Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
+    Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, TargetBean targetBean,
             MetaModelProperty[] properties, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
             boolean readOnly, String modelId) {
         Validate.notNull(binder);
@@ -198,7 +203,7 @@ public class Binding {
 
         refreshContext();
 
-        this.targetBean.addListener(new InvalidationListener() {
+        this.targetBean.getBean().addListener(new InvalidationListener() {
             @Override
             public void invalidated(javafx.beans.Observable o) {
                 refreshContext();
@@ -309,13 +314,13 @@ public class Binding {
      */
     @SuppressWarnings("unchecked")
     void bindFromModel(Object... excludeNodes) {
-        if (targetBean.getValue() == null || block) {
+        if (targetBean.getBean().getValue() == null || block) {
             return;
         }
 
         if (!isInContext()) {
             blog.debug("MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
-                    beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
+                    beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
             return;
         }
 
@@ -429,14 +434,14 @@ public class Binding {
             return;
         }
 
-        if (targetBean.getValue() == null) {
+        if (targetBean.getBean().getValue() == null) {
             vlog.debug("{}.{} Exiting due to null targetBean value", beanClass.getSimpleName(), propertyName);
             return;
         }
 
         if (!isInContext()) {
             vlog.debug("{}.{} Not validating as target bean class not compatible: {}",
-                    beanClass.getSimpleName(), propertyName, targetBean.get().getClass().getSimpleName());
+                    beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
             return;
         }
 
@@ -450,7 +455,7 @@ public class Binding {
             return;
         }
 
-        final Object value = targetBean.getValue();
+        final Object value = targetBean.getBean().getValue();
 
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
 
@@ -463,19 +468,35 @@ public class Binding {
         // Look for class level, field specific validators, which have access to the entire object to validate
         // across other fields. The validators must generate a property path that matches the property name. If
         // found, these will be processed as a field level error.
-
+        
+        // All validations are processed at once. All active validation groups are passed to the validator assigned
+        // to the target bean.
+        
+        final Class<?>[] standardGroups = ValidationUtils.getValidationGroups(value);
+        final Set<Class<?>> otherGroups = new HashSet<>();
+        
+        for (Class<?> group : binder.getValidations()) {
+            if (binder.getValidationActive(group).get()) {
+                otherGroups.add(group);
+            }
+        }
+        
+        final Set<Class<?>> groups = new HashSet<>();
+        groups.addAll(Arrays.asList(standardGroups));
+        groups.addAll(otherGroups);
+        Class<?>[] groupsArray = new Class<?>[groups.size()];
+        groupsArray = groups.toArray(groupsArray);
+        
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
-        final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
-                ValidationUtils.getValidationGroups(value));
+        final Set<ConstraintViolation<Object>> classViolations = targetBean.validate(groupsArray);
         long ts2 = System.currentTimeMillis();
         tlog.debug("initial validation = {} ms", ts2 - ts1);
 
         if (binder.getParentBinding() != null) {
-            final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
+            final Object parentTargetBean = binder.getParentBinding().getTargetBean().getBean().get();
             
             if (parentTargetBean != null) {
-                Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean,
-                        ValidationUtils.getValidationGroups(parentTargetBean));
+                Set<ConstraintViolation<Object>> violations = binder.getParentBinding().getTargetBean().validate(groupsArray);
 
                 for (ConstraintViolation<Object> cv : violations) {
                     // Only validate active entries.
@@ -507,27 +528,63 @@ public class Binding {
                 }
             }
         }
-
+        
+        // Loop through violations, set invalid status for groups encountered.
+        
+        binder.setValid(propertyName);
+        
+        for (Class<?> group : groups) {
+            if (!Default.class.equals(group)) {
+                binder.setValid(propertyName, group);
+            }
+        }
+        
         Set<Node> valNodes = new HashSet<>();
-
+        
         if (!cvs.isEmpty()) {
-            long ts3 = System.currentTimeMillis();
-            
             if (vlog.isDebugEnabled()) {
                 vlog.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
-                        objectToString(node), beanClass.getSimpleName(), propertyName, targetBean.get().toString());
+                        objectToString(node), beanClass.getSimpleName(), propertyName,
+                        targetBean.getBean().get().toString());
+            }
+            
+            boolean hasError = false;
+            
+            for (ConstraintViolation<Object> cv : cvs) {
+                Set<Class<?>> cvGroups = cv.getConstraintDescriptor().getGroups();
 
-                for (ConstraintViolation<Object> cv : cvs) {
-                    vlog.debug("  Root={} Leaf={} Path={} Message={}",
+                if (vlog.isDebugEnabled()) {
+                    DelimitedStringBuilder sb = new DelimitedStringBuilder(", ");
+                    
+                    for (Class<?> group : cvGroups) {
+                        sb.append(group.getSimpleName());
+                    }
+                    
+                    vlog.debug("  Root={} Leaf={} Path={} Groups={} Message={}",
                             cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
-                            cv.getPropertyPath(), cv.getMessage());
+                            cv.getPropertyPath(), sb.toString(), cv.getMessage());
+                }
+                
+                Set<Class<?>> tgroups = new HashSet<>(groups);
+                
+                for (Class<?> group : tgroups) {
+                    if (cvGroups.contains(group)) {
+                        if (Default.class.equals(group)) {
+                            binder.setInvalid(propertyName);
+                            valid.set(false);
+                        } else {
+                            binder.setInvalid(propertyName, group);
+                        }
+                        
+                        hasError = true;
+                        groups.remove(group);
+                    }
                 }
             }
+            
+            long ts3 = System.currentTimeMillis();
 
-            valid.set(false);
-            binder.setInvalid(propertyName);
-
-            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
+            if (hasError && publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
                 final Node valNode = node instanceof Node ? (Node)node : null;
 
                 for (ConstraintViolation cv : cvs) {
@@ -535,7 +592,7 @@ public class Binding {
                     valNodes.add(valNode);
                 }
             }
-            
+
             tlog.debug("publishing of error = {} ms", System.currentTimeMillis() - ts3);
         } else {
             long ts3 = System.currentTimeMillis();
@@ -543,19 +600,6 @@ public class Binding {
             tlog.debug("Clearing of messages = {} ms", System.currentTimeMillis() - ts3);
         }
 
-        // Validation groups.
-        
-        long ts4 = System.currentTimeMillis();
-        
-        for (Class<?> validationGroup : binder.getValidations()) {
-            if (binder.getValidationActive(validationGroup).get()) {
-                validateGroup(publishError, validationGroup, valNodes);
-            }
-        }
-        
-        long ts5 = System.currentTimeMillis();
-        tlog.debug("validation of groups = {} ms", ts5 - ts4);
-        
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
             vlog.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
                     propertyName);
@@ -563,7 +607,7 @@ public class Binding {
         }
         
         long ts6 = System.currentTimeMillis();
-        tlog.debug("clearing of messages = {} ms total time = {} ms", ts6 - ts5, ts6 - ts1);
+        tlog.debug("total time = {} ms", ts6 - ts1);
     }
 
     BooleanProperty activeOnlyProperty() {
@@ -572,72 +616,6 @@ public class Binding {
 
     //== private methods ==============================================================================================
     
-    private void validateGroup(boolean publishError, Class<?> validationGroup, Set<Node> valNodes) {
-        final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
-        final Set<ConstraintViolation<Object>> classViolations = validator.validate(targetBean.get(), validationGroup);
-
-        if (binder.getParentBinding() != null) {
-            final Object parentTargetBean = binder.getParentBinding().getTargetBean().get();
-            
-            if (parentTargetBean != null) {
-                Set<ConstraintViolation<Object>> violations = validator.validate(parentTargetBean, validationGroup);
-
-                for (ConstraintViolation<Object> cv : violations) {
-                    // Only validate active entries.
-
-                    if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                        String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                        String firstProp = StringUtils.substringBefore(valPropName, ".");
-                        String lastProp = StringUtils.substringAfterLast(valPropName, ".");
-
-                        if (firstProp.equals(binder.getParentBinding().getPropertyName()) && lastProp.equals(propertyName)) {
-                            cvs.add(cv);
-                        }
-                    }
-                }
-            }
-        }
-
-        for (ConstraintViolation<Object> cv : classViolations) {
-            String valPropName = ValidationUtils.getValidationPropertyName(cv);
-            String firstProp = StringUtils.substringBefore(valPropName, ".");
-
-            if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
-                cvs.add(cv);
-            }
-        }
-
-        if (!cvs.isEmpty()) {
-            if (vlog.isDebugEnabled()) {
-                vlog.debug("Validation errors ({}) for group {}, {} {}.{} {}:",
-                        publishError ? "published" : "unpublished",
-                        validationGroup.getSimpleName(), objectToString(node), beanClass.getSimpleName(), propertyName,
-                        targetBean.get().toString());
-
-                for (ConstraintViolation<Object> cv : cvs) {
-                    vlog.debug("  Root={} Leaf={} Path={} Message={}",
-                            cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(),
-                            cv.getPropertyPath(), cv.getMessage());
-                }
-            }
-
-            binder.setInvalid(propertyName, validationGroup);
-
-            if (publishError && !(nodeIsBindForm && !BindUtils.getBindForm(node).showContainerErrors().get())) {
-                final Node valNode = node instanceof Node ? (Node)node : null;
-
-                for (ConstraintViolation cv : cvs) {
-                    if (!valNodes.contains(valNode)) {
-                        jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
-                        valNodes.add(valNode);
-                    }
-                }
-            }
-        } else {
-            binder.setValid(propertyName, validationGroup);
-        }
-    }
-
     /**
      * Get a value from the model being bound to. This will auto-cast the return value. Converters handle the case of
      * model values that need translation.
@@ -650,13 +628,13 @@ public class Binding {
         Object value;
 
         try {
-            value = PropertyUtils.getProperty(targetBean.getValue(), propertyName);
+            value = PropertyUtils.getProperty(targetBean.getBean().getValue(), propertyName);
         } catch (NestedNullException e) {
             // If there is a null along the nested properties, just return null.
             value = null;
         } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(
-                    "Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
+                    "Exception fetching property " + propertyName + " from model on bean: " + targetBean.getBean().getValue(), e);
         }
 
 
@@ -717,7 +695,7 @@ public class Binding {
 
     @SuppressWarnings("unchecked")
     private void refreshContext() {
-        inContext.set(this.targetBean.get() != null ? beanClass.isAssignableFrom(this.targetBean.get().getClass())
+        inContext.set(this.targetBean.getBean().get() != null ? beanClass.isAssignableFrom(this.targetBean.getBean().get().getClass())
                 : false);
     }
 
@@ -774,12 +752,15 @@ public class Binding {
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
             
-            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, value)) {
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, value)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
             long ts3 = System.currentTimeMillis();
             tlog.debug("changed: setting time={} ms", ts3 - ts2);
+            blog.debug("Setting validation on rootBinder.controller={}",
+                    binder.getRootBinder().getController().getClass().getSimpleName());
+            binder.getRootBinder().setValidationRequired();
             validate(true);
             long ts4 = System.currentTimeMillis();
             tlog.debug("changed: validation={} ms", ts4 - ts3);
@@ -811,7 +792,7 @@ public class Binding {
                 }
             } else {
                 boolean hasViolation = false;
-                final Object modelValue = targetBean.getValue();
+                final Object modelValue = targetBean.getBean().getValue();
 
                 if (!ActivatableUtils.isInactive(modelValue)) {
                     final Set<ConstraintViolation<Object>> cvs = validator.validate(modelValue,
@@ -855,10 +836,11 @@ public class Binding {
             final List list = new ArrayList(change.getList());
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
             
-            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, list)) {
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, list)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
+            binder.getRootBinder().setValidationRequired();
             validate(true);
             binder.setFormModified(Binding.this);
         }
@@ -875,10 +857,11 @@ public class Binding {
             final Set set = new HashSet(change.getSet());
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
             
-            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getValue(), propertyName, set)) {
+            if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, set)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
+            binder.getRootBinder().setValidationRequired();
             validate(true);
             binder.setFormModified(Binding.this);
         }

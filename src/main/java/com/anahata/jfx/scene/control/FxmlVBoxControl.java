@@ -178,4 +178,9 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public Set<Class<?>> getValidations() {
         return controller.getBinder().getValidations();
     }
+    
+    @Override
+    public void setValidationRequired() {
+        controller.getBinder().setValidationRequired();
+    }
 }

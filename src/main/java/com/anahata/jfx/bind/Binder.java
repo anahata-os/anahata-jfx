@@ -118,6 +118,8 @@ public class Binder implements BindForm {
     @Setter
     private Node focusedField;
     
+    
+    
     //== initialization ===============================================================================================
     
     public Binder() {
@@ -153,7 +155,7 @@ public class Binder implements BindForm {
                 Validate.validState(!targetBeans.containsKey(bindModel.id()),
                         "A @BindModel with id %s has already been defined, field %s.%s is invalid",
                         bindModel.id(), controller.getClass().getSimpleName(), field.getName());
-                targetBeans.put(bindModel.id(), new TargetBean(bindModel.id(), targetBean, bindModel.autoBind()));
+                targetBeans.put(bindModel.id(), new TargetBean(validator, bindModel.id(), targetBean, bindModel.autoBind()));
             }
 
             BindView bindView = field.getAnnotation(BindView.class);
@@ -239,7 +241,7 @@ public class Binder implements BindForm {
                     final Object node = ReflectionUtils.readField(controller, Object.class, field);
                     final Class[] args = ReflectionUtils.getGenericArgs(field);
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
-                            targetBean.getTargetBean(), mmFields, converter, filter, jfxMessages, bind.readOnly(),
+                            targetBean, mmFields, converter, filter, jfxMessages, bind.readOnly(),
                             bind.id());
                     bindings.add(binding);
                     List<Binding> idBindings = bindingsById.get(bind.id());
@@ -281,7 +283,7 @@ public class Binder implements BindForm {
                 BindingTableView bindingTableView = new BindingTableView(tableView, bindTable.tableRow());
                 bindingTableView.setParentBindForm(this);
                 bindForms.add(bindingTableView);
-                final Binding binding = new Binding(this, validator, tableView, null, targetBean.getTargetBean(),
+                final Binding binding = new Binding(this, validator, tableView, null, targetBean,
                         mmFields, null, null, jfxMessages, true, bindTable.id());
                 bindingTableView.setParentBinding(binding);
                 bindingTableView.setRootBinder(rootBinder);
@@ -326,7 +328,7 @@ public class Binder implements BindForm {
 
         for (final TargetBean targetBean : targetBeans.values()) {
             if (targetBean.isAutoBind()) {
-                targetBean.getTargetBean().addListener(new InvalidationListener() {
+                targetBean.getBean().addListener(new InvalidationListener() {
                     @Override
                     public void invalidated(Observable o) {
                         final List<Binding> bindingsList = bindingsById.get(targetBean.getId());
@@ -349,7 +351,7 @@ public class Binder implements BindForm {
 
         // Configure child BindForm objects for binding of validation groups.
 
-        validations = new ValidationsImpl(bindForms);
+        validations = new ValidationsImpl(rootBinder, bindForms);
 
         bindingPhase.set(BindingPhase.USER_INPUT);
 
@@ -386,7 +388,8 @@ public class Binder implements BindForm {
     @Override
     public void bindFromModel() {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
-
+        setValidationRequired();
+        
         for (Binding binding : bindings) {
             binding.clearMessages();
         }
@@ -413,6 +416,7 @@ public class Binder implements BindForm {
         Validate.notNull(nodes);
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
+        setValidationRequired();
 
         for (Object node : nodes) {
             Binding binding = bindingsByNode.get(node);
@@ -429,6 +433,7 @@ public class Binder implements BindForm {
     private void bindFromModelList(List<Binding> bindingList) {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
+        setValidationRequired();
         
         for (Binding binding : bindingList) {
             binding.bindFromModel();
@@ -551,7 +556,7 @@ public class Binder implements BindForm {
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-
+    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         validations.addValidationGroup(validationGroup);
@@ -689,7 +694,7 @@ public class Binder implements BindForm {
     public Object getTargetBean(String id) {
         Validate.notNull(id);
         TargetBean tb = targetBeans.get(id);
-        return tb == null ? null : tb.getTargetBean().get();
+        return tb == null ? null : tb.getBean().get();
     }
     
     /**
@@ -726,6 +731,21 @@ public class Binder implements BindForm {
 
         bindFromModelExcludingBinding(binding);
         getBaseBinder().refreshSubViewValid();
+    }
+    
+    @Override
+    public void setValidationRequired() {
+        log.debug("setValidationRequired");
+        
+        for (TargetBean tb : targetBeans.values()) {
+            log.debug("setValidationRequired: Setting on target bean id={}", tb.getId());
+            tb.setRequiresValidation(true);
+        }
+        
+        for (BindForm bindForm : bindForms) {
+            log.debug("setValidationRequired: Setting on BindForm {}", bindForm.getClass().getSimpleName());
+            bindForm.setValidationRequired();
+        }
     }
     
     //== private methods ==============================================================================================
@@ -822,19 +842,8 @@ public class Binder implements BindForm {
         }
     }
     
-    //== private classes ==============================================================================================
+    //== classes ======================================================================================================
     
-    @AllArgsConstructor
-    @EqualsAndHashCode(of = "id")
-    @Getter
-    static class TargetBean {
-        private final String id;
-
-        private final ObjectProperty<?> targetBean;
-
-        private final boolean autoBind;
-    }
-
     public static enum BindingPhase {
         INIT,
         BIND_FROM_MODEL,

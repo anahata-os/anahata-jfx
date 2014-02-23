@@ -7,8 +7,12 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import lombok.Getter;
+import lombok.NonNull;
+import lombok.Setter;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -17,21 +21,24 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public class ValidationStatus {
+    @Setter
+    private Binder rootBinder;
+    
     @Getter
-    private Class<?> validationGroup;
+    private final Class<?> validationGroup;
 
-    private SetProperty<String> invalidProperties = new SimpleSetProperty<>(
+    private final SetProperty<String> invalidProperties = new SimpleSetProperty<>(
             FXCollections.observableSet(new HashSet<String>()));
 
-    private BooleanProperty valid = new SimpleBooleanProperty(true);
+    private final BooleanProperty valid = new SimpleBooleanProperty(true);
     
-    private BooleanProperty active = new SimpleBooleanProperty(true);
+    private final BooleanProperty active = new SimpleBooleanProperty(true);
     
     private Collection<? extends BindForm> bindForms;
     
-    public ValidationStatus(Class<?> validationGroup, Collection<? extends BindForm> newBindForms) {
-        Validate.notNull(validationGroup);
-        Validate.notNull(newBindForms);
+    public ValidationStatus(@NonNull Binder rootBinder, @NonNull Class<?> validationGroup,
+            @NonNull Collection<? extends BindForm> newBindForms) {
+        this.rootBinder = rootBinder;
         this.validationGroup = validationGroup;
         bindForms = newBindForms;
         List<ReadOnlyBooleanProperty> binds = new ArrayList<>();
@@ -44,6 +51,13 @@ public class ValidationStatus {
 
         BooleanArrayBinding binding = new BooleanArrayBinding(BindingMode.AND, binds);
         valid.bind(active.not().or(invalidProperties.emptyProperty().and(binding)));
+        
+        active.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> ov, Boolean t, Boolean t1) {
+                ValidationStatus.this.rootBinder.setValidationRequired();
+            }
+        });
     }
     
     public void rebind(Collection<? extends BindForm> newBindForms) {

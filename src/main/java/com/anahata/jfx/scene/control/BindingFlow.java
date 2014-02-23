@@ -55,7 +55,7 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
     @Setter
     private boolean autoFocus = true;
     
-    private final ValidationsImpl validations = new ValidationsImpl(Collections.<BindForm>emptyList());
+    private final ValidationsImpl validations = new ValidationsImpl(null, Collections.<BindForm>emptyList());
     
     private final BooleanProperty containerErrors = new SimpleBooleanProperty(false);
     
@@ -71,7 +71,6 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
     private final Map<Binding, View> bindingViews = new HashMap<>();
     
     @Getter
-    @Setter
     private Binder rootBinder;
     
     @Getter
@@ -258,6 +257,16 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
         excludes = BindUtils.getAllControllers(nodes);
     }
     
+    @Override
+    public void setRootBinder(Binder binder) {
+        rootBinder = binder;
+        validations.setRootBinder(rootBinder);
+        
+        for (C child : getChildItems()) {
+            child.setRootBinder(binder);
+        }
+    }
+    
     //== Validations ==================================================================================================
     
     @Override
@@ -293,6 +302,11 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
     @Override
     public Set<Class<?>> getValidations() {
         return validations.getValidations();
+    }
+    
+    @Override
+    public void setValidationRequired() {
+        validations.setValidationRequired();
     }
     
     //== NodeModel ====================================================================================================
@@ -380,6 +394,7 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
     private C createControl(M modelValue) {
         C control = createControl(modelValue, showDeleted);
         control.setParentBindForm(this);
+        control.setRootBinder(rootBinder);
         getChildren().add(control);
         
         if (autoFocus) {
