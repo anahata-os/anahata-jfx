@@ -735,15 +735,15 @@ public class Binder implements BindForm {
     
     @Override
     public void setValidationRequired() {
-        log.debug("setValidationRequired");
+        log.trace("setValidationRequired");
         
         for (TargetBean tb : targetBeans.values()) {
-            log.debug("setValidationRequired: Setting on target bean id={}", tb.getId());
+            log.trace("setValidationRequired: Setting on target bean id={}", tb.getId());
             tb.setRequiresValidation(true);
         }
         
         for (BindForm bindForm : bindForms) {
-            log.debug("setValidationRequired: Setting on BindForm {}", bindForm.getClass().getSimpleName());
+            log.trace("setValidationRequired: Setting on BindForm {}", bindForm.getClass().getSimpleName());
             bindForm.setValidationRequired();
         }
     }
