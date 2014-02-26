@@ -490,7 +490,7 @@ public class Binding {
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
         final Set<ConstraintViolation<Object>> classViolations = targetBean.validate(groupsArray);
         long ts2 = System.currentTimeMillis();
-        tlog.debug("initial validation = {} ms", ts2 - ts1);
+        tlog.trace("initial validation = {} ms", ts2 - ts1);
 
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().getBean().get();
@@ -513,7 +513,7 @@ public class Binding {
                 }
             }
             
-            tlog.debug("parent validation = {} ms", System.currentTimeMillis() - ts2);
+            tlog.trace("parent validation = {} ms", System.currentTimeMillis() - ts2);
         }
 
         for (ConstraintViolation<Object> cv : classViolations) {
@@ -593,11 +593,11 @@ public class Binding {
                 }
             }
 
-            tlog.debug("publishing of error = {} ms", System.currentTimeMillis() - ts3);
+            tlog.trace("publishing of error = {} ms", System.currentTimeMillis() - ts3);
         } else {
             long ts3 = System.currentTimeMillis();
             clearMessages();
-            tlog.debug("Clearing of messages = {} ms", System.currentTimeMillis() - ts3);
+            tlog.trace("Clearing of messages = {} ms", System.currentTimeMillis() - ts3);
         }
 
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
@@ -607,7 +607,7 @@ public class Binding {
         }
         
         long ts6 = System.currentTimeMillis();
-        tlog.debug("total time = {} ms", ts6 - ts1);
+        tlog.trace("total time = {} ms", ts6 - ts1);
     }
 
     BooleanProperty activeOnlyProperty() {
@@ -757,18 +757,18 @@ public class Binding {
             }
             
             long ts3 = System.currentTimeMillis();
-            tlog.debug("changed: setting time={} ms", ts3 - ts2);
+            tlog.trace("changed: setting time={} ms", ts3 - ts2);
             blog.debug("Setting validation on rootBinder.controller={}",
                     binder.getRootBinder().getController().getClass().getSimpleName());
             binder.getRootBinder().setValidationRequired();
             validate(true);
             long ts4 = System.currentTimeMillis();
-            tlog.debug("changed: validation={} ms", ts4 - ts3);
+            tlog.trace("changed: validation={} ms", ts4 - ts3);
             block = true;
             binder.setFormModified(Binding.this);
             block = false;
-            tlog.debug("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
-            tlog.debug("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
+            tlog.trace("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
+            tlog.trace("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
         }
     }
 
