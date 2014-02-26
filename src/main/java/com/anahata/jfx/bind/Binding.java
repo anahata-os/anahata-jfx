@@ -632,7 +632,11 @@ public class Binding {
         } catch (NestedNullException e) {
             // If there is a null along the nested properties, just return null.
             value = null;
-        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+        } catch (NoSuchMethodException e) {
+            log.info("Could not fetch property {} due to NoSuchMethodException", propertyName);
+            // If there is a null along the nested properties, just return null.
+            value = null;
+        } catch (IllegalAccessException | InvocationTargetException e) {
             throw new RuntimeException(
                     "Exception fetching property " + propertyName + " from model on bean: " + targetBean.getBean().getValue(), e);
         }
