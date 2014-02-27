@@ -55,6 +55,15 @@ public class ReadOnlyUtils {
         return getStyleClass(node.getClass());
     }
     
+    public static void bindReadOnlyStyleClass(@NonNull ObservableValue<? extends Boolean> readOnly,
+            @NonNull Object... nodes) {
+        for (Object node : nodes) {
+            if (node instanceof Node) {
+                JfxUtils.bindStyleClass((Node)node, readOnly, getStyleClass(node.getClass()), null);
+            }
+        }
+    }
+    
     /**
      * Bind a set of nodes to be read only to a given list of nodes.
      * 
