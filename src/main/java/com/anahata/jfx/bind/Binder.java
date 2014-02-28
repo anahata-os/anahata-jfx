@@ -118,7 +118,7 @@ public class Binder implements BindForm {
     @Setter
     private Node focusedField;
     
-    
+    private List<BindListener> listeners = new ArrayList<>();
     
     //== initialization ===============================================================================================
     
@@ -381,7 +381,11 @@ public class Binder implements BindForm {
         
         log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());
     }
-
+    
+    public void addListener(@NonNull BindListener listener) {
+        listeners.add(listener);
+    }
+    
     /**
      * Bind model values to the view.
      */
@@ -396,7 +400,9 @@ public class Binder implements BindForm {
 
         globalValid.set(true);
         invalidProperties.clear();
-
+        
+        getRootBinder().preBindFromModel();
+        
         for (Binding binding : bindings) {
             binding.bindFromModel();
         }
@@ -417,7 +423,8 @@ public class Binder implements BindForm {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
         setValidationRequired();
-
+        getRootBinder().preBindFromModel();
+        
         for (Object node : nodes) {
             Binding binding = bindingsByNode.get(node);
 
@@ -434,6 +441,7 @@ public class Binder implements BindForm {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
         setValidationRequired();
+        getRootBinder().preBindFromModel();
         
         for (Binding binding : bindingList) {
             binding.bindFromModel();
@@ -839,6 +847,12 @@ public class Binder implements BindForm {
         } else {
             formValid.bind(thisFormValid.and(globalValid));
             formModified.bind(thisFormModified);
+        }
+    }
+    
+    private void preBindFromModel() {
+        for (BindListener listener : listeners) {
+            listener.preBindFromModel();
         }
     }
     
