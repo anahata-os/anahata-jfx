@@ -14,6 +14,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * A base VBox-based FXML control, integrated with CDI.
@@ -21,43 +22,47 @@ import lombok.Getter;
  * @param <T> The controller type.
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public abstract class FxmlVBoxControl<T extends BindingController> extends VBox implements BindForm, DelegatingControl {
     @Getter
     private final T controller;
-    
+
     /**
      * Constructor.
-     * 
+     *
      * @param fxml            The FXML to load.
      * @param controllerClass The controller class.
      */
     protected FxmlVBoxControl(String fxml, Class<T> controllerClass) {
         this(fxml, controllerClass, null);
     }
-    
+
     /**
      * Constructor.
-     * 
+     *
      * @param fxml            The FXML to load.
      * @param controllerClass The controller class.
      * @param resources       The resource bundle.
      */
     protected FxmlVBoxControl(String fxml, Class<T> controllerClass, ResourceBundle resources) {
         super();
+        long ts = System.currentTimeMillis();
         FXMLLoader loader = JfxUtils.loader(fxml, resources);
         loader.setRoot(this);
         controller = Cdi.get(controllerClass);
         loader.setController(controller);
-        
+
         try {
             loader.load();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("{} loading took {} ", getClass().getSimpleName(), ts);
+
     }
-    
+
     //== BindForm =====================================================================================================
-    
     @Override
     public Binder getRootBinder() {
         return controller.getBinder().getRootBinder();
@@ -67,17 +72,17 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public void setRootBinder(Binder binder) {
         controller.getBinder().setRootBinder(binder);
     }
-    
+
     @Override
     public BindForm getParentBindForm() {
         return controller.getBinder().getParentBindForm();
     }
-    
+
     @Override
     public void setParentBindForm(BindForm parentBindForm) {
         controller.getBinder().setParentBindForm(parentBindForm);
     }
-    
+
     @Override
     public Binding getParentBinding() {
         return controller.getBinder().getParentBinding();
@@ -87,7 +92,7 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public void setParentBinding(Binding parentBinding) {
         controller.getBinder().setParentBinding(parentBinding);
     }
-    
+
     @Override
     public View getView(Binding binding) {
         return controller.getBinder().getView(binding);
@@ -97,22 +102,22 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public void setView(View view, Binding binding) {
         controller.getBinder().setView(view, binding);
     }
-    
+
     @Override
     public void resetFormModified() {
         controller.getBinder().resetFormModified();
     }
-    
+
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         controller.getBinder().validate(publishError, excludeNodes);
     }
-    
+
     @Override
     public Map<Node, Binding> getAllNodeBindings() {
         return controller.getBinder().getAllNodeBindings();
     }
-    
+
     @Override
     public BooleanProperty formValidProperty() {
         return controller.getBinder().formValidProperty();
@@ -127,7 +132,7 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public void bindFromModel() {
         controller.getBinder().bindFromModel();
     }
-    
+
     @Override
     public void bindFromModelExcludingNode(Object node) {
         controller.getBinder().bindFromModelExcludingNode(node);
@@ -137,13 +142,12 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public BooleanProperty showContainerErrors() {
         return controller.getBinder().showContainerErrors();
     }
-    
+
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-    
+
     //== Validations ==================================================================================================
-    
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         controller.getBinder().addValidationGroup(validationGroup);
@@ -178,7 +182,7 @@ public abstract class FxmlVBoxControl<T extends BindingController> extends VBox 
     public Set<Class<?>> getValidations() {
         return controller.getBinder().getValidations();
     }
-    
+
     @Override
     public void setValidationRequired() {
         controller.getBinder().setValidationRequired();
