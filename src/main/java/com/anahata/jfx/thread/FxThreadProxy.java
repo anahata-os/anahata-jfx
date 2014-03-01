@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @NoArgsConstructor
 @AllArgsConstructor
-public class FxThreadInvocationHandler<T> implements InvocationHandler {
+public class FxThreadProxy<T> implements InvocationHandler {
     /**
      * The delegate.
      */
@@ -32,7 +32,10 @@ public class FxThreadInvocationHandler<T> implements InvocationHandler {
     @Override
     public Object invoke(Object proxy, final Method method, final Object[] args) throws Throwable {
         if (delegate != null) {
-            if (Platform.isFxApplicationThread()) {
+            if (method.getDeclaringClass().equals(Object.class)) {
+                //to allow toString at least
+                return doInvoke(proxy, method, args);
+            } else if (Platform.isFxApplicationThread()) {
                 return doInvoke(proxy, method, args);
             } else {
                 Platform.runLater(new Runnable() {
@@ -70,10 +73,10 @@ public class FxThreadInvocationHandler<T> implements InvocationHandler {
      * @param delegate
      * @return
      */
-    public static <T> T newProxyInstance(Class<T> clazz, T delegate) {
+    public static <T> T newInstance(Class<T> clazz, T delegate) {
         T proxy = (T)Proxy.newProxyInstance(clazz.getClassLoader(),
                 new Class[]{clazz},
-                new FxThreadInvocationHandler(delegate)
+                new FxThreadProxy(delegate)
         );
         return proxy;
     }
