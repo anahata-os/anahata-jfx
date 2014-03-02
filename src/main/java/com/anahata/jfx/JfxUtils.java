@@ -346,10 +346,7 @@ public class JfxUtils {
      */
     @Deprecated
     public static void bindDisplayed(Node node, ObservableValue<? extends Boolean> ov) {
-        Validate.notNull(node);
-        Validate.notNull(ov);
-        node.visibleProperty().bind(ov);
-        node.managedProperty().bind(node.visibleProperty());
+        bindDisplayed(ov, node);
     }
 
     /**
@@ -374,8 +371,11 @@ public class JfxUtils {
      * @throws NullPointerException If any arg is null.
      */
     public static void bindDisplayed(ObservableValue<? extends Boolean> ov, Node... nodes) {
+        Validate.notNull(ov);
         for (Node node : nodes) {
-            bindDisplayed(node, ov);
+            Validate.notNull(node);
+            node.visibleProperty().bind(ov);
+            node.managedProperty().bind(node.visibleProperty());
         }
     }
 
@@ -453,7 +453,7 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Bind a style to a Tab dependant on a boolean property. A true style is used for a true value, a false style is
      * used for a false value.
@@ -523,19 +523,19 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * This will set focus on a node, if it exists. For text fields it will move the cursor to the end, so that the
      * entire field is not highlighted.
-     * 
-     * @param node The node to focus to. Can be null.
+     *
+     * @param node     The node to focus to. Can be null.
      * @param runLater Set to true to run in Platform.runLater().
      */
     public static void focusNicely(final Node node, boolean runLater) {
         if (node == null) {
             return;
         }
-        
+
         if (runLater) {
             Platform.runLater(new Runnable() {
                 @Override
@@ -547,7 +547,7 @@ public class JfxUtils {
             focusNicelyImpl(node);
         }
     }
-    
+
     /**
      * Set focus on a node in the next refresh cycle.
      *
@@ -681,10 +681,10 @@ public class JfxUtils {
             node.managedProperty().bind(node.visibleProperty());
         }
     }
-    
+
     /**
      * Bind the visible property of a set of nodes to an observable boolean value.
-     * 
+     *
      * @param ov    The observable boolean. Required.
      * @param nodes The nodes. Required.
      */
@@ -693,21 +693,19 @@ public class JfxUtils {
             node.visibleProperty().bind(ov);
         }
     }
-    
+
     //== private methods ==============================================================================================
-    
     private static void focusNicelyImpl(Node node) {
         node.requestFocus();
-        
+
         if (node instanceof TextField) {
             TextField textField = (TextField)node;
             String text = textField.getText();
             textField.positionCaret(text == null ? 0 : text.length());
         }
     }
-    
+
     //== private classes ==============================================================================================
-    
     /**
      * Simple helper class.
      *
