@@ -351,6 +351,14 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
      */
     protected abstract M getModelValue(C control);
     
+    /**
+     * Set a model value in the controller. This method is responsible for ensuring that bindFromModel() gets called.
+     * 
+     * @param control    The control.
+     * @param modelValue The model value.
+     */
+    protected abstract void setModelValue(C control, M modelValue);
+    
     //== protected methods ============================================================================================
     
     /**
@@ -424,7 +432,7 @@ public abstract class BindingFlow<C extends Node & BindForm, M> extends FlowPane
                 M controlValue = getModelValue(control);
 
                 if (ObjectUtils.equals(modelValue, controlValue)) {
-                    control.bindFromModel();
+                    setModelValue(control, modelValue);
                     break;
                 }
             } else {
