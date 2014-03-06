@@ -257,15 +257,17 @@ public class BindingTableView implements BindForm {
      * @return true if a model object was found and bindFromModel was called on the row.
      */
     public boolean bindFromModel(Object model) {
+        boolean found = true;
         for (BindingTableRow row : tableRows) {
             if (ObjectUtils.equals(model, row.getModel())) {
                 if (row.isHasValue()) {
+                    log.info("Found row for model and set value: {}", row);
                     row.bindFromModel();
-                    return true;
+                    found = true;
                 }
             }
         }
-        return false;
+        return found;
     }
 
     @Override
