@@ -2,10 +2,11 @@ package com.anahata.jfx.scene.control;
 
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.bind.*;
-import com.anahata.jfx.bind.nodemodel.NodeModel;
+import com.anahata.jfx.bind.nodemodel.ManualNodeModel;
 import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
+import com.anahata.util.collections.ListUtils;
 import java.util.*;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.BooleanProperty;
@@ -31,24 +32,25 @@ import org.apache.commons.lang3.ObjectUtils;
  */
 @Slf4j
 public abstract class BindingList<C extends Node & BindForm, M> extends VBox
-        implements BindForm, NodeModel<BindingList, SimpleListProperty<M>> {
+        implements BindForm, ManualNodeModel<BindingList, SimpleListProperty<M>> {
     //== attributes ===================================================================================================
     
+    //<editor-fold defaultstate="collapsed" desc="attributes">
     @Getter
     @Setter
     private BindForm parentBindForm;
     
     private final BooleanProperty formValid = new SimpleBooleanProperty(true);
-
+    
     private final BooleanProperty formModified = new SimpleBooleanProperty(false);
-
+    
     private BooleanArrayBinding childValid = new BooleanArrayBinding(BindingMode.AND);
-
+    
     private BooleanArrayBinding childModified = new BooleanArrayBinding(BindingMode.OR);
     
     @Getter
     private final SimpleListProperty<M> items;
-
+    
     private final BooleanProperty showDeleted = new SimpleBooleanProperty(false);
     
     @Getter
@@ -76,6 +78,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Getter
     @Setter
     private boolean block = false;
+    //</editor-fold>
     
     //== constructor ==================================================================================================
     
@@ -317,6 +320,14 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         return node.valueProperty();
     }
 
+    @Override
+    @SuppressWarnings("unchecked")
+    public void setValue(BindingList node, Object value) {
+        List list = node.getItems();
+        ListUtils.setAll(list, (List)value);
+        node.bindFromModel();
+    }
+
     public SimpleListProperty<M> valueProperty() {
         return items;
     }
@@ -350,6 +361,14 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
      * @return The model value.
      */
     protected abstract M getModelValue(C control);
+    
+    /**
+     * Set a model value in the controller. This method is responsible for ensuring that bindFromModel() gets called.
+     * 
+     * @param control    The control.
+     * @param modelValue The model value.
+     */
+    protected abstract void setModelValue(C control, M modelValue);
     
     //== protected methods ============================================================================================
     
@@ -424,7 +443,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
                 M controlValue = getModelValue(control);
 
                 if (ObjectUtils.equals(modelValue, controlValue)) {
-                    control.bindFromModel();
+                    setModelValue(control, modelValue);
                     break;
                 }
             } else {

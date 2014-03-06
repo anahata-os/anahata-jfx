@@ -363,23 +363,29 @@ public class Binding {
                 }
             }
         } else if (collection) {
-            final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
-            ObservableList list = value.get();
-
-            if (list == null) {
-                list = FXCollections.observableArrayList();
-                value.set(list);
-            }
-
-            List modelList = (List)modelValue;
-            
-            if (modelList == null) {
-                list.clear();
+            if (nodeModel instanceof ManualNodeModel) {
+                Collection coll = (Collection)modelValue;
+                ManualNodeModel mnm = (ManualNodeModel)nodeModel;
+                mnm.setValue(node, activeOnly.get() ? ActivePredicate.list(coll) : coll);
             } else {
-                if (activeOnly.get()) {
-                    ListUtils.setAll(list, ActivePredicate.list(modelList));
+                final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
+                ObservableList list = value.get();
+
+                if (list == null) {
+                    list = FXCollections.observableArrayList();
+                    value.set(list);
+                }
+
+                List modelList = (List)modelValue;
+
+                if (modelList == null) {
+                    list.clear();
                 } else {
-                    ListUtils.setAll(list, modelList);
+                    if (activeOnly.get()) {
+                        ListUtils.setAll(list, ActivePredicate.list(modelList));
+                    } else {
+                        ListUtils.setAll(list, modelList);
+                    }
                 }
             }
         } else if (set) {
