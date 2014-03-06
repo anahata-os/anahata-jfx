@@ -254,15 +254,18 @@ public class BindingTableView implements BindForm {
      * Binds from model the all rows containing the speficied model value.
      *
      * @param model the model object.
+     * @return true if a model object was found and bindFromModel was called on the row.
      */
-    public void bindFromModel(Object model) {
+    public boolean bindFromModel(Object model) {
         for (BindingTableRow row : tableRows) {
             if (ObjectUtils.equals(model, row.getModel())) {
                 if (row.isHasValue()) {
                     row.bindFromModel();
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     @Override
@@ -344,17 +347,17 @@ public class BindingTableView implements BindForm {
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-    
+
     @Override
     public void setRootBinder(Binder rootBinder) {
         this.rootBinder = rootBinder;
         validations.setRootBinder(rootBinder);
-        
+
         for (BindingTableRow row : tableRows) {
             row.setRootBinder(rootBinder);
         }
     }
-    
+
     //== Validations ==================================================================================================
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
@@ -397,7 +400,7 @@ public class BindingTableView implements BindForm {
             row.setValidationRequired();
         }
     }
-    
+
     //== public methods ===============================================================================================
     public boolean isReadOnly() {
         return readOnly.get();
@@ -460,7 +463,7 @@ public class BindingTableView implements BindForm {
 
         return null;
     }
-    
+
     //== private methods ==============================================================================================
     private void addTableRow(BindingTableRow tableRow) {
         tableRows.add(tableRow);
