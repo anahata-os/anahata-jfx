@@ -37,18 +37,15 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
+ * TODO: filter in background??
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  * @param <T> type of combo.
- *            DONE! TODO: listView is too big, now only height is big
- *            DONE! TODO: filtering of listView, String since it is coming from TextField
- *            DONE! TODO: be careful with key listeners see which ones are needed, enter, space, esc should hide popup
- *            TODO: filter in background??
  */
 @Slf4j
 public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
+    //== constants ====================================================================================================
 
-    // == STATICS 
     private static final String ITEMS_PROP_NAME = "ITEMS";
 
     private static final String VISIBLE_ROW_COUNT_PROP_NAME = "VISIBLE_ROW_COUNT";
@@ -61,12 +58,12 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private static final String PROMPT_TEXT_PROP_NAME = "PROMPT_TEXT";
 
-    // == FIELDS 
+    //== attributes ===================================================================================================
+    
     private final AutoCompleteComboBox<T> combo;
 
     private ObservableList<T> comboBoxItems;
 
-//    private ObservableList<T> filteredItems = FXCollections.observableArrayList();
     // textfield
     private TextField textField;
 
@@ -78,7 +75,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // items that go to listView
     private ObservableList<T> listViewItems;
 
-    // == FLAGS
     private boolean settingText = false;
 
     private boolean selectBlock = true;
@@ -86,10 +82,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // fake focus for combo so binder can use it.
     private boolean wasComboFocused = false;
 
-    // pane with list and placeholder
-    //private StackPane popupContentPane; 
-    // == LISTENERS 
-    // == CONTRUCTORS
+    //== init =========================================================================================================
+    
     public AutoCompleteComboBoxSkin(AutoCompleteComboBox<T> combo) {
         super(combo, new AutoCompleteComboBoxBehavior<>(combo));
         this.combo = combo;
@@ -97,7 +91,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         initListeners();
     }
 
-    // == PRIVATE METHODS ==============================================================
     private void init() {
         setMode(ComboBoxMode.SPLITBUTTON);
         listView = createListView();
@@ -116,26 +109,12 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         updateValue();        
     }
 
-    private void updateDisplayValue() {
-//        ((FakeFocusTextField)textField).setFakeFocus(true);
-//        ((FakeFocusTextField)textField).setFakeFocus(false);
-//        ((AutoCompleteComboBoxBehavior)getBehavior()).select();
-        // fix for initial value is not shown
-        // show/hide so listview is updated try to find better way then this
-        combo.show();
-        combo.hide();
-        //
-        T item = combo.getValue();
-        int index = listView.getItems().indexOf(item);
-        log.trace("updateDisplay- item= {}, index= {}", item, index);
-    }
-
     private void initListeners() {
         registerChangeListener(combo.itemsProperty(), ITEMS_PROP_NAME);
         registerChangeListener(combo.visibleRowCountProperty(), VISIBLE_ROW_COUNT_PROP_NAME);
         registerChangeListener(combo.cellFactoryProperty(), CELL_FACTORY_PROP_NAME);
         registerChangeListener(combo.valueProperty(), VALUE_PROP_NAME);
-        //
+        
         combo.focusedProperty().addListener(new ChangeListener<Boolean>() {
 
             @Override
@@ -208,6 +187,19 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         });
     }
 
+    //== private methods ==============================================================================================
+    
+    private void updateDisplayValue() {
+        // fix for initial value is not shown
+        // show/hide so listview is updated try to find better way then this
+        combo.show();
+        combo.hide();
+        
+        T item = combo.getValue();
+        int index = listView.getItems().indexOf(item);
+        log.trace("updateDisplay- item= {}, index= {}", item, index);
+    }
+
     private ListView<T> createListView() {
         listView = new ComboListViewHelper<>();
         //
@@ -218,7 +210,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.trace("listView focused- {}", listView.isFocused());
             }
         });
-        //
+        
         listView.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<MouseEvent>() {
 
             @Override
@@ -376,7 +368,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         }
     }
 
-    // == UTILITY METHODS  ==============================================================
     /**
      * Configures popup
      */
@@ -732,7 +723,5 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             pw = Math.max(combo.getWidth(), pw);
             return pw;
         }
-
     }
-
 }
