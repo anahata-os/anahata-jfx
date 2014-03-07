@@ -49,6 +49,7 @@ public class TestApp extends Application {
         stage.setHeight(800);
 
         TabPane tabPane = new TabPane();
+        tabPane.setPrefWidth(Double.MAX_VALUE);
         tab(tabPane, "Disabled Processing", createDisabledTab());
         tab(tabPane, "Validation And Bindings", createValidationTab());
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
