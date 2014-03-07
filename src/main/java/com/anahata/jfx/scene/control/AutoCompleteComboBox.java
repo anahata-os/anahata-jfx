@@ -31,10 +31,13 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 @DefaultProperty(value = "items")
 public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeModel<AutoCompleteComboBox, Property> {
+    //== constants ====================================================================================================
+    
+    private static final String DEFAULT_STYLE_CLASS = "autocomplete-combo-box";
+    
     //== listeners ====================================================================================================
     
     private final InvalidationListener selectedItemListener = new InvalidationListener() {
-
         @Override
         public void invalidated(Observable o) {
             T item = getSelectionModel().getSelectedItem();
@@ -54,6 +57,33 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         setEditable(true);
         init();
         initListeners();
+    }
+
+    @SuppressWarnings("unchecked")
+    private void init() {
+        setDataFilter(new DefaultDataFilter());
+        setSelectionModel(new AutoComboBoxSelectionModel<>(this));
+    }
+
+    private void initListeners() {
+        valueProperty().addListener(new ChangeListener<T>() {
+            @Override
+            public void changed(ObservableValue<? extends T> ov, T oldValue, T newValue) {
+                log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
+                
+                if (getItems() == null) {
+                    return;
+                }
+                
+                SelectionModel<T> sm = getSelectionModel();
+                int index = getItems().indexOf(newValue);
+                log.trace("index= {}", index);
+                
+                if (index != -1) {
+                    sm.select(index);
+                }
+            }
+        });
     }
 
     //== properties ===================================================================================================
@@ -211,8 +241,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
     //</editor-fold>
 
-    // == PLACEHOLDER TEXT
-    
     //<editor-fold defaultstate="collapsed" desc="EDITOR FX PROPERTY">
     // == EDITOR
     // used by binder try fake focus later.
@@ -236,32 +264,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     //== private methods ==============================================================================================
     
-    @SuppressWarnings("unchecked")
-    private void init() {
-        setDataFilter(new DefaultDataFilter());
-        setSelectionModel(new AutoComboBoxSelectionModel<>(this));
-    }
-
-    private void initListeners() {
-        valueProperty().addListener(new ChangeListener<T>() {
-            @Override
-            public void changed(ObservableValue<? extends T> ov, T oldValue, T newValue) {
-                log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
-                
-                if (getItems() == null) {
-                    return;
-                }
-                
-                SelectionModel<T> sm = getSelectionModel();
-                int index = getItems().indexOf(newValue);
-                log.trace("index= {}", index);
-                if (index != -1) {
-                    sm.select(index);
-                }
-            }
-        });
-    }
-
     private void updateValue(T item) {
         log.trace("combo updateValue={}", item);
         setValue(item); // check if bound it could throw ex
@@ -350,9 +352,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     //== stylesheets ==================================================================================================
     
-    // pseudoclasses ??
-    private static final String DEFAULT_STYLE_CLASS = "autocomplete-combo-box";
-
     @Override
     protected String getUserAgentStylesheet() {
         return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
