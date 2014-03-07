@@ -77,8 +77,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private boolean settingText = false;
 
-    private boolean selectBlock = true;
-
     // fake focus for combo so binder can use it.
     private boolean wasComboFocused = false;
 
@@ -152,7 +150,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                         combo.hide();
                         keyEvent.consume();
                     }
-                    return;
                 } else if (keyEvent.getCode() == KeyCode.ENTER) {
                     select();
                     keyEvent.consume();
@@ -357,6 +354,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 //            log.trace"(filtering done {}", filtered);
             listView.setItems(filtered);
             listView.getSelectionModel().clearSelection();
+            combo.getSelectionModel().clearSelection();
             
             // show after filtering is done
             if (!combo.isShowing()) {
@@ -365,7 +363,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         } else {
             // if text empty clear selection and null out
             listView.getSelectionModel().clearSelection();
-//            combo.getSelectionModel().clearSelection();
+            combo.getSelectionModel().clearSelection();
 //            combo.setValue(null);
             updateItems();
             
@@ -540,10 +538,13 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     private static <T> double getMaxCellWidth(ListView listView, int rowsToCount) {
         log.trace("getMaxCellWidth");
         Validate.notNull(listView);
+        
         if (rowsToCount < 1) {
             rowsToCount = -1; // all rows
         }
+        
         double cellWidth;
+        
         if (listView.getSkin() instanceof VirtualContainerBase) {
             try {
                 VirtualContainerBase<?, ?, ?> skin = (VirtualContainerBase<?, ?, ?>)listView.getSkin();
@@ -551,10 +552,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                         "getMaxCellWidth", int.class);
                 getMaxCellWidthMethod.setAccessible(true);
                 cellWidth = (double)getMaxCellWidthMethod.invoke(skin, rowsToCount);
-
-            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException ignored) {
-                // ignored
-                ignored.printStackTrace();
+            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
                 cellWidth = Math.max(50, listView.getPrefWidth());
             }
         } else {
@@ -607,6 +606,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
      * @param index    index of cell
      * @return cell if found null otherwise.
      */
+    @SuppressWarnings("unchecked")
     private static <T> ListCell<T> getListCell(ListView<T> listView, int index) {
         Validate.notNull(listView);
 //        log.trace("getListCell");
@@ -626,9 +626,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 getCellMethod.setAccessible(true);
                 //
                 cell = (ListCell<T>)getCellMethod.invoke(flow, index);
-            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException | NoSuchMethodException | InvocationTargetException ignored) {
-                // maybe log.trace??
-                ignored.printStackTrace();
+            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
             }
         }
         log.trace("getListCell cell={}", cell);
@@ -654,9 +653,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 //
                 flow.recreateCells();
                 //
-            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException ignored) {
-                // maybe log.trace??
-                ignored.printStackTrace();
+            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException e) {
+                log.warn("Encountered error", e);
             }
         }
     }
@@ -683,9 +681,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 getVirtualFlowPreferredHeightMethod.setAccessible(true);
                 // gets pref height from virtual container based on cell height
                 ph = (double)getVirtualFlowPreferredHeightMethod.invoke(skin, maxRows);
-            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException ignored) {
-                // ignored
-                ignored.printStackTrace();
+            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
                 double itemsPref = listView.getItems().size() * 25; // 25 is pref cell height
                 ph = Math.min(itemsPref, 200); // not more then 200
             }
