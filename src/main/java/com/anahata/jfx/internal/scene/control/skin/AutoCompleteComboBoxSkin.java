@@ -323,26 +323,25 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 }
             }
         });
-        //
+        
         textField.textProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 log.trace("textField-text={}", textField.getText());
-                updateFilteredItems();
+                updateFilteredItems(true);
             }
         });
 
         return textField;
     }
 
-    private void updateFilteredItems() {
+    private void updateFilteredItems(boolean filter) {
         if (settingText) {
             log.trace("setttingText={}", settingText);
             return;
         }
         String text = textField.getText();
-        if (!StringUtils.isEmpty(text)) {
+        if (filter && !StringUtils.isEmpty(text)) {
 //            log.trace"(filtering text= {}", text);
             // call filter
             ObservableList<T> filtered = FXCollections.observableArrayList();
@@ -419,19 +418,20 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         return Utils.pointRelativeTo(getSkinnable(), getPopupContent(), HPos.CENTER, VPos.BOTTOM, -7, -10, true);
     }
 
-    // == OVERRIDES ==============================================================
+    //== protected methods ============================================================================================
+    
     @Override
     protected void handleControlPropertyChanged(String property) {
         log.trace("handlePropertyChanged={}", property);
-        // FIX for click on arrow-button shows whole list not filtered
+        
         if (SHOWING_PROP_NAME.equals(property)) {
             if (combo.isShowing()) {
-                updateFilteredItems();
+                updateFilteredItems(false);
             }
         }
-        // end fix
+        
         super.handleControlPropertyChanged(property);
-        //
+        
         switch (property) {
             case ITEMS_PROP_NAME:
                 updateItems();
@@ -464,7 +464,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // == LAYOUT CALCULATIONS ==============================================================
     @Override
     protected void layoutChildren() {
-        super.layoutChildren(); //To change body of generated methods, choose Tools | Templates.
+        super.layoutChildren();
         // focus is only shown on textfield not on arrow
 //        double textFieldPH = textField.prefHeight(-1);
 //        double textFieldPW = combo.prefWidth(-1) - arrowButton.prefWidth(-1);
