@@ -340,19 +340,24 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             log.trace("setttingText={}", settingText);
             return;
         }
+        
         String text = textField.getText();
+        
         if (filter && !StringUtils.isEmpty(text)) {
 //            log.trace"(filtering text= {}", text);
             // call filter
             ObservableList<T> filtered = FXCollections.observableArrayList();
+            
             for (T item : combo.getItems()) {
                 if (combo.getDataFilter().matches(item, text)) {
                     filtered.add(item);
                 }
             }
+            
 //            log.trace"(filtering done {}", filtered);
             listView.setItems(filtered);
             listView.getSelectionModel().clearSelection();
+            
             // show after filtering is done
             if (!combo.isShowing()) {
                 combo.show(); // show popup when typing
@@ -363,7 +368,17 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 //            combo.getSelectionModel().clearSelection();
 //            combo.setValue(null);
             updateItems();
-
+            
+            // If have text, try to match selection.
+            
+            if (StringUtils.isNotEmpty(text)) {
+                for (T item : combo.getItems()) {
+                    if (combo.getDataFilter().matches(item, text)) {
+                        listView.getSelectionModel().select(item);
+                        break;
+                    }
+                }
+            }
         }
     }
 
