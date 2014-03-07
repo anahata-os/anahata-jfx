@@ -22,8 +22,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
+    //== constants ====================================================================================================
 
-    // == STATIC
     protected static final List<KeyBinding> AUTO_COMBO_BINDINGS = new ArrayList<>();
 
     private static final String SELECT_PREVIOUS_ACTION = "selectPrevious";
@@ -46,51 +46,19 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         AUTO_COMBO_BINDINGS.addAll(COMBO_BOX_BASE_BINDINGS);
     }
 
-    // == FIELDS
+    //== attributes ===================================================================================================
+    
     final AutoCompleteComboBox<T> combo;
 
-    // == CONTRUCTORS
+    //== init =========================================================================================================
+    
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
         super(combo);
         this.combo = combo;
-        init();
     }
 
-    // == PRIVATE METHODS
-    private void init() {
-//        log.trace("behavior init");
-    }
-
-    // == OVERRIDES
-    @Override
-    protected List<KeyBinding> createKeyBindings() {
-        return AUTO_COMBO_BINDINGS;
-    }
-
-    @Override
-    protected void callAction(String actionName) {
-        log.trace("calling action={}", actionName);
-        
-        switch (actionName) {
-            case SELECT_PREVIOUS_ACTION:
-                selectPrevious();
-                break;
-            case SELECT_NEXT_ACTION:
-                selectNext();
-                break;
-            case SELECT_ACTION:
-                select();
-                break;
-            case SELECT_AND_TRAVERSE_ACTION:
-                selectAndTraverse();
-                break;
-            default:
-                super.callAction(actionName);
-                break;
-        }
-    }
-
-    // == ACTIONS 
+    //== actions ======================================================================================================
+    
     public void selectAndTraverse() {
         // select
         Skin skin = combo.getSkin();
@@ -103,6 +71,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
                 return;
             }
             
+            @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
             if (item != null) {
                 combo.getSelectionModel().select(item);
@@ -124,6 +93,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
             if (selectionModel == null) {
                 return;
             }
+            @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
             combo.getSelectionModel().select(item);
             hide();
@@ -154,6 +124,36 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
                 return;
             }
             selectionModel.selectNext();
+        }
+    }
+    
+    //== protected methods ============================================================================================
+    
+    @Override
+    protected List<KeyBinding> createKeyBindings() {
+        return AUTO_COMBO_BINDINGS;
+    }
+
+    @Override
+    protected void callAction(String actionName) {
+        log.trace("calling action={}", actionName);
+        
+        switch (actionName) {
+            case SELECT_PREVIOUS_ACTION:
+                selectPrevious();
+                break;
+            case SELECT_NEXT_ACTION:
+                selectNext();
+                break;
+            case SELECT_ACTION:
+                select();
+                break;
+            case SELECT_AND_TRAVERSE_ACTION:
+                selectAndTraverse();
+                break;
+            default:
+                super.callAction(actionName);
+                break;
         }
     }
 }
