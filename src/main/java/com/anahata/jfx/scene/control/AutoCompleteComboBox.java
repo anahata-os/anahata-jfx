@@ -35,6 +35,48 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     
     private static final String DEFAULT_STYLE_CLASS = "autocomplete-combo-box";
     
+    //== properties ===================================================================================================
+    
+    private final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<ObservableList<T>>(this, "items") {
+        @Override
+        protected void invalidated() {
+            // update items in skin (listView)
+            if (getSkin() instanceof AutoCompleteComboBoxSkin) {
+                AutoCompleteComboBoxSkin skin = (AutoCompleteComboBoxSkin)getSkin();
+                skin.updateItems();
+            }
+        }
+    };
+    
+    private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
+    
+    private final ObjectProperty<DataFilter<T>> dataFilter = new SimpleObjectProperty<>(this, "filter");
+    
+    private final IntegerProperty visibleRowCount = new SimpleIntegerProperty(this, "visibleRowCount", 10);
+    
+    private ObjectProperty<Node> placeholder;
+    
+    private final ObjectProperty<SingleSelectionModel<T>> selectionModel = new SimpleObjectProperty<SingleSelectionModel<T>>() {
+        @Override
+        protected void invalidated() {
+            super.invalidated();
+            SingleSelectionModel<T> sm = get();
+            
+            if (sm != null) {
+                sm.selectedItemProperty().addListener(selectedItemListener);
+            }
+        }
+    };
+    
+    private DoubleProperty prefListViewWidth;
+    
+    //== controls =====================================================================================================
+    
+    // used by binder try fake focus later.
+    private TextField textField;
+
+    private ReadOnlyObjectWrapper<TextField> editor;
+    
     //== listeners ====================================================================================================
     
     private final InvalidationListener selectedItemListener = new InvalidationListener() {
@@ -86,20 +128,8 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         });
     }
 
-    //== properties ===================================================================================================
+    //== public methods ===============================================================================================
     
-    //<editor-fold defaultstate="collapsed" desc="ITEMS FX PROPERTY">
-    // == ITEMS ================================================================================
-    private final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<ObservableList<T>>(this, "items") {
-        @Override protected void invalidated() {
-            // update items in skin (listView)
-            if (getSkin() instanceof AutoCompleteComboBoxSkin) {
-                AutoCompleteComboBoxSkin skin = (AutoCompleteComboBoxSkin)getSkin();
-                skin.updateItems();
-            }
-        }
-    };
-
     public final void setItems(ObservableList<T> value) {
         itemsProperty().set(value);
     }
@@ -111,12 +141,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public ObjectProperty<ObservableList<T>> itemsProperty() {
         return items;
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="CELL FACTORY FX PROPERTY">
-    // == CELL FACTORY =======================================================================
-    private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory
-            = new SimpleObjectProperty<>(this, "cellFactory");
 
     public final void setCellFactory(Callback<ListView<T>, ListCell<T>> value) {
         cellFactoryProperty().set(value);
@@ -129,12 +153,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactoryProperty() {
         return cellFactory;
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="DATA FILTER FX PROPERTY">
-    // == FILTER PROPERTY ====================================================================    
-    private final ObjectProperty<DataFilter<T>> dataFilter
-            = new SimpleObjectProperty<>(this, "filter");
 
     public final void setDataFilter(DataFilter<T> value) {
         dataFilterProperty().set(value);
@@ -147,13 +165,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public ObjectProperty<DataFilter<T>> dataFilterProperty() {
         return dataFilter;
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="VISIBLE ROW COUNT">
-    // == VISIBLE ROW COUNT ==================================================================
-    private final IntegerProperty visibleRowCount
-            = new SimpleIntegerProperty(this, "visibleRowCount", 10);
-
+    
     public final void setVisibleRowCount(int value) {
         visibleRowCount.set(value);
     }
@@ -165,11 +177,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final IntegerProperty visibleRowCountProperty() {
         return visibleRowCount;
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="PLACEHOLDER FX PROPERTY">
-    // == PLACEHOLDER == MAYBE LATER
-    private ObjectProperty<Node> placeholder;
 
     /**
      * Placeholder for popup if no items in list.
@@ -191,22 +198,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final Node getPlaceholder() {
         return placeholder == null ? null : placeholder.get();
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="SELECTION MODEL FX PROPERTY">
-    // == SELECTION MODEL
-    private final ObjectProperty<SingleSelectionModel<T>> selectionModel = new SimpleObjectProperty<SingleSelectionModel<T>>() {
-
-        @Override
-        protected void invalidated() {
-            super.invalidated(); //To change body of generated methods, choose Tools | Templates.
-            SingleSelectionModel<T> sm = get();
-            if (sm != null) {
-//                log.trace("selectionModel set={}", sm);
-                sm.selectedItemProperty().addListener(selectedItemListener);
-            }
-        }
-    };
 
     public final ObjectProperty<SingleSelectionModel<T>> selectionModelProperty() {
         return selectionModel;
@@ -219,11 +210,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final void setSelectionModel(SingleSelectionModel<T> value) {
         selectionModel.set(value);
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="PREF LIST VIEW WIDTH">
-    // == PREF LIST VIEW WIDTH
-    private DoubleProperty prefListViewWidth;
 
     public final DoubleProperty prefListViewWidthProperty() {
         if (prefListViewWidth == null) {
@@ -239,14 +225,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final void setPrefListViewWidth(double value) {
         prefListViewWidthProperty().set(value);
     }
-    //</editor-fold>
-
-    //<editor-fold defaultstate="collapsed" desc="EDITOR FX PROPERTY">
-    // == EDITOR
-    // used by binder try fake focus later.
-    private TextField textField;
-
-    private ReadOnlyObjectWrapper<TextField> editor;
 
     public final TextField getEditor() {
         return editorProperty().get();
@@ -260,20 +238,24 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         }
         return editor.getReadOnlyProperty();
     }
-    //</editor-fold>
 
+    @Override
+    public Property getNodeModelValueProperty(AutoCompleteComboBox node) {
+        return valueProperty();
+    }
+
+    //== protected methods ============================================================================================
+    
+    @Override
+    protected String getUserAgentStylesheet() {
+        return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
+    }
+    
     //== private methods ==============================================================================================
     
     private void updateValue(T item) {
         log.trace("combo updateValue={}", item);
         setValue(item); // check if bound it could throw ex
-    }
-
-    //== node model ===================================================================================================
-    
-    @Override
-    public Property getNodeModelValueProperty(AutoCompleteComboBox node) {
-        return valueProperty();
     }
 
     //== selection model ==============================================================================================
@@ -348,12 +330,5 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             }
             return match;
         }
-    }
-
-    //== stylesheets ==================================================================================================
-    
-    @Override
-    protected String getUserAgentStylesheet() {
-        return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
 }
