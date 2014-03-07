@@ -62,6 +62,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     public void selectAndTraverse() {
         // select
         Skin skin = combo.getSkin();
+        
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
@@ -73,10 +74,12 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
             
             @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
+            
             if (item != null) {
                 combo.getSelectionModel().select(item);
             } 
         }
+        
         // hide and traverse focus
         if (combo.isShowing()) {
             hide();
@@ -86,13 +89,16 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     public void select() {
         Skin skin = combo.getSkin();
+        
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
+            
             if (selectionModel == null) {
                 return;
             }
+            
             @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
             combo.getSelectionModel().select(item);
@@ -103,26 +109,32 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     public void selectPrevious() {
         Skin skin = combo.getSkin();
+        
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
+            
             if (selectionModel == null) {
                 return;
             }
+            
             selectionModel.selectPrevious();
         }
     }
 
     public void selectNext() {
         Skin skin = combo.getSkin();
+        
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
+            
             if (selectionModel == null) {
                 return;
             }
+            
             selectionModel.selectNext();
         }
     }
@@ -142,15 +154,19 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
             case SELECT_PREVIOUS_ACTION:
                 selectPrevious();
                 break;
+                
             case SELECT_NEXT_ACTION:
                 selectNext();
                 break;
+                
             case SELECT_ACTION:
                 select();
                 break;
+                
             case SELECT_AND_TRAVERSE_ACTION:
                 selectAndTraverse();
                 break;
+                
             default:
                 super.callAction(actionName);
                 break;

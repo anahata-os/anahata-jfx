@@ -114,10 +114,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         registerChangeListener(combo.valueProperty(), VALUE_PROP_NAME);
         
         combo.focusedProperty().addListener(new ChangeListener<Boolean>() {
-
             @Override
-            public void changed(
-                    ObservableValue<? extends Boolean> ov, Boolean oldFocus, Boolean newFocus) {
+            public void changed(ObservableValue<? extends Boolean> ov, Boolean oldFocus, Boolean newFocus) {
                 log.trace("newFocus={}", newFocus);
                 wasComboFocused = true;
                 ((FakeFocusTextField)textField).setFakeFocus(newFocus);
@@ -126,7 +124,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         });
 
         combo.showingProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 if (combo.isShowing()) {
@@ -138,7 +135,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
         // key event filter for combo
         combo.addEventFilter(KeyEvent.ANY, new EventHandler<KeyEvent>() {
-
             @Override
             public void handle(KeyEvent keyEvent) {
                 log.trace("keyCode={} target={} source={}", keyEvent.getCode(), keyEvent.getTarget(), keyEvent.getSource());
@@ -199,9 +195,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private ListView<T> createListView() {
         listView = new ComboListViewHelper<>();
-        //
+        
         listView.focusedProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 log.trace("listView focused- {}", listView.isFocused());
@@ -209,10 +204,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         });
         
         listView.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<MouseEvent>() {
-
             @Override
             public void handle(MouseEvent t) {
-                //
                 EventTarget target = t.getTarget();
 //                log.trace("mouse released target= {}", target);
                 if (target instanceof Parent) {
@@ -229,9 +222,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 select();
             }
         });
-        //        
+        
         listView.setFocusTraversable(false);
-        //
         return listView;
     }
 
@@ -239,7 +231,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         ((AutoCompleteComboBoxBehavior)getBehavior()).select();
     }
 
-    //
     private void updateVisibleRowCount() {
         if (listView != null) {
             listView.setPrefHeight(computeListViewPrefHeight(listView, combo.getVisibleRowCount()));
@@ -281,7 +272,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private Callback<ListView<T>, ListCell<T>> getDefaultCellFactory() {
         return new Callback<ListView<T>, ListCell<T>>() {
-
             @Override
             public ListCell<T> call(ListView<T> p) {
                 return new ListCell<T>() {
@@ -299,13 +289,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private TextField createTextField() {
         textField = combo.getEditor();
-        // setup textfield
-        //
         textField.promptTextProperty().bind(combo.promptTextProperty());
         textField.focusTraversableProperty().bindBidirectional(combo.focusTraversableProperty());
-        //     
+        
         textField.focusedProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
 //                log.trace("tf focused= {}", textField.isFocused());
@@ -354,7 +341,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 //            log.trace"(filtering done {}", filtered);
             listView.setItems(filtered);
             listView.getSelectionModel().clearSelection();
-            combo.getSelectionModel().clearSelection();
+//            combo.clearSelection();
             
             // show after filtering is done
             if (!combo.isShowing()) {
@@ -363,7 +350,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         } else {
             // if text empty clear selection and null out
             listView.getSelectionModel().clearSelection();
-            combo.getSelectionModel().clearSelection();
+//            combo.clearSelection();
 //            combo.setValue(null);
             updateItems();
             
@@ -389,10 +376,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         }
 
         Point2D point = getPrefPopupPosition();
-        configurePopup(point.getX(),
-                       point.getY(),
-                       getPopupContent().prefWidth(1),
-                       getPopupContent().prefHeight(1));
+        configurePopup(point.getX(), point.getY(), getPopupContent().prefWidth(1), getPopupContent().prefHeight(1));
     }
 
     /**
@@ -411,12 +395,15 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         if (x > -1) {
             getPopup().setX(x);
         }
+        
         if (y > -1) {
             getPopup().setY(y);
         }
+        
         if (minWidth > -1) {
             getPopup().setMinWidth(minWidth);
         }
+        
         if (minHeight > -1) {
             getPopup().setMinHeight(minHeight);
         }
@@ -449,12 +436,15 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             case ITEMS_PROP_NAME:
                 updateItems();
                 break;
+                
             case VISIBLE_ROW_COUNT_PROP_NAME:
                 updateVisibleRowCount();
                 break;
+                
             case CELL_FACTORY_PROP_NAME:
                 updateCellFactory();
                 break;
+                
             case VALUE_PROP_NAME:
                 updateValue();
                 break;

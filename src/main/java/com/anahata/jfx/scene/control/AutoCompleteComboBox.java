@@ -77,11 +77,16 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     private ReadOnlyObjectWrapper<TextField> editor;
     
+    //== attributes ===================================================================================================
+    
+    private boolean block = false;
+    
     //== listeners ====================================================================================================
     
     private final InvalidationListener selectedItemListener = new InvalidationListener() {
         @Override
         public void invalidated(Observable o) {
+            log.trace("invalidated");
             T item = getSelectionModel().getSelectedItem();
             updateValue(item);
         }
@@ -210,7 +215,14 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final void setSelectionModel(SingleSelectionModel<T> value) {
         selectionModel.set(value);
     }
-
+    
+    public final void clearSelection() {
+        log.trace("clearSelection");
+        block = true;
+        selectionModel.get().clearSelection();
+        block = false;
+    }
+    
     public final DoubleProperty prefListViewWidthProperty() {
         if (prefListViewWidth == null) {
             prefListViewWidth = new SimpleDoubleProperty(this, "prefListViewWidth");
@@ -260,7 +272,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     //== selection model ==============================================================================================
     
-    private static class AutoComboBoxSelectionModel<T> extends SingleSelectionModel<T> {
+    private class AutoComboBoxSelectionModel<T> extends SingleSelectionModel<T> {
         private final AutoCompleteComboBox<T> combo;
 
         public AutoComboBoxSelectionModel(AutoCompleteComboBox<T> combo) {
@@ -270,7 +282,11 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             selectedIndexProperty().addListener(new InvalidationListener() {
                 @Override
                 public void invalidated(Observable o) {
-                    setSelectedItem(getModelItem(getSelectedIndex()));
+                    log.trace("selectedIndex invalidated");
+                    
+                    if (!block) {
+                        setSelectedItem(getModelItem(getSelectedIndex()));
+                    }
                 }
             });
         }
