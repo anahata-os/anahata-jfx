@@ -341,7 +341,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 //            log.trace"(filtering done {}", filtered);
             listView.setItems(filtered);
             listView.getSelectionModel().clearSelection();
-//            combo.clearSelection();
+            combo.clearSelection();
             
             // show after filtering is done
             if (!combo.isShowing()) {
@@ -350,8 +350,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         } else {
             // if text empty clear selection and null out
             listView.getSelectionModel().clearSelection();
-//            combo.clearSelection();
-//            combo.setValue(null);
             updateItems();
             
             // If have text, try to match selection.
