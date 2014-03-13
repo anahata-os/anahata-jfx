@@ -8,10 +8,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -52,7 +49,7 @@ public class FxThreadProxy<T> implements InvocationHandler {
                 @Override
                 public void run() {
                     try {
-                        log.debug("Invoking {} in listener {} with args {}", method.getName(), delegate, args);
+                        log.trace("Invoking {} in listener {} with args {}", method.getName(), delegate, args);
                         doInvoke(proxy, method, args);
                     } catch (Throwable e) {
                         log.error(
@@ -68,7 +65,7 @@ public class FxThreadProxy<T> implements InvocationHandler {
     }
 
     public Object doInvoke(Object proxy, final Method method, final Object[] args) throws Throwable {
-        log.debug("Invoking {} in listener {} with args {}", method.getName(), getDelegate(), args);
+        log.trace("Invoking {} in listener {} with args {}", method.getName(), getDelegate(), args);
         Object target = getDelegate();
         if (target != null) {
             return method.invoke(target, args);
