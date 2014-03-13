@@ -167,7 +167,7 @@ public class ScreensController extends StackPane {
         }
     }
 
-    private static class ScreenInfo {
+    public static class ScreenInfo {
         @Getter
         private String screenName;
 
