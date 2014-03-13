@@ -115,7 +115,7 @@ public class ScreensController extends StackPane {
      * @param name The screen name.
      * @throws IllegalArgumentException if there is no screen with such name
      */
-    public void navigate(final String name) {
+    public ScreenInfo navigate(final String name) {
         ScreenInfo requested = screens.get(name);
 
         if (requested != null) {
@@ -134,6 +134,7 @@ public class ScreensController extends StackPane {
         } else {
             throw new IllegalArgumentException("Could not navigate to screen " + name);
         }
+        return requested;
     }
 
     /**
@@ -215,7 +216,7 @@ public class ScreensController extends StackPane {
 
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
-            ControlledScreen cs = loader.getController();            
+            ControlledScreen cs = loader.getController();
             cs.setScreensController(screensController);
             controller = cs;
 
@@ -263,13 +264,13 @@ public class ScreensController extends StackPane {
             if (height != null) {
                 stage.setHeight(height);
             }
-            
+
             if (modal) {
                 stage.initModality(Modality.APPLICATION_MODAL);
             } else {
                 stage.initModality(Modality.NONE);
             }
-            
+
             //Scene scene = new Scene((Parent)screenInfo.node);
             SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
             Scene scene = sceneFactory.newScene((Parent)screenInfo.node);
@@ -279,7 +280,7 @@ public class ScreensController extends StackPane {
         public void showAndWait() {
             stage.showAndWait();
         }
-        
+
         public void show() {
             stage.show();
         }
