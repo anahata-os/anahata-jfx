@@ -99,9 +99,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
 
     //== initialization ===============================================================================================
+    
     @PostConstruct
     public void initBindingTableRow() {
         log.debug("initBindingTableRow: ENTERING");
+        preInit();
         binder.init(this);
         formValid.bind(binder.formValidProperty().or(hasValue.not()));
         formModified.bind(binder.formModifiedProperty().and(hasValue));
@@ -459,7 +461,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     /**
-     * Callback method invoked after binder has been initialized.
+     * Callback method invoked before the binder has been initialized.
+     */
+    protected void preInit() {
+    }
+
+    /**
+     * Callback method invoked after the binder has been initialized.
      */
     protected void postInit() {
     }

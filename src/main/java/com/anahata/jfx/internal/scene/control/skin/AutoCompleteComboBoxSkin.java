@@ -37,18 +37,15 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
+ * TODO: filter in background??
  *
  * @author Goran Lochert <goran@anahata-it.com.au>
  * @param <T> type of combo.
- *            DONE! TODO: listView is too big, now only height is big
- *            DONE! TODO: filtering of listView, String since it is coming from TextField
- *            DONE! TODO: be careful with key listeners see which ones are needed, enter, space, esc should hide popup
- *            TODO: filter in background??
  */
 @Slf4j
 public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
+    //== constants ====================================================================================================
 
-    // == STATICS 
     private static final String ITEMS_PROP_NAME = "ITEMS";
 
     private static final String VISIBLE_ROW_COUNT_PROP_NAME = "VISIBLE_ROW_COUNT";
@@ -61,12 +58,12 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private static final String PROMPT_TEXT_PROP_NAME = "PROMPT_TEXT";
 
-    // == FIELDS 
+    //== attributes ===================================================================================================
+    
     private final AutoCompleteComboBox<T> combo;
 
     private ObservableList<T> comboBoxItems;
 
-//    private ObservableList<T> filteredItems = FXCollections.observableArrayList();
     // textfield
     private TextField textField;
 
@@ -78,18 +75,13 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // items that go to listView
     private ObservableList<T> listViewItems;
 
-    // == FLAGS
     private boolean settingText = false;
-
-    private boolean selectBlock = true;
 
     // fake focus for combo so binder can use it.
     private boolean wasComboFocused = false;
 
-    // pane with list and placeholder
-    //private StackPane popupContentPane; 
-    // == LISTENERS 
-    // == CONTRUCTORS
+    //== init =========================================================================================================
+    
     public AutoCompleteComboBoxSkin(AutoCompleteComboBox<T> combo) {
         super(combo, new AutoCompleteComboBoxBehavior<>(combo));
         this.combo = combo;
@@ -97,7 +89,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         initListeners();
     }
 
-    // == PRIVATE METHODS ==============================================================
     private void init() {
         setMode(ComboBoxMode.SPLITBUTTON);
         listView = createListView();
@@ -116,31 +107,15 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         updateValue();        
     }
 
-    private void updateDisplayValue() {
-//        ((FakeFocusTextField)textField).setFakeFocus(true);
-//        ((FakeFocusTextField)textField).setFakeFocus(false);
-//        ((AutoCompleteComboBoxBehavior)getBehavior()).select();
-        // fix for initial value is not shown
-        // show/hide so listview is updated try to find better way then this
-        combo.show();
-        combo.hide();
-        //
-        T item = combo.getValue();
-        int index = listView.getItems().indexOf(item);
-        log.trace("updateDisplay- item= {}, index= {}", item, index);
-    }
-
     private void initListeners() {
         registerChangeListener(combo.itemsProperty(), ITEMS_PROP_NAME);
         registerChangeListener(combo.visibleRowCountProperty(), VISIBLE_ROW_COUNT_PROP_NAME);
         registerChangeListener(combo.cellFactoryProperty(), CELL_FACTORY_PROP_NAME);
         registerChangeListener(combo.valueProperty(), VALUE_PROP_NAME);
-        //
+        
         combo.focusedProperty().addListener(new ChangeListener<Boolean>() {
-
             @Override
-            public void changed(
-                    ObservableValue<? extends Boolean> ov, Boolean oldFocus, Boolean newFocus) {
+            public void changed(ObservableValue<? extends Boolean> ov, Boolean oldFocus, Boolean newFocus) {
                 log.trace("newFocus={}", newFocus);
                 wasComboFocused = true;
                 ((FakeFocusTextField)textField).setFakeFocus(newFocus);
@@ -149,7 +124,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         });
 
         combo.showingProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 if (combo.isShowing()) {
@@ -161,7 +135,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
         // key event filter for combo
         combo.addEventFilter(KeyEvent.ANY, new EventHandler<KeyEvent>() {
-
             @Override
             public void handle(KeyEvent keyEvent) {
                 log.trace("keyCode={} target={} source={}", keyEvent.getCode(), keyEvent.getTarget(), keyEvent.getSource());
@@ -173,7 +146,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                         combo.hide();
                         keyEvent.consume();
                     }
-                    return;
                 } else if (keyEvent.getCode() == KeyCode.ENTER) {
                     select();
                     keyEvent.consume();
@@ -208,22 +180,32 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         });
     }
 
+    //== private methods ==============================================================================================
+    
+    private void updateDisplayValue() {
+        // fix for initial value is not shown
+        // show/hide so listview is updated try to find better way then this
+        combo.show();
+        combo.hide();
+        
+        T item = combo.getValue();
+        int index = listView.getItems().indexOf(item);
+        log.trace("updateDisplay- item= {}, index= {}", item, index);
+    }
+
     private ListView<T> createListView() {
         listView = new ComboListViewHelper<>();
-        //
+        
         listView.focusedProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 log.trace("listView focused- {}", listView.isFocused());
             }
         });
-        //
+        
         listView.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<MouseEvent>() {
-
             @Override
             public void handle(MouseEvent t) {
-                //
                 EventTarget target = t.getTarget();
 //                log.trace("mouse released target= {}", target);
                 if (target instanceof Parent) {
@@ -240,9 +222,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 select();
             }
         });
-        //        
+        
         listView.setFocusTraversable(false);
-        //
         return listView;
     }
 
@@ -250,7 +231,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         ((AutoCompleteComboBoxBehavior)getBehavior()).select();
     }
 
-    //
     private void updateVisibleRowCount() {
         if (listView != null) {
             listView.setPrefHeight(computeListViewPrefHeight(listView, combo.getVisibleRowCount()));
@@ -292,7 +272,6 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private Callback<ListView<T>, ListCell<T>> getDefaultCellFactory() {
         return new Callback<ListView<T>, ListCell<T>>() {
-
             @Override
             public ListCell<T> call(ListView<T> p) {
                 return new ListCell<T>() {
@@ -310,13 +289,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     private TextField createTextField() {
         textField = combo.getEditor();
-        // setup textfield
-        //
         textField.promptTextProperty().bind(combo.promptTextProperty());
         textField.focusTraversableProperty().bindBidirectional(combo.focusTraversableProperty());
-        //     
+        
         textField.focusedProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
 //                log.trace("tf focused= {}", textField.isFocused());
@@ -331,37 +307,42 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 }
             }
         });
-        //
+        
         textField.textProperty().addListener(new InvalidationListener() {
-
             @Override
             public void invalidated(Observable o) {
                 log.trace("textField-text={}", textField.getText());
-                updateFilteredItems();
+                updateFilteredItems(true);
             }
         });
 
         return textField;
     }
 
-    private void updateFilteredItems() {
+    private void updateFilteredItems(boolean filter) {
         if (settingText) {
             log.trace("setttingText={}", settingText);
             return;
         }
+        
         String text = textField.getText();
-        if (!StringUtils.isEmpty(text)) {
+        
+        if (filter && !StringUtils.isEmpty(text)) {
 //            log.trace"(filtering text= {}", text);
             // call filter
             ObservableList<T> filtered = FXCollections.observableArrayList();
+            
             for (T item : combo.getItems()) {
                 if (combo.getDataFilter().matches(item, text)) {
                     filtered.add(item);
                 }
             }
+            
 //            log.trace"(filtering done {}", filtered);
             listView.setItems(filtered);
             listView.getSelectionModel().clearSelection();
+            combo.clearSelection();
+            
             // show after filtering is done
             if (!combo.isShowing()) {
                 combo.show(); // show popup when typing
@@ -369,14 +350,21 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         } else {
             // if text empty clear selection and null out
             listView.getSelectionModel().clearSelection();
-//            combo.getSelectionModel().clearSelection();
-//            combo.setValue(null);
             updateItems();
-
+            
+            // If have text, try to match selection.
+            
+            if (StringUtils.isNotEmpty(text)) {
+                for (T item : combo.getItems()) {
+                    if (combo.getDataFilter().matches(item, text)) {
+                        listView.getSelectionModel().select(item);
+                        break;
+                    }
+                }
+            }
         }
     }
 
-    // == UTILITY METHODS  ==============================================================
     /**
      * Configures popup
      */
@@ -386,10 +374,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         }
 
         Point2D point = getPrefPopupPosition();
-        configurePopup(point.getX(),
-                       point.getY(),
-                       getPopupContent().prefWidth(1),
-                       getPopupContent().prefHeight(1));
+        configurePopup(point.getX(), point.getY(), getPopupContent().prefWidth(1), getPopupContent().prefHeight(1));
     }
 
     /**
@@ -408,12 +393,15 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         if (x > -1) {
             getPopup().setX(x);
         }
+        
         if (y > -1) {
             getPopup().setY(y);
         }
+        
         if (minWidth > -1) {
             getPopup().setMinWidth(minWidth);
         }
+        
         if (minHeight > -1) {
             getPopup().setMinHeight(minHeight);
         }
@@ -428,29 +416,33 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         return Utils.pointRelativeTo(getSkinnable(), getPopupContent(), HPos.CENTER, VPos.BOTTOM, -7, -10, true);
     }
 
-    // == OVERRIDES ==============================================================
+    //== protected methods ============================================================================================
+    
     @Override
     protected void handleControlPropertyChanged(String property) {
         log.trace("handlePropertyChanged={}", property);
-        // FIX for click on arrow-button shows whole list not filtered
+        
         if (SHOWING_PROP_NAME.equals(property)) {
             if (combo.isShowing()) {
-                updateFilteredItems();
+                updateFilteredItems(false);
             }
         }
-        // end fix
+        
         super.handleControlPropertyChanged(property);
-        //
+        
         switch (property) {
             case ITEMS_PROP_NAME:
                 updateItems();
                 break;
+                
             case VISIBLE_ROW_COUNT_PROP_NAME:
                 updateVisibleRowCount();
                 break;
+                
             case CELL_FACTORY_PROP_NAME:
                 updateCellFactory();
                 break;
+                
             case VALUE_PROP_NAME:
                 updateValue();
                 break;
@@ -473,7 +465,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     // == LAYOUT CALCULATIONS ==============================================================
     @Override
     protected void layoutChildren() {
-        super.layoutChildren(); //To change body of generated methods, choose Tools | Templates.
+        super.layoutChildren();
         // focus is only shown on textfield not on arrow
 //        double textFieldPH = textField.prefHeight(-1);
 //        double textFieldPW = combo.prefWidth(-1) - arrowButton.prefWidth(-1);
@@ -534,10 +526,13 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     private static <T> double getMaxCellWidth(ListView listView, int rowsToCount) {
         log.trace("getMaxCellWidth");
         Validate.notNull(listView);
+        
         if (rowsToCount < 1) {
             rowsToCount = -1; // all rows
         }
+        
         double cellWidth;
+        
         if (listView.getSkin() instanceof VirtualContainerBase) {
             try {
                 VirtualContainerBase<?, ?, ?> skin = (VirtualContainerBase<?, ?, ?>)listView.getSkin();
@@ -545,10 +540,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                         "getMaxCellWidth", int.class);
                 getMaxCellWidthMethod.setAccessible(true);
                 cellWidth = (double)getMaxCellWidthMethod.invoke(skin, rowsToCount);
-
-            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException ignored) {
-                // ignored
-                ignored.printStackTrace();
+            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
                 cellWidth = Math.max(50, listView.getPrefWidth());
             }
         } else {
@@ -601,6 +594,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
      * @param index    index of cell
      * @return cell if found null otherwise.
      */
+    @SuppressWarnings("unchecked")
     private static <T> ListCell<T> getListCell(ListView<T> listView, int index) {
         Validate.notNull(listView);
 //        log.trace("getListCell");
@@ -620,9 +614,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 getCellMethod.setAccessible(true);
                 //
                 cell = (ListCell<T>)getCellMethod.invoke(flow, index);
-            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException | NoSuchMethodException | InvocationTargetException ignored) {
-                // maybe log.trace??
-                ignored.printStackTrace();
+            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
             }
         }
         log.trace("getListCell cell={}", cell);
@@ -648,9 +641,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 //
                 flow.recreateCells();
                 //
-            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException ignored) {
-                // maybe log.trace??
-                ignored.printStackTrace();
+            } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException e) {
+                log.warn("Encountered error", e);
             }
         }
     }
@@ -677,9 +669,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 getVirtualFlowPreferredHeightMethod.setAccessible(true);
                 // gets pref height from virtual container based on cell height
                 ph = (double)getVirtualFlowPreferredHeightMethod.invoke(skin, maxRows);
-            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException ignored) {
-                // ignored
-                ignored.printStackTrace();
+            } catch (IllegalAccessException | IllegalArgumentException | NoSuchMethodException | SecurityException | InvocationTargetException e) {
+                log.warn("Encountered error", e);
                 double itemsPref = listView.getItems().size() * 25; // 25 is pref cell height
                 ph = Math.min(itemsPref, 200); // not more then 200
             }
@@ -732,7 +723,5 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             pw = Math.max(combo.getWidth(), pw);
             return pw;
         }
-
     }
-
 }
