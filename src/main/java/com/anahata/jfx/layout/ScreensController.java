@@ -32,6 +32,7 @@ public class ScreensController extends StackPane {
     /**
      * The managed screen being displayed.
      */
+    @Getter
     private ScreenInfo current;
 
     private Navigator navigator;
@@ -109,6 +110,25 @@ public class ScreensController extends StackPane {
         return info;
     }
 
+    public DialogContext newDialog(final String screenName, String title, double width) {
+        DialogContext info = new DialogContext(getCurrentStage(), this, screenName, title, width, null, true);
+        return info;
+    }
+
+    public DialogContext newDialog(final String screenName, String title, double width, boolean modal) {
+        DialogContext info = new DialogContext(getCurrentStage(), this, screenName, title, width, null, modal);
+        return info;
+    }
+
+    public DialogContext newDialog(final String screenName, String title, double width, double height) {
+        DialogContext info = new DialogContext(getCurrentStage(), this, screenName, title, width, height, true);
+        return info;
+    }
+
+    public Stage getCurrentStage() {
+        return JfxUtils.getStage(getCurrent().getNode());
+    }
+
     /**
      * Navigate to a screen.
      *
@@ -174,8 +194,10 @@ public class ScreensController extends StackPane {
         @Getter
         private String fxmlFile;
 
+        @Getter
         private Node node;
 
+        @Getter
         private Object controller;
 
         private boolean loaded;
