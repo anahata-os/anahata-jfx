@@ -37,8 +37,9 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
+        DEFAULT_MODELS.put(ListView.class, ListViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
-        DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModelOld.class);        
+        DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModelOld.class);
     }
 
     /**
@@ -80,12 +81,12 @@ public class NodeModelFactory {
 
         Validate.isTrue(modelClass != null, "Could not get a model class for node class %s", node.getClass());
         NodeModel nodeModel = Cdi.get(modelClass);
-        
+
         if (nodeModel instanceof InitializableNodeModel) {
             InitializableNodeModel inm = (InitializableNodeModel)nodeModel;
             inm.setNode(node);
         }
-        
+
         return nodeModel;
     }
 }
