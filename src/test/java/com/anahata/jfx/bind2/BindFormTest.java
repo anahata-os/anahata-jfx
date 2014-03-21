@@ -3,7 +3,7 @@
  */
 package com.anahata.jfx.bind2;
 
-import com.anahata.util.validator.constraints.AssertTrue;
+import com.anahata.util.validator.constraints.AssertFieldTrue;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.property.ObjectProperty;
@@ -100,7 +100,7 @@ public class BindFormTest {
             this.notes = notes;
         }
         
-        @AssertTrue(field = "firstName", message = "First name must begin with 'Boo'")
+        @AssertFieldTrue(field = "firstName", message = "First name must begin with 'Boo'")
         public boolean isFirstNameValid() {
             if (firstName == null) {
                 return true;
