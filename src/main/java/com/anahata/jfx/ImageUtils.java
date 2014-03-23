@@ -38,17 +38,18 @@ import org.apache.commons.lang3.Validate;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ImageUtils {
     public static final String[] IMAGE_SUFFIXES;
-    
+
     public static final List<String> IMAGE_EXTENSIONS = new ArrayList<>();
-    
+
     static {
         IMAGE_SUFFIXES = ImageIO.getReaderFileSuffixes();
-        
+
         for (String suffix : IMAGE_SUFFIXES) {
-            IMAGE_EXTENSIONS.add("*." + suffix);
+            IMAGE_EXTENSIONS.add("*." + suffix.toUpperCase());
+            IMAGE_EXTENSIONS.add("*." + suffix.toLowerCase());
         }
     }
-    
+
     public static Group getOverLayedImage(Image base, Image overlay, int size, boolean fade, Pos position) {
         ImageView iconImageView = JfxUtils.makeIcon(base, size);
         return getOverLayedImage(iconImageView, overlay, size, 0, fade, position);
@@ -125,10 +126,10 @@ public class ImageUtils {
 
         return g;
     }
-    
+
     /**
      * Display a file chooser to select a single image.
-     * 
+     *
      * @param parent The parent window. Can be null.
      * @return The selection, or null if nothing selected.
      */
@@ -137,10 +138,10 @@ public class ImageUtils {
                 "Image Files", IMAGE_EXTENSIONS)).title("Choose image").build();
         return fc.showOpenDialog(parent);
     }
-    
+
     /**
      * Display a file chooser to select images.
-     * 
+     *
      * @param parent The parent window. Can be null.
      * @return The selection(s), or null if nothing selected.
      */
@@ -149,7 +150,7 @@ public class ImageUtils {
                 "Image Files", IMAGE_EXTENSIONS)).title("Choose images").build();
         return fc.showOpenMultipleDialog(parent);
     }
-    
+
     /**
      * Display a file chooser to upload an image, store it in the userData property of an ImageView.
      *
