@@ -19,6 +19,31 @@ import static com.anahata.jfx.test.TestJfxUtils.*;
 
 @Getter
 public class PersonController {
+
+    String[] items = new String[]{
+        "1",
+        null,
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "auto",
+        "test",
+        "tea",
+        "teb",
+        "tec",
+        "ted",
+        "tesa",
+        "combo",
+        "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo",
+        "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo"
+    };
+
     @Inject
     private Binder binder;
 
@@ -43,8 +68,8 @@ public class PersonController {
     private Label lastNameLabel;
 
     @Bind(property = Person_mm.lastName.class)
-    private TextField lastName;
-    
+    private AutoCompleteComboBox<String> lastName;
+
     @Bind(property = Person_mm.age.class)
     private AutoCompleteComboBox<Integer> age;
 
@@ -57,7 +82,7 @@ public class PersonController {
     private GridPane secondGridPane;
 
     private Label phoneNumberLabel;
-        
+
     @Bind(property = Person_mm.phoneNumber.class)
     private TextField phoneNumber;
 
@@ -91,17 +116,19 @@ public class PersonController {
         lastNameLabel = new Label("Last Name");
         firstGridPane.add(lastNameLabel, 0, 1);
 
-        lastName = new TextField();
+        lastName = AutoCompleteComboBox.withTextArea();
+        lastName.setItems(FXCollections.observableArrayList(items));
+        lastName.setPrefHeight(90);
         firstGridPane.add(lastName, 1, 1);
-        
+
         firstGridPane.add(new Label("Age"), 0, 2);
-        
+
         age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
         firstGridPane.add(age, 1, 2);
-        
+
         Button reset = new Button("Reset Age to null");
         firstGridPane.add(reset, 0, 3);
-        
+
         reset.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent t) {
@@ -109,10 +136,10 @@ public class PersonController {
                 binder.bindFromModel();
             }
         });
-        
+
         Button setTo22 = new Button("Set Age to 22");
         firstGridPane.add(setTo22, 1, 3);
-        
+
         setTo22.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent t) {
@@ -120,7 +147,7 @@ public class PersonController {
                 binder.bindFromModel();
             }
         });
-        
+
         firstVbox.getChildren().add(firstGridPane);
 
         firstTab = tab(tabPane, "Name", firstVbox);
@@ -143,7 +170,7 @@ public class PersonController {
         secondTab = tab(tabPane, "Phone", secondVbox);
 
         vbox = new VBox(8);
-        
+
         validate = new Button("Validate");
 
         validate.setOnAction(new EventHandler<ActionEvent>() {
@@ -152,7 +179,7 @@ public class PersonController {
                 binder.validate(true);
             }
         });
-        
+
         vbox.getChildren().add(tabPane);
         vbox.getChildren().add(validate);
         binder.init(this);

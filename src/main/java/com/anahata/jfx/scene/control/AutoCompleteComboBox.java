@@ -32,11 +32,10 @@ import org.apache.commons.lang3.Validate;
 @DefaultProperty(value = "items")
 public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeModel<AutoCompleteComboBox, Property> {
     //== constants ====================================================================================================
-    
+
     private static final String DEFAULT_STYLE_CLASS = "autocomplete-combo-box";
-    
+
     //== properties ===================================================================================================
-    
     private final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<ObservableList<T>>(this, "items") {
         @Override
         protected void invalidated() {
@@ -47,42 +46,40 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             }
         }
     };
-    
-    private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
-    
+
+    private final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this,
+                                                                                                              "cellFactory");
+
     private final ObjectProperty<DataFilter<T>> dataFilter = new SimpleObjectProperty<>(this, "filter");
-    
+
     private final IntegerProperty visibleRowCount = new SimpleIntegerProperty(this, "visibleRowCount", 10);
-    
+
     private ObjectProperty<Node> placeholder;
-    
+
     private final ObjectProperty<SingleSelectionModel<T>> selectionModel = new SimpleObjectProperty<SingleSelectionModel<T>>() {
         @Override
         protected void invalidated() {
             super.invalidated();
             SingleSelectionModel<T> sm = get();
-            
+
             if (sm != null) {
                 sm.selectedItemProperty().addListener(selectedItemListener);
             }
         }
     };
-    
+
     private DoubleProperty prefListViewWidth;
-    
+
     //== controls =====================================================================================================
-    
     // used by binder try fake focus later.
     private TextField textField;
 
-    private ReadOnlyObjectWrapper<TextField> editor;
-    
+    private ReadOnlyObjectWrapper<TextInputControl> editor;
+
     //== attributes ===================================================================================================
-    
     private boolean block = false;
-    
+
     //== listeners ====================================================================================================
-    
     private final InvalidationListener selectedItemListener = new InvalidationListener() {
         @Override
         public void invalidated(Observable o) {
@@ -91,9 +88,8 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             updateValue(item);
         }
     };
-    
+
     //== init =========================================================================================================
-    
     public AutoCompleteComboBox() {
         this(FXCollections.<T>observableArrayList());
     }
@@ -117,15 +113,15 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             @Override
             public void changed(ObservableValue<? extends T> ov, T oldValue, T newValue) {
                 log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
-                
+
                 if (getItems() == null) {
                     return;
                 }
-                
+
                 SelectionModel<T> sm = getSelectionModel();
                 int index = getItems().indexOf(newValue);
                 log.trace("index= {}", index);
-                
+
                 if (index != -1) {
                     sm.select(index);
                 }
@@ -134,7 +130,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     //== public methods ===============================================================================================
-    
     public final void setItems(ObservableList<T> value) {
         itemsProperty().set(value);
     }
@@ -170,7 +165,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public ObjectProperty<DataFilter<T>> dataFilterProperty() {
         return dataFilter;
     }
-    
+
     public final void setVisibleRowCount(int value) {
         visibleRowCount.set(value);
     }
@@ -215,14 +210,14 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     public final void setSelectionModel(SingleSelectionModel<T> value) {
         selectionModel.set(value);
     }
-    
+
     public final void clearSelection() {
         log.trace("clearSelection");
         block = true;
         selectionModel.get().clearSelection();
         block = false;
     }
-    
+
     public final DoubleProperty prefListViewWidthProperty() {
         if (prefListViewWidth == null) {
             prefListViewWidth = new SimpleDoubleProperty(this, "prefListViewWidth");
@@ -238,11 +233,16 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         prefListViewWidthProperty().set(value);
     }
 
-    public final TextField getEditor() {
+    public final TextInputControl getEditor() {
         return editorProperty().get();
     }
 
-    public final ReadOnlyObjectProperty<TextField> editorProperty() {
+    public final void setEditor(TextInputControl tic) {
+        editorProperty();
+        editor.set(tic);
+    }
+
+    public final ReadOnlyObjectProperty<TextInputControl> editorProperty() {
         if (editor == null) {
             editor = new ReadOnlyObjectWrapper<>(this, "editor");
             textField = new AutoCompleteComboBoxSkin.FakeFocusTextField();
@@ -257,21 +257,18 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     //== protected methods ============================================================================================
-    
     @Override
     protected String getUserAgentStylesheet() {
         return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
-    
+
     //== private methods ==============================================================================================
-    
     private void updateValue(T item) {
         log.trace("combo updateValue={}", item);
         setValue(item); // check if bound it could throw ex
     }
 
     //== selection model ==============================================================================================
-    
     private class AutoComboBoxSelectionModel<T> extends SingleSelectionModel<T> {
         private final AutoCompleteComboBox<T> combo;
 
@@ -283,7 +280,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
                 @Override
                 public void invalidated(Observable o) {
                     log.trace("selectedIndex invalidated");
-                    
+
                     if (!block) {
                         setSelectedItem(getModelItem(getSelectedIndex()));
                     }
@@ -294,17 +291,16 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         @Override
         protected T getModelItem(int index) {
             final ObservableList<T> items = combo.getItems();
-            
+
             if (items == null) {
                 return null;
             }
-            
+
             // out of range
-            
             if (index < 0 || index >= items.size()) {
                 return null;
             }
-            
+
             return items.get(index);
         }
 
@@ -316,7 +312,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     //== data filter interface ========================================================================================
-    
     public static interface DataFilter<T> {
         /**
          * Checks if item matches string entered into auto complete combo.
@@ -329,7 +324,6 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     //== default data filter ==========================================================================================
-    
     private static class DefaultDataFilter<T> implements DataFilter<T> {
         @Override
         public boolean matches(T item, String text) {
@@ -346,5 +340,20 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             }
             return match;
         }
+    }
+
+    //== default data filter ==========================================================================================
+    /**
+     * Creates new AutoCompleteComboBox with TextArea as editor.
+     * @param <T> Type of combo.
+     * @return new auto combo.
+     */
+    public static <T> AutoCompleteComboBox<T> withTextArea() {
+        log.debug("creating with text area.");
+        AutoCompleteComboBox<T> combo = new AutoCompleteComboBox<>();
+        TextArea textArea = new TextArea();
+        textArea.setWrapText(true);
+        combo.setEditor(textArea);
+        return combo;
     }
 }

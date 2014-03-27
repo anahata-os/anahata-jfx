@@ -55,7 +55,7 @@ public class TestApp extends Application {
         tab(tabPane, "Table Binding", Cdi.get(TableController.class).getVbox());
         Tab autoComboTab = tab(tabPane, "AutoCompleteComboBox", createComboTab());
         tabPane.getSelectionModel().select(autoComboTab);
-        
+
         Scene scene = new Scene(tabPane);
         stage.setScene(scene);
         stage.show();
@@ -161,7 +161,8 @@ public class TestApp extends Application {
             "ted",
             "tesa",
             "combo",
-            "combo combo combo combo combo combo combo combo combo combo"
+            "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo",
+            "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo"
         };
 
         Model[] modelItems = new Model[]{
@@ -182,12 +183,17 @@ public class TestApp extends Application {
             }
         };
         //
-        AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
+        AutoCompleteComboBox<String> stringCombo = AutoCompleteComboBox.withTextArea();
         stringCombo.setItems(FXCollections.<String>observableArrayList(items));
         stringCombo.setVisibleRowCount(4);
         stringCombo.valueProperty().addListener(valueListener);
         stringCombo.setPrefListViewWidth(180);
-        stringCombo.setPrefWidth(100);
+        stringCombo.setPrefWidth(200);
+        stringCombo.setPrefHeight(90);
+
+//        TextArea textArea = new TextArea();
+//        textArea.setWrapText(true);
+//        stringCombo.setEditor(textArea);
         //
         final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
         intCombo.setItems(FXCollections.observableArrayList(
@@ -254,13 +260,15 @@ public class TestApp extends Application {
         VBox vb = new VBox(10);
         vb.setAlignment(Pos.CENTER);
         vb.getChildren().addAll(
-//                createLabeledCombo("String AutoCombo", stringCombo),
+                //                createLabeledCombo("String AutoCombo", stringCombo),
                 createLabeledCombo("Integer AutoCombo", intCombo)
-//                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
-//                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
-//                createLabeledCombo("Normal JFX Combo", normalCombo)
+        //                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
+        //                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
+        //                createLabeledCombo("Normal JFX Combo", normalCombo)
         );
 
+        HBox box = createLabeledCombo("Test TextArea", stringCombo);
+        vb.getChildren().add(box);
         //
         StackPane sp = new StackPane();
         sp.setAlignment(Pos.CENTER);
@@ -277,12 +285,11 @@ public class TestApp extends Application {
         return hb;
     }
 
-    
     @NoArgsConstructor(access = AccessLevel.PROTECTED)
     public static class ModelCellFactory implements Callback<ListView<Model>, ListCell<Model>> {
-        
-        public static ModelCellFactory INSTANCE = new ModelCellFactory();        
-        
+
+        public static ModelCellFactory INSTANCE = new ModelCellFactory();
+
         @Override
         public ListCell<Model> call(ListView<Model> p) {
             return new ListCell<Model>() {
