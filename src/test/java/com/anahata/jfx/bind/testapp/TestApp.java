@@ -57,6 +57,7 @@ public class TestApp extends Application {
         tabPane.getSelectionModel().select(autoComboTab);
 
         Scene scene = new Scene(tabPane);
+        scene.getStylesheets().add(TestApp.class.getResource("/css/TestApp.css").toExternalForm());
         stage.setScene(scene);
         stage.show();
     }
@@ -161,8 +162,12 @@ public class TestApp extends Application {
             "ted",
             "tesa",
             "combo",
-            "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo",
-            "combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo combo"
+            "combo combo combo combo combo combo combo combo combo combo combo combo "
+                + "combo combo combo combo combo combo combo combo",
+            "This is test for long long long text inside our AutoCompleteComboBox "
+                + "custom control made in JavaFX 2.2. This is test for long long long "
+                + "text inside our AutoCompleteComboBox custom control made in JavaFX 2.2",
+            "No timber pest activity was detected at the time of Inspection. Please refer to the Report Summary for pest treatment recommendations."
         };
 
         Model[] modelItems = new Model[]{
@@ -183,14 +188,14 @@ public class TestApp extends Application {
             }
         };
         //
-        AutoCompleteComboBox<String> stringCombo = AutoCompleteComboBox.withTextArea();
+        AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
         stringCombo.setItems(FXCollections.<String>observableArrayList(items));
         stringCombo.setVisibleRowCount(4);
         stringCombo.valueProperty().addListener(valueListener);
         stringCombo.setPrefListViewWidth(180);
         stringCombo.setPrefWidth(200);
         stringCombo.setPrefHeight(90);
-
+        AutoCompleteComboBox.withTextAreaEditor(stringCombo);
 //        TextArea textArea = new TextArea();
 //        textArea.setWrapText(true);
 //        stringCombo.setEditor(textArea);

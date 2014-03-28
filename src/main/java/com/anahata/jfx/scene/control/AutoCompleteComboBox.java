@@ -356,4 +356,18 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         combo.setEditor(textArea);
         return combo;
     }
+    
+    /**
+     * Creates new AutoCompleteComboBox with TextArea as editor.
+     * @param <T> Type of combo.
+     * @param combo combo
+     */
+    public static<T> void withTextAreaEditor(AutoCompleteComboBox<T> combo) {
+        log.trace("creating with text area Editor.");        
+        TextArea textArea = new TextArea();
+        textArea.setWrapText(true);
+        textArea.getStyleClass().add("combo-editor");        
+        combo.setEditor(textArea);
+    }
+    
 }

@@ -42,3 +42,16 @@ and open the template in the editor.
     -fx-background-color: -fx-cell-hover-color;
     -fx-text-fill: -fx-text-inner-color;
 }
+
+.combo-editor {
+    -fx-padding: 0 12 0 0;
+    /*-fx-border-color: red;*/
+}
+
+.combo-editor .scroll-pane .scroll-bar:horizontal {
+    -fx-opacity: 0.0;
+}
+
+.combo-editor .scroll-pane .scroll-bar:vertical {
+    -fx-opacity: 0.0;
+}
