@@ -3,18 +3,18 @@
  *
  * Copyright (c) 2011-2013, JFXtras
  * All rights reserved.
- * 
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
  *     * Redistributions of source code must retain the above copyright
- *       notice, this list of conditions and the following disclaimer.
+ * notice, this list of conditions and the following disclaimer.
  *     * Redistributions in binary form must reproduce the above copyright
- *       notice, this list of conditions and the following disclaimer in the
- *       documentation and/or other materials provided with the distribution.
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
  *     * Neither the name of the <organization> nor the
- *       names of its contributors may be used to endorse or promote products
- *       derived from this software without specific prior written permission.
- * 
+ * names of its contributors may be used to endorse or promote products
+ * derived from this software without specific prior written permission.
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
@@ -26,7 +26,6 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 package com.anahata.jfx.internal.scene.control.skin;
 
 import com.anahata.jfx.internal.scene.control.behavior.CalendarTextFieldBehavior;
@@ -63,9 +62,9 @@ import jfxtras.labs.scene.control.CalendarPicker;
 import jfxtras.labs.util.NodeUtil;
 
 /**
- * 
+ *
  * @author Tom Eugelink
- * 
+ *
  * Possible extension: drop down list or grid for quick selection
  */
 public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, CalendarTextFieldBehavior> {
@@ -102,9 +101,9 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
                 refreshValue();
             }
         });
-        
+
         getSkinnable().textFieldFocusedProperty().bind(textField.focusedProperty());
-        
+
         refreshValue();
 
         // focus
@@ -284,7 +283,7 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
                     lText = lText.substring(1);
                 }
 
-				// special units Day, Week, Month, Year
+                // special units Day, Week, Month, Year
                 // TODO: internationalize?
                 int lUnit = Calendar.DATE;
                 if (lText.toLowerCase().endsWith("d")) {
@@ -318,32 +317,31 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
                 try {
                     Calendar lCalendar = getSkinnable().getCalendar();
                     Date lDate = null;
-					// First we're going to try the parsers in the list.
+                    // First we're going to try the parsers in the list.
                     // The user is free to decide to sequence here, if we would try the default first, that would not be the case.
-                    for (DateFormat lDateFormat : getSkinnable().getDateFormats()) {
-                        try {
+                    try {
+                        for (DateFormat lDateFormat : getSkinnable().getDateFormats()) {
                             // parse using the formatter
                             lDate = lDateFormat.parse(lText);
                             break; // exit the for loop
-                        } catch (java.text.ParseException e2) {
-                        } // we can safely ignore this, since we will fall back to the default formatter in the end
-                    }
-                    if (lDate == null) {
-                        // parse using the default formatter
-                        lDate = getSkinnable().getDateFormat().parse(lText);
-                    }
-
-                    // set the value (the parse with the default formatter either succeeded or threw an exception, skipping this code)
-                    lCalendar = Calendar.getInstance(); // TODO: how to get the correct locale
-                    lCalendar.setTime(lDate);
-                    getSkinnable().setCalendar(lCalendar);
+                        }
+                        if (lDate == null) {
+                            // parse using the default formatter
+                            lDate = getSkinnable().getDateFormat().parse(lText);
+                        }
+                        // set the value (the parse with the default formatter either succeeded or threw an exception, skipping this code)
+                        lCalendar = Calendar.getInstance(); // TODO: how to get the correct locale
+                        lCalendar.setTime(lDate);
+                        getSkinnable().setCalendar(lCalendar);
+                    } catch (java.text.ParseException e2) {
+                    } // we can safely ignore this, since we will fall back to the default formatter in the end
                 } finally {
                     // always refresh
                     refreshValue();
                 }
             }
         } catch (Throwable t) {
-			// handle the exception
+            // handle the exception
             // TODO: implement a default handler (show in popup / validation icon) 
             if (getSkinnable().getParseErrorCallback() != null) {
                 getSkinnable().getParseErrorCallback().call(t);
@@ -414,7 +412,7 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
             lCachedTimelineTransition.play();
         }
 
-		// move the focus over
+        // move the focus over
         // TODO: not working
         calendarPicker.requestFocus();
     }
