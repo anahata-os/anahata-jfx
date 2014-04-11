@@ -183,7 +183,7 @@ public class ScreensController extends StackPane {
         if (isDialog()) {
             current.dialogInfo.stage.close();
         } else {
-            throw new IllegalStateException("Not in dialog");
+            log.debug("Not in dialog");
         }
     }
 
