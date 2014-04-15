@@ -125,6 +125,11 @@ public class ScreensController extends StackPane {
         return info;
     }
 
+    public DialogContext newDialog(final String screenName, String title, double width, double height, boolean modal) {
+        DialogContext info = new DialogContext(getCurrentStage(), this, screenName, title, width, height, modal);
+        return info;
+    }
+
     public Stage getCurrentStage() {
         return JfxUtils.getStage(getCurrent().getNode());
     }
