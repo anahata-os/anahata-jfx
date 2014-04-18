@@ -99,7 +99,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
 
     //== initialization ===============================================================================================
-    
     @PostConstruct
     public void initBindingTableRow() {
         log.debug("initBindingTableRow: ENTERING");
@@ -112,10 +111,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         final List<Field> fields = ReflectionUtils.getAllDeclaredFields(getClass());
 
         for (Field field : fields) {
-            BindTableColumn column = field.getAnnotation(BindTableColumn.class);
+            BindTableColumn bindTableColumn = field.getAnnotation(BindTableColumn.class);
+            Bind bind = field.getAnnotation(Bind.class);
+            boolean defaultBind = bind != null && Bind.DEFAULT_ID.equals(bind.id());
 
-            if (column != null) {
-                String id = column.id();
+            if (bindTableColumn != null || defaultBind) {
+                String id = bindTableColumn != null && bindTableColumn.id() != null ? bindTableColumn.id() : null;
 
                 if (StringUtils.isEmpty(id)) {
                     log.debug("@BindTableColumn annotation without id on {}.{}"
@@ -128,7 +129,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 targets.put(id, target);
 
                 // Obtain binding information to work out model field to fetch.
-                Bind bind = field.getAnnotation(Bind.class);
+                bind = field.getAnnotation(Bind.class);
 
                 if (bind != null) {
                     final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
@@ -139,7 +140,11 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
                     final String path = MetaModelUtils.getNestedPropertyName(mmFields);
                     columnFields.put(id, path);
-                    log.debug("initBindingTableRow: Mapping column id {} to bind id {}", column.id(), bind.id());
+                    if (bindTableColumn != null) {
+                        log.debug("initBindingTableRow: Mapping column id {} to bind id {}", bindTableColumn.id(),
+                                bind.id());
+                    }
+
                     columnIds.put(id, bind);
                     propertyTypes.put(id, mmFields[0].getType());
                 }
@@ -151,12 +156,14 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                 }
 
                 // Map a style class.
-                if (!StringUtils.isBlank(column.styleClass())) {
-                    styleClasses.put(id, column.styleClass());
+                if (bindTableColumn != null) {
+                    if (!StringUtils.isBlank(bindTableColumn.styleClass())) {
+                        styleClasses.put(id, bindTableColumn.styleClass());
+                    }
                 }
             }
         }
-        
+
         postInit();
     }
 
@@ -411,7 +418,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public void setValidationRequired() {
         binder.setValidationRequired();
     }
-    
+
     //== package methods ==============================================================================================
     /**
      * Get all defined column id's.
