@@ -16,13 +16,16 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Bind {
+    
+    public static final String DEFAULT_ID = "default";
+    
     /**
      * @return The property being bound to. If more than one is provided, it is a nested property. Required.
      */
     Class<? extends MetaModelProperty>[] property();
     
     /** @return The id of the @BindModel this property is linked to. */
-    String id() default "default";
+    String id() default DEFAULT_ID;
     
     /**
      * @return An optional converter for binding.
