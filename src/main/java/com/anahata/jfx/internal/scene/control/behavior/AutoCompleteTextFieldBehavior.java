@@ -24,6 +24,7 @@ import com.anahata.jfx.scene.control.AutoCompleteTextField.Mode;
 import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import javafx.animation.KeyFrame;
@@ -281,7 +282,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * @param control
      */
     public AutoCompleteTextFieldBehavior(AutoCompleteTextField<T> control) {
-        super(control);
+        super(control, Collections.EMPTY_LIST);
     }
 
     /**

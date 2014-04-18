@@ -53,7 +53,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     //== init =========================================================================================================
     
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
-        super(combo);
+        super(combo, AUTO_COMBO_BINDINGS);
         this.combo = combo;
     }
 
@@ -139,12 +139,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         }
     }
     
-    //== protected methods ============================================================================================
-    
-    @Override
-    protected List<KeyBinding> createKeyBindings() {
-        return AUTO_COMBO_BINDINGS;
-    }
+    //== protected methods ============================================================================================      
 
     @Override
     protected void callAction(String actionName) {

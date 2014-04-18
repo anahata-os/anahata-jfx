@@ -1,6 +1,5 @@
 package com.anahata.jfx.dialog;
 
-import com.sun.javafx.css.StyleManager;
 import java.net.URL;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
@@ -167,7 +166,7 @@ class FXDialog extends Stage {
         focusedProperty().addListener(new InvalidationListener() {
             @Override
             public void invalidated(Observable valueModel) {
-                decoratedRoot.pseudoClassStateChanged("active");
+//                decoratedRoot.pseudoClassStateChanged("active");
             }
         });
 
@@ -331,21 +330,21 @@ class FXDialog extends Stage {
          * Stylesheet Handling * * *****************************************************************
          */
         // !CHANGE START!
-        private static final long PSEUDO_CLASS_ACTIVE_MASK =
-                StyleManager.getInstance().getPseudoclassMask("active");
-        // !CHANGE END!
-
-        @Override
-        public long impl_getPseudoClassState() {
-            long mask = super.impl_getPseudoClassState();
-            if (getScene().getWindow().isFocused()) {
-                mask |= PSEUDO_CLASS_ACTIVE_MASK;
-            }
-            return mask;
-        }
-
-        private void pseudoClassStateChanged(String pseudoClass) {
-            impl_pseudoClassStateChanged(pseudoClass);
-        }
+//        private static final long PSEUDO_CLASS_ACTIVE_MASK =
+//                StyleManager.getInstance().getPseudoclassMask("active");
+//        // !CHANGE END!
+//
+//        @Override
+//        public long impl_getPseudoClassState() {
+//            long mask = super.impl_getPseudoClassState();
+//            if (getScene().getWindow().isFocused()) {
+//                mask |= PSEUDO_CLASS_ACTIVE_MASK;
+//            }
+//            return mask;
+//        }
+//
+//        private void pseudoClassStateChanged(String pseudoClass) {
+//            impl_pseudoClassStateChanged(pseudoClass);
+//        }
     }
 }

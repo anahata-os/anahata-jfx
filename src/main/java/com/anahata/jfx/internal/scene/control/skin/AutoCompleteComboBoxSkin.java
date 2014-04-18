@@ -91,7 +91,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
     }
 
     private void init() {
-        setMode(ComboBoxMode.SPLITBUTTON);
+//        setMode(ComboBoxMode.SPLITBUTTON);
         listView = createListView();
         textInputControl = createTextInputControl();
 
@@ -465,23 +465,16 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
     // == LAYOUT CALCULATIONS ==============================================================
     @Override
-    protected void layoutChildren() {
-        super.layoutChildren();
-        // focus is only shown on textfield not on arrow
-//        double textFieldPH = textField.prefHeight(-1);
-//        double textFieldPW = combo.prefWidth(-1) - arrowButton.prefWidth(-1);
-//        textField.resize(textFieldPW, textFieldPH);
-    }
-
-    @Override
-    protected double computeMinWidth(double d) {
+    protected double computeMinWidth(double height, double topInset, double rightInset, double bottomInset,
+            double leftInset) {
         return 60.0d;
     }
 
     @Override
-    protected double computePrefWidth(double d) {
-        double superPW = super.computePrefWidth(d);
-        double lvPW = listView.prefWidth(d);
+    protected double computePrefWidth(double height, double topInset, double rightInset, double bottomInset,
+            double leftInset) {
+        double superPW = super.computePrefWidth(height, topInset, rightInset, bottomInset, leftInset);
+        double lvPW = listView.prefWidth(height);
         double pw = Math.max(superPW, lvPW);
         configurePopup();
         return pw;
@@ -688,6 +681,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
      * maybe to move to another class we may need it somewhere else.
      */
     public static final class FakeFocusTextField extends TextField {
+
         public void setFakeFocus(boolean value) {
             setFocused(value);
         }
