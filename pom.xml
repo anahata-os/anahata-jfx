@@ -13,6 +13,7 @@
     <version>1.2.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
+
     <name>anahata-jfx</name>
     <description>Anahata JavaFX library.</description>
 
