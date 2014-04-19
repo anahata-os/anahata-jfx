@@ -19,7 +19,7 @@ import com.anahata.jfx.internal.scene.control.behavior.AutoCompleteTextFieldBeha
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
-import com.sun.javafx.scene.control.skin.SkinBase;
+import com.sun.javafx.scene.control.skin.BehaviorSkinBase;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -51,7 +51,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Yann D'Isanto
  */
 @Slf4j
-public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
+public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
     //== attributes ===================================================================================================
     /**
      * ListView for showing the matched words.
