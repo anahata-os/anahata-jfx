@@ -13,18 +13,16 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.concurrent.Worker.State;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
@@ -36,8 +34,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
+import netscape.javascript.JSException;
 import netscape.javascript.JSObject;
 import org.apache.commons.lang3.Validate;
+import org.w3c.dom.Document;
 
 /**
  * A Google map with javafx controls to change map type open the map on an a broswer window and java API to set the map
@@ -47,6 +47,7 @@ import org.apache.commons.lang3.Validate;
  */
 @Slf4j
 final public class WebMap extends BorderPane {
+
     private static final Image ACTION_DIRECTIONS = new Image("/com/anahata/jfx/map/directions.png");
 
     private static final Image ACTION_WEB = new Image("/com/anahata/jfx/map/web.png");
@@ -60,13 +61,13 @@ final public class WebMap extends BorderPane {
      * Geo Coordinates for the Australia viewport.
      */
     public static final LatLngBounds AU_VIEWPORT = new LatLngBounds(new LatLng("-43.6583270", "112.92397210"),
-            new LatLng("-9.22680570", "153.63867380"));
+                                                                    new LatLng("-9.22680570", "153.63867380"));
 
     /**
      * Geo Coordinates for an all continents viewport.
      */
     public static final LatLngBounds EARTH_VIEWPORT = new LatLngBounds(new LatLng("-70", "30"),
-            new LatLng("70", "140"));
+                                                                       new LatLng("70", "140"));
 
     //private Timeline locationUpdateTimeline;
     //private BooleanProperty initialized = new SimpleBooleanProperty(false);
@@ -80,7 +81,7 @@ final public class WebMap extends BorderPane {
      * List of javascript calls to be executed once the map has been initialzed. As the map is initialized
      * asynchronously this list accumulates all map operations requested before the component is initialized.
      */
-    private List<JSFunctionCall> calls = new ArrayList<>();
+    private final List<JSFunctionCall> calls = new ArrayList<>();
 
     /**
      * Flag inidicating if the javascript code has been initialised.
@@ -105,7 +106,7 @@ final public class WebMap extends BorderPane {
     /**
      * The toolbar, inititally disabled, enabled once the javascript code is initialsed.
      */
-    private ToolBar toolBar;
+    private final ToolBar toolBar;
 
     /**
      * The stack pane that is the center of the border pane. Contains
@@ -122,17 +123,17 @@ final public class WebMap extends BorderPane {
     /**
      * Address not valid.
      */
-    private Label statusLabel = new Label("Initializing map");
+    private final Label statusLabel = new Label("Initializing map");
 
     /**
      * For maps using one marker only representing the center of the map.
      */
-    private ObjectProperty<Marker> singleMarker = new SimpleObjectProperty<>();
+    private final ObjectProperty<Marker> singleMarker = new SimpleObjectProperty<>();
 
     /**
      * If using directions, the starting point for the directions.
      */
-    private StringProperty directionsSourceLocation = new SimpleStringProperty();
+    private final StringProperty directionsSourceLocation = new SimpleStringProperty();
 
     /**
      * Initialises all JavaFX components.
@@ -140,14 +141,7 @@ final public class WebMap extends BorderPane {
     public WebMap() {
         webView = new WebView();
         getStyleClass().add("webMap");
-        webView.sceneProperty().addListener(new ChangeListener<Scene>() {
-            @Override
-            public void changed(ObservableValue<? extends Scene> ov, Scene t, Scene t1) {
-                if (t1 != null) {
-                    t1.getStylesheets().addAll(t1.getStylesheets());
-                }
-            }
-        });
+
         webView.setVisible(false);
         centerPane = new StackPane();
         centerPane.getChildren().add(statusLabel);
@@ -155,37 +149,31 @@ final public class WebMap extends BorderPane {
         statusLabel.visibleProperty().bind(webView.visibleProperty().not());
 
         setCenter(centerPane);
-        webView.setOnDragDetected(new EventHandler<MouseEvent>() {
-            @Override
-            public void handle(MouseEvent t) {
-                // intentionally do nothing
-            }
+        webView.setOnDragDetected((MouseEvent t) -> {
+            // do nothing
         });
+
         this.webEngine = webView.getEngine();
-        webEngine.setOnAlert(new EventHandler<WebEvent<String>>() {
-            @Override
-            public void handle(
-                    WebEvent<String> event) {
-                log.debug("{} javascript alert: {}", WebMap.this, event);
-            }
+
+        webEngine.setOnAlert((WebEvent<String> event) -> {
+            log.debug("{} javascript alert: {}", WebMap.this, event);
         });
+
         webEngine.load(getClass().getResource("googlemap.html").toString());
-        webEngine.documentProperty().addListener(new ChangeListener() {
-            @Override
-            public void changed(ObservableValue observable, Object oldValue, Object newValue) {
-                initialiseMap();
-            }
-        });
-        webEngine.getLoadWorker().stateProperty().addListener(new ChangeListener<State>(){
-            @Override
-            public void changed(
-                    ObservableValue<? extends State> ov, State t, State t1) {
-                if(t1 == State.SUCCEEDED){
-                    JSObject jsobj = (JSObject)webEngine.executeScript("window");
-                    jsobj.setMember("java", new JavaBridgeImpl());
-                }
-            }
-        });
+        webEngine.documentProperty().addListener(
+                (ObservableValue<? extends Document> observable, Document oldValue, Document newValue) -> {
+                    // ENABLE FIREBUG FOR DEBUGGING
+//            enableFirebug(webEngine); 
+                    initialiseMap();
+                });
+
+        webEngine.getLoadWorker().stateProperty().addListener(
+                (ObservableValue<? extends State> ov, State olsState, State newState) -> {
+                    if (newState == State.SUCCEEDED) {
+                        JSObject jsobj = (JSObject)webEngine.executeScript("window");
+                        jsobj.setMember("java", new JavaBridgeImpl());
+                    }
+                });
         // create map type buttons
         final ToggleGroup mapTypeGroup = new ToggleGroup();
         final ToggleButton road = new ToggleButton("Road");
@@ -197,35 +185,27 @@ final public class WebMap extends BorderPane {
         hybrid.setSelected(true);
         final ToggleButton terrain = new ToggleButton("Terrain");
         terrain.setToggleGroup(mapTypeGroup);
-        mapTypeGroup.selectedToggleProperty().addListener(new ChangeListener<Toggle>() {
-            @Override
-            public void changed(ObservableValue<? extends Toggle> observableValue, Toggle toggle, Toggle toggle1) {
-                if (road.isSelected()) {
-                    webEngine.executeScript("document.setMapTypeRoad()");
-                } else if (satellite.isSelected()) {
-                    webEngine.executeScript("document.setMapTypeSatellite()");
-                } else if (hybrid.isSelected()) {
-                    webEngine.executeScript("document.setMapTypeHybrid()");
-                } else if (terrain.isSelected()) {
-                    webEngine.executeScript("document.setMapTypeTerrain()");
-                }
-            }
-        });
+        mapTypeGroup.selectedToggleProperty().addListener(
+                (ObservableValue<? extends Toggle> observableValue, Toggle toggle, Toggle toggle1) -> {
+                    if (road.isSelected()) {
+                        webEngine.executeScript("document.setMapTypeRoad()");
+                    } else if (satellite.isSelected()) {
+                        webEngine.executeScript("document.setMapTypeSatellite()");
+                    } else if (hybrid.isSelected()) {
+                        webEngine.executeScript("document.setMapTypeHybrid()");
+                    } else if (terrain.isSelected()) {
+                        webEngine.executeScript("document.setMapTypeTerrain()");
+                    }
+                });
         Button directions = new Button("", JfxUtils.makeIcon(ACTION_DIRECTIONS, 16));
-        directions.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent actionEvent) {
-                openGoogleMapsDirectionsInBrowser();
-            }
+        directions.setOnAction((ActionEvent actionEvent) -> {
+            openGoogleMapsDirectionsInBrowser();
         });
         directions.visibleProperty().bind(directionsSourceLocation.isNotNull().and(singleMarker.isNotNull()));
 
         Button web = new Button("", JfxUtils.makeIcon(ACTION_WEB, 16));
-        web.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent actionEvent) {
-                openInBrowser();
-            }
+        web.setOnAction((ActionEvent actionEvent) -> {
+            openInBrowser();
         });
 
         if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Action.BROWSE)) {
@@ -239,6 +219,12 @@ final public class WebMap extends BorderPane {
         toolBar.getItems().addAll(road, satellite, hybrid, terrain, createSpacer(), directions, web);
         toolBar.disableProperty().bind(webView.visibleProperty().not());
         setTop(toolBar);
+
+    }
+
+    private static void enableFirebug(final WebEngine engine) {
+        engine.executeScript(
+                "if (!document.getElementById('FirebugLite')){E = document['createElement' + 'NS'] && document.documentElement.namespaceURI;E = E ? document['createElement' + 'NS'](E, 'script') : document['createElement']('script');E['setAttribute']('id', 'FirebugLite');E['setAttribute']('src', 'https://getfirebug.com/' + 'firebug-lite.js' + '#startOpened');E['setAttribute']('FirebugLite', '4');(document['getElementsByTagName']('head')[0] || document['getElementsByTagName']('body')[0]).appendChild(E);E = new Image;E['setAttribute']('src', 'https://getfirebug.com/' + '#startOpened');}");
     }
 
     public void setDirectionsSourceLocation(String directionsSource) {
@@ -270,7 +256,7 @@ final public class WebMap extends BorderPane {
         if (marker != null && marker.getLocation() != null) {
             try {
                 queryString = "q=" + URLEncoder.encode(marker.getLocation(), "UTF-8");
-            } catch (Exception e) {
+            } catch (UnsupportedEncodingException e) {
                 log.error("exception encoding location on google map open-in-browser-url", e);
             }
         } else {
@@ -313,11 +299,9 @@ final public class WebMap extends BorderPane {
         }
 
         if (markers != null) {
-            for (Marker marker : markers) {
-                if (marker != null) {
-                    calls.add(jsAddMarker(marker));
-                }
-            }
+            markers.stream().filter((marker) -> (marker != null)).forEach((marker) -> {
+                calls.add(jsAddMarker(marker));
+            });
         }
         executeCalls();
     }
@@ -404,11 +388,9 @@ final public class WebMap extends BorderPane {
         calls.clear();
         calls.add(jsClearMarkers());
         if (markers != null) {
-            for (Marker marker : markers) {
-                if (marker != null) {
-                    calls.add(jsAddMarker(marker));
-                }
-            }
+            markers.stream().filter((marker) -> (marker != null)).forEach((marker) -> {
+                calls.add(jsAddMarker(marker));
+            });
         }
         executeCalls();
     }
@@ -477,9 +459,9 @@ final public class WebMap extends BorderPane {
     private void executeCalls() {
         if (initialised) {
 
-            for (JSFunctionCall call : calls) {
+            calls.stream().forEach((call) -> {
                 call.execute();
-            }
+            });
 
             calls.clear();
         }
@@ -510,8 +492,9 @@ final public class WebMap extends BorderPane {
 
         if (viewPort != null) {
             return new JSFunctionCall("goToCoords", center.getLat(), center.getLng(),
-                    viewPort.getSouthwest().getLat(), viewPort.getSouthwest().getLng(), viewPort.getNortheast().getLat(),
-                    viewPort.getNortheast().getLng());
+                                      viewPort.getSouthwest().getLat(), viewPort.getSouthwest().getLng(),
+                                      viewPort.getNortheast().getLat(),
+                                      viewPort.getNortheast().getLng());
         } else {
             return new JSFunctionCall("goToCoords", center.getLat(), center.getLng());
         }
@@ -533,10 +516,10 @@ final public class WebMap extends BorderPane {
 
         if (marker.getCoords() != null) {
             return new JSFunctionCall("addMarkerByCoords", marker.getId(), marker.getCoords().getLat(),
-                    marker.getCoords().getLng(), marker.getTitle(), icon);
+                                      marker.getCoords().getLng(), marker.getTitle(), icon);
         } else {
             return new JSFunctionCall("addMarkerByLocation", marker.getId(), marker.getLocation(), marker.getTitle(),
-                    icon);
+                                      icon);
         }
     }
 
@@ -591,13 +574,15 @@ final public class WebMap extends BorderPane {
     private void initialiseMap() {
 
         log.debug("{} initialiseMap() setting window members", this);
-        JSObject jsobj = (JSObject)webEngine.executeScript("window");
-        jsobj.setMember("markerListener", new JavaBridgeImpl());
-        jsobj.setMember("slf4j", log);
+//        JSObject jsobj = (JSObject)webEngine.executeScript("document");
+//        jsobj.setMember("markerListener", new JavaBridgeImpl());
+//        jsobj.setMember("slf4j", log);
 
-        log.debug("{} calling document.initialise()", this);
-        Boolean ret = (Boolean)new JSFunctionCall("initialise").execute();
-
+        log.debug("{} calling document.initMap()", this);
+        Boolean ret = (Boolean)new JSFunctionCall("initMap").execute();
+        if (ret == null) {
+            log.debug("returned null");
+        }
         if (ret == true) {
             log.debug("{} document.initialise() OK returned {}, pending calls: {}", this, ret, calls.size());
             initialised = true;
@@ -625,6 +610,7 @@ final public class WebMap extends BorderPane {
      */
     @ToString
     private class JSFunctionCall {
+
         /**
          * The method.
          */
@@ -658,8 +644,8 @@ final public class WebMap extends BorderPane {
                 Object o = jsObject.call(method, args);
                 log.debug("{} executed js ok result =, call ={}", WebMap.this, o, this);
                 return o;
-            } catch (Throwable e) {
-                log.warn("Javascript call " + method + " " + args + " threw exception ", e);
+            } catch (JSException e) {
+                log.warn("Javascript call " + method + " " + Arrays.asList(args) + " threw exception ", e);
                 return null;
             }
 
@@ -670,6 +656,7 @@ final public class WebMap extends BorderPane {
      * Callback Interface for javascript functions to invoke java code.
      */
     public static interface JavascriptToJavaBridge {
+
         public void locationGecodingError();
 
         public void markerClicked(Object id);
@@ -681,6 +668,7 @@ final public class WebMap extends BorderPane {
      * Delegating implementation of marker listener that delegates to {@link #markerListener} if one exists.
      */
     public class JavaBridgeImpl implements JavascriptToJavaBridge {
+
         @Override
         public void markerClicked(Object id) {
             if (markerListener != null) {
