@@ -35,13 +35,11 @@ import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.application.Platform;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -54,10 +52,9 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.stage.Popup;
-import jfxtras.labs.animation.canned.CachedTimelineTransition;
-import jfxtras.labs.animation.canned.FadeInTransition;
-import jfxtras.labs.scene.control.CalendarPicker;
-import jfxtras.labs.util.NodeUtil;
+import jfxtras.scene.control.CalendarPicker;
+import jfxtras.util.NodeUtil;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
@@ -65,6 +62,7 @@ import jfxtras.labs.util.NodeUtil;
  *
  * Possible extension: drop down list or grid for quick selection
  */
+@Slf4j
 public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextField, CalendarTextFieldBehavior> {
     // ==================================================================================================================
     // CONSTRUCTOR
@@ -316,7 +314,7 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
                     refreshValue();
                 }
             }
-        } catch (Throwable t) {
+        } catch (NumberFormatException t) {
             // handle the exception
             // TODO: implement a default handler (show in popup / validation icon) 
             if (getSkinnable().getParseErrorCallback() != null) {
@@ -373,15 +371,9 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
         }
 
         // show it just below the textfield
-        popup.show(textField, NodeUtil.screenX(getSkinnable()), NodeUtil.screenY(getSkinnable()) + textField.getHeight());
-        if (animatingAtomicBoolean.getAndSet(true) == false) {
-            popup.getContent().get(0).opacityProperty().set(0);
-            final CachedTimelineTransition lCachedTimelineTransition = new FadeInTransition(popup.getContent().get(0));
-            lCachedTimelineTransition.onFinishedProperty().set((EventHandler<ActionEvent>)(ActionEvent arg0) -> {
-                animatingAtomicBoolean.set(false);
-            });
-            lCachedTimelineTransition.play();
-        }
+        log.debug("showingPopup");
+        popup.show(textField, NodeUtil.screenX(getSkinnable()),
+                   NodeUtil.screenY(getSkinnable()) + textField.getHeight());
 
         // move the focus over
         // TODO: not working
@@ -390,5 +382,4 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
 
     private Popup popup = null;
 
-    private final AtomicBoolean animatingAtomicBoolean = new AtomicBoolean(false);
 }
