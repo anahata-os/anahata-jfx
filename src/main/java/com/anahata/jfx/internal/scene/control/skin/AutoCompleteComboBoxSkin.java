@@ -204,7 +204,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             public void invalidated(Observable o) {
                 log.trace("listView focused- {}", listView.isFocused());
             }
-        });
+        });                
 
         listView.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<MouseEvent>() {
             @Override
@@ -713,9 +713,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
 
         @Override
         protected double computePrefWidth(double d) {
-            double pw;
-            pw = Math.max(combo.getPrefListViewWidth(), getMaxCellWidth(listView) + 40);
-            pw = Math.max(combo.getWidth(), pw);
+//            double pw;
+//            pw = Math.max(combo.getPrefListViewWidth(), getMaxCellWidth(listView) + 40);
+            double pw = Math.max(combo.getWidth(), combo.getPrefListViewWidth());
+//            return pw;
             return pw;
         }
     }

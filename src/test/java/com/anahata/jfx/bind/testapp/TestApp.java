@@ -14,12 +14,14 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import lombok.AccessLevel;
@@ -37,6 +39,7 @@ import static com.anahata.jfx.test.TestJfxUtils.*;
  */
 @Slf4j
 public class TestApp extends Application {
+
     @Override
     public void start(Stage stage) throws Exception {
         TestProperties.getProps().setProperty("anahatajfx.message.growl.fadein.millis", "100");
@@ -163,10 +166,10 @@ public class TestApp extends Application {
             "tesa",
             "combo",
             "combo combo combo combo combo combo combo combo combo combo combo combo "
-                + "combo combo combo combo combo combo combo combo",
+            + "combo combo combo combo combo combo combo combo",
             "This is test for long long long text inside our AutoCompleteComboBox "
-                + "custom control made in JavaFX 2.2. This is test for long long long "
-                + "text inside our AutoCompleteComboBox custom control made in JavaFX 2.2",
+            + "custom control made in JavaFX 2.2. This is test for long long long "
+            + "text inside our AutoCompleteComboBox custom control made in JavaFX 2.2",
             "No timber pest activity was detected at the time of Inspection. Please refer to the Report Summary for pest treatment recommendations."
         };
 
@@ -188,14 +191,72 @@ public class TestApp extends Application {
             }
         };
         //
-        AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
+        final AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
         stringCombo.setItems(FXCollections.<String>observableArrayList(items));
-        stringCombo.setVisibleRowCount(4);
+        stringCombo.setVisibleRowCount(10);
         stringCombo.valueProperty().addListener(valueListener);
-        stringCombo.setPrefListViewWidth(180);
+        stringCombo.setPrefListViewWidth(250);
         stringCombo.setPrefWidth(200);
         stringCombo.setPrefHeight(90);
         AutoCompleteComboBox.withTextAreaEditor(stringCombo);
+
+        stringCombo.setCellFactory(new Callback<ListView<String>, ListCell<String>>() {
+
+            @Override
+            public ListCell<String> call(ListView<String> param) {
+                return new ListCell<String>() {
+                    {
+                        setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                    }
+
+                    private final Text textNode = new Text();
+
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (item != null) {
+                            
+                            ListView lv = getListView();
+                            log.debug("lv pw= {}", lv.prefWidth(-1));
+                            log.debug("lv left={}, right={}", lv.getPadding().getLeft(), lv.getPadding().getRight());
+                            double cellWidth = lv.prefWidth(-1) - (lv.getPadding().getLeft() + lv.getPadding().getRight());
+                            Node node = lv.lookup(".scroll-bar");                            
+                            if(node != null) {
+                                ScrollBar sb = (ScrollBar)node;
+                                // reduce cell width by 2 sb widths so text does not hide behind scrollbar
+                                cellWidth = cellWidth - 2 * sb.prefWidth(-1);                                
+                            }
+                            updateWidth(cellWidth);
+                            
+                            textNode.setWrappingWidth(cellWidth);
+
+                            textNode.setText(item);
+                            setText(item);
+                            setGraphic(textNode);
+
+                            double cellHeight = textNode.prefHeight(-1);
+                            updateHeight(cellHeight);
+                        } else {
+                            setText(null);
+                            setGraphic(null);
+                        }
+                    }
+
+                    private void updateWidth(double cellWidth) {
+                        setMinWidth(cellWidth);
+                        setPrefWidth(cellWidth);
+                        setMaxWidth(cellWidth);
+                    }
+
+                    private void updateHeight(double cellHeight) {
+                        setMinHeight(cellHeight);
+                        setPrefHeight(cellHeight);
+                        setMaxHeight(cellHeight);
+                    }
+
+                };
+            }
+        });
 //        TextArea textArea = new TextArea();
 //        textArea.setWrapText(true);
 //        stringCombo.setEditor(textArea);
@@ -313,6 +374,7 @@ public class TestApp extends Application {
     @Data
     @AllArgsConstructor
     public static class Model implements Displayable {
+
         private String title;
 
         @Override
