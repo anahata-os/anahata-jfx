@@ -147,24 +147,7 @@ public class TestApp extends Application {
     private Pane createComboTab() {
         String[] items = new String[]{
             "1",
-            null,
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8",
-            "9",
-            "10",
-            "auto",
-            "test",
-            "tea",
-            "teb",
-            "tec",
-            "ted",
-            "tesa",
-            "combo",
+            null,           
             "combo combo combo combo combo combo combo combo combo combo combo combo "
             + "combo combo combo combo combo combo combo combo",
             "This is test for long long long text inside our AutoCompleteComboBox "
@@ -247,7 +230,7 @@ public class TestApp extends Application {
                         setPrefWidth(cellWidth);
                         setMaxWidth(cellWidth);
                     }
-
+                  
                     private void updateHeight(double cellHeight) {
                         setMinHeight(cellHeight);
                         setPrefHeight(cellHeight);
@@ -317,7 +300,7 @@ public class TestApp extends Application {
         //
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
-        normalCombo.setValue(items[5]);
+        normalCombo.setValue(items[1]);
         normalCombo.setStyle("-fx-border-color: green;");
         normalCombo.setPrefWidth(100);
         //
