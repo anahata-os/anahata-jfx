@@ -32,7 +32,8 @@ and open the template in the editor.
     -fx-background-color: -fx-control-inner-background;
 }
 
-.combo-box-popup .list-view .list-cell:filled:selected, .combo-box-popup .list-view .list-cell:filled:selected:hover {
+.combo-box-popup .list-view .list-cell:filled:selected, 
+.combo-box-popup .list-view .list-cell:filled:selected:hover {
     -fx-background: -fx-accent;
     -fx-background-color: -fx-selection-bar;
     -fx-text-fill: -fx-selection-bar-text;
@@ -41,6 +42,11 @@ and open the template in the editor.
 .combo-box-popup .list-view .list-cell:filled:hover {
     -fx-background-color: -fx-cell-hover-color;
     -fx-text-fill: -fx-text-inner-color;
+}
+
+.combo-box-popup .list-view .list-cell:odd {
+    -fx-background: -fx-control-inner-background-alt;
+    -fx-background-color: -fx-control-inner-background-alt;
 }
 
 .combo-editor {
