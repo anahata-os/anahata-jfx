@@ -31,6 +31,7 @@ package com.anahata.jfx.internal.scene.control.behavior;
 
 import com.anahata.jfx.scene.control.CalendarTextField;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
+import java.util.Collections;
 
 /**
  * 
@@ -46,7 +47,7 @@ public class CalendarTextFieldBehavior extends BehaviorBase<CalendarTextField> {
      * @param control
      */
     public CalendarTextFieldBehavior(CalendarTextField control) {
-        super(control);
+        super(control, Collections.EMPTY_LIST);
         construct();
     }
 

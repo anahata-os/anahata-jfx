@@ -1,8 +1,8 @@
 package com.anahata.jfx.bind.nodemodel;
 
+import com.anahata.jfx.scene.control.CalendarTextField;
 import javafx.beans.property.ObjectProperty;
 import javax.inject.Singleton;
-import jfxtras.labs.scene.control.CalendarTextField;
 
 /**
  * NodeModel for JFXtras CalendarTextField component.

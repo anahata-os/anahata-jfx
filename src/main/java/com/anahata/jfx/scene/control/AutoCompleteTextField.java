@@ -29,7 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Auto-complete text field.
- * 
+ *
  * @param <T> The structured type presented in the auto-complete list.
  * @author Narayan G. Maharjan
  * @author Yann D'Isanto
@@ -37,15 +37,14 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AutoCompleteTextField<T> extends Control {
     //== constants ====================================================================================================
-    
+
     private static final int DEFAULT_LIMIT = 0;
 
     private static final int DEFAULT_POPUP_SIZE = 6;
-    
+
     //== attributes ===================================================================================================
-    
     private StringProperty text = new SimpleStringProperty();
-    
+
     /**
      * The available items for auto-complete.
      */
@@ -61,7 +60,7 @@ public class AutoCompleteTextField<T> extends Control {
      * The number of items visible in the popup without scrolling.
      */
     private final IntegerProperty popupSize = new SimpleIntegerProperty(DEFAULT_POPUP_SIZE);
-    
+
     /**
      * The preferable popupwidth, 0 means as wide as the text field
      */
@@ -96,17 +95,17 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * The DataFormatter used to generate items string representation. By default it uses the toListViewString() method.
      */
-    private final ObjectProperty<DataFormatter<T>> dateFormatter =
-            new SimpleObjectProperty<DataFormatter<T>>(new DefaultDataFormatter<T>());
+    private final ObjectProperty<DataFormatter<T>> dateFormatter
+            = new SimpleObjectProperty<DataFormatter<T>>(new DefaultDataFormatter<T>());
 
     /**
      * The DataFormatter used to generate items string representation. By default it uses the toListViewString() method.
      */
-    private final ObjectProperty<DataProvider<T>> dataProvider =
-            new SimpleObjectProperty<>(null);
+    private final ObjectProperty<DataProvider<T>> dataProvider
+            = new SimpleObjectProperty<>(null);
 
     private final ObjectProperty value = new SimpleObjectProperty();
-    
+
     /**
      * Flag indicating whether {@link #valueProperty()} should return the selected item or the text in the text field.
      */
@@ -118,14 +117,17 @@ public class AutoCompleteTextField<T> extends Control {
      * most likely do the filtering.
      */
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
-    
+
     /**
      * Indicates if the text field has focus.
      */
     private BooleanProperty textFieldFocused = new SimpleBooleanProperty(false);
-    
-    //== initialization ===============================================================================================
-    
+
+    /**
+     * Indicates if the data fetch task running
+     */
+    private BooleanProperty dataProcessing = new SimpleBooleanProperty(false);
+
     /**
      * Constructor.
      */
@@ -146,7 +148,6 @@ public class AutoCompleteTextField<T> extends Control {
     }
 
     //== public methods ===============================================================================================
-    
     public boolean isFilterItems() {
         return filterItems.get();
     }
@@ -174,15 +175,15 @@ public class AutoCompleteTextField<T> extends Control {
     public ObjectProperty modeProperty() {
         return mode;
     }
-    
+
     public Mode getMode() {
         return mode.get();
     }
-    
+
     public void setMode(Mode mode) {
         this.mode.set(mode);
     }
-    
+
     /**
      * The auto-complete items.
      *
@@ -215,7 +216,7 @@ public class AutoCompleteTextField<T> extends Control {
     public BooleanProperty filterItemsProperty() {
         return filterItems;
     }
-    
+
     /**
      * Returns the limit property.
      *
@@ -291,10 +292,10 @@ public class AutoCompleteTextField<T> extends Control {
     public DataFormatter<T> getDataFormatter() {
         return dateFormatter.get();
     }
-    
+
     /**
      * If {@link #getDataFormatter()} is an instance of a {@link GraphicDataFormatter}, this method casts the results.
-     * 
+     *
      * @return the {@link GraphicDataFormatter} or null if one hasn't been set.
      */
     public GraphicDataFormatter<T> getGraphicDataFormatter() {
@@ -438,33 +439,37 @@ public class AutoCompleteTextField<T> extends Control {
     public ObjectProperty<DataProvider<T>> dataProviderProperty() {
         return dataProvider;
     }
-    
+
     public BooleanProperty textFieldFocusedProperty() {
         return textFieldFocused;
     }
-    
+
+    public BooleanProperty dataProcessingProperty() {
+        return dataProcessing;
+
+    }
+
     public IntegerProperty prefListWidthProperty() {
         return prefListWidth;
     }
-    
+
     public int getPrefListWidth() {
         return prefListWidth.getValue();
     }
-    
+
     public void setPrefListWidth(int prefWidth) {
         prefListWidth.setValue(prefWidth);
     }
-    
+
     public ReadOnlyStringProperty textProperty() {
         return text;
     }
-    
+
     public String getText() {
         return text.get();
     }
-    
+
     //== protected methods ============================================================================================
-    
     /**
      * Return the path to the CSS file so things are setup right
      *
@@ -476,13 +481,12 @@ public class AutoCompleteTextField<T> extends Control {
     }
 
     //== types ========================================================================================================
-    
     public static enum Mode {
         TYPED_ONLY,
         STRING_ONLY,
         MIXED
     }
-    
+
     /**
      * A simple interface to get a string representation of a given data.
      *
@@ -490,7 +494,7 @@ public class AutoCompleteTextField<T> extends Control {
      */
     public static interface DataProvider<T> {
         public List<T> getData(String prefix);
-        
+
         public String getTaskMessage(String prefix);
     }
 
@@ -507,7 +511,7 @@ public class AutoCompleteTextField<T> extends Control {
          * @return the specified object string representation.
          */
         String toListViewString(T item);
-        
+
         /**
          * Returns a string representation of the specified object.
          *
@@ -516,14 +520,16 @@ public class AutoCompleteTextField<T> extends Control {
          */
         String toTextFieldString(T item);
     }
-    
+
     /**
-     * 
-     * @param <T> 
+     *
+     * @param <T>
      */
     public static interface GraphicDataFormatter<T> extends DataFormatter<T> {
         public Node getListViewGraphic(T item);
+
         public Node toImageGraphic(T item);
+
         public int getCellHeight();
     }
 

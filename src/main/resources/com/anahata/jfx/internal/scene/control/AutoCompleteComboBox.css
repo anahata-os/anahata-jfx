@@ -44,14 +44,15 @@ and open the template in the editor.
 }
 
 .combo-editor {
-    -fx-padding: 0 12 0 0;
-    /*-fx-border-color: red;*/
+    -fx-padding: 0 0 0 0;    
 }
 
-.combo-editor .scroll-pane .scroll-bar:horizontal {
+.combo-editor .scroll-pane > .scroll-bar:horizontal {
+    -fx-background-color: null;
     -fx-opacity: 0.0;
 }
 
-.combo-editor .scroll-pane .scroll-bar:vertical {
+.combo-editor .scroll-pane > .scroll-bar:vertical {
+    -fx-background-color: null;
     -fx-opacity: 0.0;
 }

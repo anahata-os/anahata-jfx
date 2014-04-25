@@ -29,6 +29,7 @@
                     }
                 } else {
                     alert('log debug: ' + msg);
+                    console.debug(msg);
                 }
             }
 
@@ -47,6 +48,7 @@
                     }
                 } else {
                     alert('log trace: ' + msg);
+                    console.debug(msg);
                 }
             }
 
@@ -94,12 +96,12 @@
              * Initialises document members (map, clusterer, etc)
              * @returns {Boolean} true
              */
-            document.initialise = function() {
+            document.initMap = function() {
                 debug('initialise begins');
                 trace('initialising document attributes');
                 var mapOptions = {
                     zoom: 7,
-                    //center: new google.maps.LatLng(-21.957868, 135.095881),
+                    center: new google.maps.LatLng(-21.957868, 135.095881),
                     mapTypeId: google.maps.MapTypeId.HYBRID,
                     mapTypeControl: false,
                     scaleControl: true,

@@ -2,6 +2,7 @@ package com.anahata.jfx.bind.nodemodel;
 
 import com.anahata.jfx.scene.control.AutoCompleteComboBoxOld;
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
+import com.anahata.jfx.scene.control.CalendarTextField;
 import com.anahata.util.cdi.Cdi;
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +10,6 @@ import javafx.beans.property.Property;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import jfxtras.labs.scene.control.BigDecimalField;
-import jfxtras.labs.scene.control.CalendarTextField;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -36,6 +36,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
         DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
+        DEFAULT_MODELS.put(DatePicker.class, DatePickerNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(ListView.class, ListViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);

@@ -19,15 +19,13 @@ import com.anahata.jfx.internal.scene.control.behavior.AutoCompleteTextFieldBeha
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
-import com.sun.javafx.scene.control.skin.SkinBase;
+import com.sun.javafx.scene.control.skin.BehaviorSkinBase;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -51,7 +49,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Yann D'Isanto
  */
 @Slf4j
-public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
+public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
     //== attributes ===================================================================================================
     /**
      * ListView for showing the matched words.
@@ -92,19 +90,14 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     private void initialize() {
         final AutoCompleteTextField control = getSkinnable();
 
-        control.focusedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
-                if (newValue) {
-                    Platform.runLater(new Runnable() {
-                        @Override
-                        public void run() {
+        control.focusedProperty().addListener(
+                (ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) -> {
+                    if (newValue) {
+                        Platform.runLater(() -> {
                             textField.requestFocus();
-                        }
-                    });
-                }
-            }
-        });
+                        });
+                    }
+                });
 
         control.setAlignment(textField.getAlignment());
         control.textFieldFocusedProperty().bind((textField.focusedProperty()));
@@ -124,22 +117,16 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
                 final ListCell<T> cell = new ListCell<T>() {
                     {
-                        super.setOnMouseEntered(new EventHandler<Event>() {
-                            @Override
-                            public void handle(Event event) {
-                                showImageTimeline.stop();
-                                showImageTimeline.play();
-                                T item = getItem();
-                                itemToShowInImage = item;
-                            }
+                        super.setOnMouseEntered((Event event) -> {
+                            showImageTimeline.stop();
+                            showImageTimeline.play();
+                            T item1 = getItem();
+                            itemToShowInImage = item1;
                         });
 
-                        super.setOnMouseExited(new EventHandler<Event>() {
-                            @Override
-                            public void handle(Event event) {
-                                showImageTimeline.stop();
-                                showImage(getListView().getSelectionModel().getSelectedItem());
-                            }
+                        super.setOnMouseExited((Event event) -> {
+                            showImageTimeline.stop();
+                            showImage(getListView().getSelectionModel().getSelectedItem());
                         });
                     }
 
@@ -161,12 +148,10 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                 return cell;
             }
         });
-        textField.focusedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
-                textField.end();
-            }
-        });
+        textField.focusedProperty().addListener(
+                (ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) -> {
+                    textField.end();
+                });
 
         //popup
         popup = new Popup();
@@ -180,27 +165,18 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         popup.getContent().add(popupContent);
         popupContent.prefHeightProperty().bind(listView.prefHeightProperty());
 
-
         //Adding textbox in this control Children
         getChildren().addAll(textField);
 
         //listView.prefWidthProperty().bind(Bindings.min(textField.widthProperty(), 250));
-        listView.getFocusModel().focusedItemProperty().addListener(new ChangeListener<T>() {
-            @Override
-            public void changed(
-                    ObservableValue<? extends T> observable, T oldValue, T newValue) {
-                showImage(newValue);
-            }
-        });
+        listView.getFocusModel().focusedItemProperty().addListener(
+                (ObservableValue<? extends T> observable, T oldValue, T newValue) -> {
+                    showImage(newValue);
+                });
 
-
-
-        showImageTimeline.getKeyFrames().add(new KeyFrame(new Duration(500), new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                if (itemToShowInImage != null) {
-                    showImage(itemToShowInImage);
-                }
+        showImageTimeline.getKeyFrames().add(new KeyFrame(new Duration(500), (ActionEvent event) -> {
+            if (itemToShowInImage != null) {
+                showImage(itemToShowInImage);
             }
         }));
     }
@@ -232,7 +208,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
         Scene scene = getSkinnable().getScene();
-
 
         //NPE seen here
         if (scene != null) {

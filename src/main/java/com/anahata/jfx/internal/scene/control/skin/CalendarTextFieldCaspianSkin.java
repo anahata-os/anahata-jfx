@@ -30,20 +30,16 @@ package com.anahata.jfx.internal.scene.control.skin;
 
 import com.anahata.jfx.internal.scene.control.behavior.CalendarTextFieldBehavior;
 import com.anahata.jfx.scene.control.CalendarTextField;
-import com.sun.javafx.scene.control.skin.SkinBase;
+import com.sun.javafx.scene.control.skin.BehaviorSkinBase;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.application.Platform;
-import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
-import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -56,10 +52,9 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.stage.Popup;
-import jfxtras.labs.animation.canned.CachedTimelineTransition;
-import jfxtras.labs.animation.canned.FadeInTransition;
-import jfxtras.labs.scene.control.CalendarPicker;
-import jfxtras.labs.util.NodeUtil;
+import jfxtras.scene.control.CalendarPicker;
+import jfxtras.util.NodeUtil;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
@@ -67,12 +62,14 @@ import jfxtras.labs.util.NodeUtil;
  *
  * Possible extension: drop down list or grid for quick selection
  */
-public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, CalendarTextFieldBehavior> {
+@Slf4j
+public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextField, CalendarTextFieldBehavior> {
     // ==================================================================================================================
     // CONSTRUCTOR
 
     /**
      *
+     * @param control
      */
     public CalendarTextFieldCaspianSkin(CalendarTextField control) {
         super(control, new CalendarTextFieldBehavior(control));
@@ -88,18 +85,13 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         createNodes();
 
         // react to value changes in the model
-        getSkinnable().calendarProperty().addListener(new ChangeListener<Calendar>() {
-            @Override
-            public void changed(ObservableValue<? extends Calendar> observableValue, Calendar oldValue,
-                    Calendar newValue) {
-                refreshValue();
-            }
-        });
-        getSkinnable().dateFormatProperty().addListener(new InvalidationListener() {
-            @Override
-            public void invalidated(javafx.beans.Observable observable) {
-                refreshValue();
-            }
+        getSkinnable().calendarProperty().addListener(
+                (ObservableValue<? extends Calendar> observableValue, Calendar oldValue, Calendar newValue) -> {
+                    refreshValue();
+                });
+
+        getSkinnable().dateFormatProperty().addListener((javafx.beans.Observable observable) -> {
+            refreshValue();
         });
 
         getSkinnable().textFieldFocusedProperty().bind(textField.focusedProperty());
@@ -124,19 +116,14 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
      * When the control is focus, forward the focus to the textfield
      */
     private void initFocusSimulation() {
-        getSkinnable().focusedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> ov, Boolean wasFocused, Boolean isFocused) {
-                if (isFocused) {
-                    Platform.runLater(new Runnable() {
-                        @Override
-                        public void run() {
+        getSkinnable().focusedProperty().addListener(
+                (ObservableValue<? extends Boolean> ov, Boolean wasFocused, Boolean isFocused) -> {
+                    if (isFocused) {
+                        Platform.runLater(() -> {
                             textField.requestFocus();
-                        }
-                    });
-                }
-            }
-        });
+                        });
+                    }
+                });
     }
 
     // ==================================================================================================================
@@ -148,53 +135,44 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         // the main textField
         textField = new TextField();
         textField.setPrefColumnCount(20);
-        textField.focusedProperty().addListener(new InvalidationListener() {
-            @Override
-            public void invalidated(Observable arg0) {
-                if (textField.isFocused() == false) {
-                    parse();
-                }
-            }
-        });
-        textField.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent evt) {
+        textField.focusedProperty().addListener((Observable arg0) -> {
+            if (textField.isFocused() == false) {
                 parse();
             }
         });
-        textField.setOnKeyPressed(new EventHandler<KeyEvent>() {
-            @Override
-            public void handle(KeyEvent keyEvent) {
-                if (keyEvent.getCode() == KeyCode.UP || keyEvent.getCode() == KeyCode.DOWN) {
-                    // parse the content
-                    parse();
+        textField.setOnAction((ActionEvent evt) -> {
+            parse();
+        });
+        textField.setOnKeyPressed((KeyEvent keyEvent) -> {
+            if (keyEvent.getCode() == KeyCode.UP || keyEvent.getCode() == KeyCode.DOWN) {
+                // parse the content
+                parse();
 
-                    // get the calendar to modify
-                    Calendar lCalendar = getSkinnable().getCalendar();
-                    if (lCalendar == null) {
-                        return;
-                    }
-                    lCalendar = (Calendar)lCalendar.clone();
-
-                    // modify
-                    int lField = Calendar.DATE;
-                    if (keyEvent.isShiftDown() == false && keyEvent.isControlDown()) {
-                        lField = Calendar.MONTH;
-                    }
-                    if (keyEvent.isShiftDown() == false && keyEvent.isAltDown()) {
-                        lField = Calendar.YEAR;
-                    }
-                    if (keyEvent.isShiftDown() == true && keyEvent.isControlDown() && isShowingTime()) {
-                        lField = Calendar.HOUR_OF_DAY;
-                    }
-                    if (keyEvent.isShiftDown() == true && keyEvent.isAltDown() && isShowingTime()) {
-                        lField = Calendar.MINUTE;
-                    }
-                    lCalendar.add(lField, keyEvent.getCode() == KeyCode.UP ? 1 : -1);
-
-                    // set it
-                    getSkinnable().setCalendar(lCalendar);
+                // get the calendar to modify
+                Calendar lCalendar = getSkinnable().getCalendar();
+                if (lCalendar == null) {
+                    return;
                 }
+                lCalendar = (Calendar)lCalendar.clone();
+
+                // modify
+                int lField = Calendar.DATE;
+                if (keyEvent.isShiftDown() == false && keyEvent.isControlDown()) {
+                    lField = Calendar.MONTH;
+                }
+                if (keyEvent.isShiftDown() == false && keyEvent.isAltDown()) {
+                    lField = Calendar.YEAR;
+                }
+                if (keyEvent.isShiftDown() == true && keyEvent.isControlDown() && isShowingTime()) {
+                    lField = Calendar.HOUR_OF_DAY;
+                }
+                if (keyEvent.isShiftDown() == true && keyEvent.isAltDown() && isShowingTime()) {
+                    lField = Calendar.MINUTE;
+                }
+                lCalendar.add(lField, keyEvent.getCode() == KeyCode.UP ? 1 : -1);
+
+                // set it
+                getSkinnable().setCalendar(lCalendar);
             }
         });
         // bind the textField's tooltip to our (so it will show up) and give it a default value describing the mutation features
@@ -210,13 +188,11 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         imageView = new ImageView();
         imageView.getStyleClass().add("icon");
         imageView.setPickOnBounds(true);
-        imageView.setOnMouseClicked(new EventHandler<MouseEvent>() {
-            @Override public void handle(MouseEvent evt) {
-                if (textField.focusedProperty().get() == true) {
-                    parse();
-                }
-                showPopup(evt);
+        imageView.setOnMouseClicked((MouseEvent evt) -> {
+            if (textField.focusedProperty().get() == true) {
+                parse();
             }
+            showPopup(evt);
         });
 
         // construct a gridpane: one row, two columns
@@ -229,7 +205,7 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         gridPane.getColumnConstraints().addAll(column0); // first column gets any extra width
 
         // add to self
-        this.getStyleClass().add(this.getClass().getSimpleName()); // always add self as style class, because CSS should relate to the skin not the control
+        getSkinnable().getStyleClass().add(this.getClass().getSimpleName()); // always add self as style class, because CSS should relate to the skin not the control
         getChildren().add(gridPane);
 
         // prep the picker
@@ -238,15 +214,13 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         // bind our properties to the picker's 
         Bindings.bindBidirectional(calendarPicker.localeProperty(), getSkinnable().localeProperty()); // order is important, because the value of the first field is overwritten initially with the value of the last field
         Bindings.bindBidirectional(calendarPicker.calendarProperty(), getSkinnable().calendarProperty()); // order is important, because the value of the first field is overwritten initially with the value of the last field
-        calendarPicker.calendarProperty().addListener(new ChangeListener<Calendar>() {
-            @Override
-            public void changed(ObservableValue<? extends Calendar> observable, Calendar oldValue, Calendar newValue) {
-                if (popup != null && isShowingTime() == false) {
-                    popup.hide();
-                    popup = null;
-                }
-            }
-        });
+        calendarPicker.calendarProperty().addListener(
+                (ObservableValue<? extends Calendar> observable, Calendar oldValue, Calendar newValue) -> {
+                    if (popup != null && isShowingTime() == false) {
+                        popup.hide();
+                        popup = null;
+                    }
+                });
 
         // close icon
         closeIconImage = new Image(this.getClass().getResourceAsStream(
@@ -340,7 +314,7 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
                     refreshValue();
                 }
             }
-        } catch (Throwable t) {
+        } catch (NumberFormatException t) {
             // handle the exception
             // TODO: implement a default handler (show in popup / validation icon) 
             if (getSkinnable().getParseErrorCallback() != null) {
@@ -385,11 +359,9 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
             if (isShowingTime() == true) {
                 ImageView lImageView = new ImageView(closeIconImage);
                 lImageView.setPickOnBounds(true);
-                lImageView.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override public void handle(MouseEvent evt) {
-                        popup.hide();
-                        popup = null;
-                    }
+                lImageView.setOnMouseClicked((MouseEvent evt1) -> {
+                    popup.hide();
+                    popup = null;
                 });
                 lBorderPane.rightProperty().set(lImageView);
             }
@@ -399,18 +371,9 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
         }
 
         // show it just below the textfield
-        popup.show(textField, NodeUtil.screenX(getSkinnable()), NodeUtil.screenY(getSkinnable()) + textField.getHeight());
-        if (animatingAtomicBoolean.getAndSet(true) == false) {
-            popup.getContent().get(0).opacityProperty().set(0);
-            final CachedTimelineTransition lCachedTimelineTransition = new FadeInTransition(popup.getContent().get(0));
-            lCachedTimelineTransition.onFinishedProperty().set(new EventHandler<ActionEvent>() {
-                @Override
-                public void handle(ActionEvent arg0) {
-                    animatingAtomicBoolean.set(false);
-                }
-            });
-            lCachedTimelineTransition.play();
-        }
+        log.debug("showingPopup");
+        popup.show(textField, NodeUtil.screenX(getSkinnable()),
+                   NodeUtil.screenY(getSkinnable()) + textField.getHeight());
 
         // move the focus over
         // TODO: not working
@@ -419,5 +382,4 @@ public class CalendarTextFieldCaspianSkin extends SkinBase<CalendarTextField, Ca
 
     private Popup popup = null;
 
-    private final AtomicBoolean animatingAtomicBoolean = new AtomicBoolean(false);
 }
