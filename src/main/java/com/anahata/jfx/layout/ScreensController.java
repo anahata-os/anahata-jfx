@@ -54,6 +54,15 @@ public class ScreensController extends StackPane {
             screens.put(entry.getKey(), clone);
         }
     }
+    
+    public void reload() {
+        String currentId = current.screenName;
+        getChildren().clear();
+        for (ScreenInfo si : screens.values()) {
+            si.unload();            
+        }
+        navigate(currentId);
+    }
 
     /**
      * Load a screen to manage navigation for.
@@ -234,6 +243,15 @@ public class ScreensController extends StackPane {
 
         public ScreenInfo clone(ScreensController screensController) {
             return new ScreenInfo(screensController, screenName, fxmlFile, null, null, false);
+        }
+        
+        public void unload() {
+            if (!loaded) {
+                return;
+            }
+            node = null;
+            controller = false;
+            loaded = false;
         }
 
         private void load() {
