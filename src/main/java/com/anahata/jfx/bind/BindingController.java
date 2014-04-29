@@ -2,6 +2,7 @@ package com.anahata.jfx.bind;
 
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
+import lombok.Delegate;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -10,8 +11,10 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Dependent
-public abstract class BindingController {
+public abstract class BindingController implements BindForm {
+
     @Inject
+    @Delegate(types = { BindForm.class })
     private Binder binder;
 
     private boolean binderInit = false;
