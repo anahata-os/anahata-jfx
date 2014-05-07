@@ -28,13 +28,13 @@
         <url>http://jenkins.anahata-it.com.au/job/anahata-jfx</url>
     </ciManagement>
 
-    <repositories>
+<!--    <repositories>
         <repository>
             <id>sonatype-snapshots</id>
             <name>sonatype-snapshots</name>
             <url>https://oss.sonatype.org/content/repositories/snapshots</url>
         </repository>
-    </repositories>
+    </repositories>-->
     
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -153,7 +153,7 @@
         <dependency>
             <groupId>com.caucho</groupId>
             <artifactId>hessian</artifactId>
-            <version>4.0.7</version>
+            <version>4.0.33</version>
             <scope>test</scope>
         </dependency>
 
