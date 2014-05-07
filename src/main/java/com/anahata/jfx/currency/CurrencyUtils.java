@@ -1,11 +1,6 @@
 package com.anahata.jfx.currency;
 
-import com.anahata.jfx.currency.CurrencyListViewCellFactory;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Currency;
-import java.util.List;
+import java.util.*;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 
@@ -21,10 +16,9 @@ public final class CurrencyUtils {
      * @param combo the combo
      */
     public static void prepareCombo(ComboBox combo) {
-        combo.setPrefWidth(65);
+        combo.setPrefWidth(80);
         combo.setMinWidth(Control.USE_PREF_SIZE);
         combo.setMaxWidth(Control.USE_PREF_SIZE);
-        combo.getItems().setAll(SORTED_CURRENCIES);
         combo.setButtonCell(CurrencyListViewCellFactory.MEDIUM_INSTANCE.call(null));
         combo.setCellFactory(CurrencyListViewCellFactory.LONG_INSTANCE);
     }
