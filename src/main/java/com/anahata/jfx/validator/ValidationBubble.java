@@ -95,7 +95,11 @@ public class ValidationBubble {
             group.toFront();
             // We need to take a snapshot here to force the bubble to render, otherwise groupBounds.getWidth() returns
             // 0 the first time it is shown, and is only correct the second time.
-            group.snapshot(null, null);
+            try {
+                group.snapshot(null, null);
+            } catch (Exception e) {
+                log.warn("Exceptio taking component snapshot");
+            }
             
             Bounds bounds = getNodeBoundsInPane(node, view.getPane());
             double x = bounds.getMaxX() - X_OFFSET;
