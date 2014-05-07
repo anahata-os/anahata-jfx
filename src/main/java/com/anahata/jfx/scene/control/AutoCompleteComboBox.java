@@ -10,7 +10,6 @@ import javafx.beans.DefaultProperty;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -80,13 +79,10 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     private boolean block = false;
 
     //== listeners ====================================================================================================
-    private final InvalidationListener selectedItemListener = new InvalidationListener() {
-        @Override
-        public void invalidated(Observable o) {
-            log.trace("invalidated");
-            T item = getSelectionModel().getSelectedItem();
-            updateValue(item);
-        }
+    private final InvalidationListener selectedItemListener = (Observable o) -> {
+        log.trace("invalidated");
+        T item = getSelectionModel().getSelectedItem();
+        updateValue(item);
     };
 
     //== init =========================================================================================================
@@ -109,22 +105,19 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     private void initListeners() {
-        valueProperty().addListener(new ChangeListener<T>() {
-            @Override
-            public void changed(ObservableValue<? extends T> ov, T oldValue, T newValue) {
-                log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
-
-                if (getItems() == null) {
-                    return;
-                }
-
-                SelectionModel<T> sm = getSelectionModel();
-                int index = getItems().indexOf(newValue);
-                log.trace("index= {}", index);
-
-                if (index != -1) {
-                    sm.select(index);
-                }
+        valueProperty().addListener((ObservableValue<? extends T> ov, T oldValue, T newValue) -> {
+            log.trace("valueChanged oldValue={} newValue={}", oldValue, newValue);
+            
+            if (getItems() == null) {
+                return;
+            }
+            
+            SelectionModel<T> sm = getSelectionModel();
+            int index = getItems().indexOf(newValue);
+            log.trace("index= {}", index);
+            
+            if (index != -1) {
+                sm.select(index);
             }
         });
     }
@@ -276,14 +269,11 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
             Validate.notNull(combo, "Combo cant be null.");
             this.combo = combo;
 
-            selectedIndexProperty().addListener(new InvalidationListener() {
-                @Override
-                public void invalidated(Observable o) {
-                    log.trace("selectedIndex invalidated");
-
-                    if (!block) {
-                        setSelectedItem(getModelItem(getSelectedIndex()));
-                    }
+            selectedIndexProperty().addListener((Observable o) -> {
+                log.trace("selectedIndex invalidated");
+                
+                if (!block) {
+                    setSelectedItem(getModelItem(getSelectedIndex()));
                 }
             });
         }
@@ -312,6 +302,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
     }
 
     //== data filter interface ========================================================================================
+    @FunctionalInterface
     public static interface DataFilter<T> {
         /**
          * Checks if item matches string entered into auto complete combo.
@@ -342,7 +333,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
         }
     }
 
-    //== default data filter ==========================================================================================
+    //== static methods ==========================================================================================
     /**
      * Creates new AutoCompleteComboBox with TextArea as editor.
      * @param <T> Type of combo.
