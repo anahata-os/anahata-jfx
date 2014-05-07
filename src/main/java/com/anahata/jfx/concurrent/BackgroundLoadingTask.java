@@ -82,16 +82,13 @@ public class BackgroundLoadingTask<T> {
                     backgroundLoading.loadSucceeded(super.getValue());
                 }
             }
-//            @Override
-//            protected void failed() {
-//                boolean ret = ScreenLoadingTask.this.failed(super.getException());
-//                if (ret) {
-//                    super.failed();
-//                }
-//            }
+            @Override
+            protected void failed() {
+                backgroundLoading.loadFailed(super.getException());
+            }
         };
         if (disableNodeWhileRunning) {
-            node.disableProperty().bind(task.stateProperty().isNotEqualTo(State.SUCCEEDED));
+            node.disableProperty().bind(task.stateProperty().isNotEqualTo(State.SUCCEEDED).and(task.stateProperty().isNotEqualTo(State.FAILED)));
         }
         task.launch();
     }
