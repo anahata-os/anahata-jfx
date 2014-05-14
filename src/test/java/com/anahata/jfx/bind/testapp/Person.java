@@ -1,5 +1,7 @@
 package com.anahata.jfx.bind.testapp;
 
+import java.util.List;
+import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -27,4 +29,7 @@ public class Person {
     @NotNull
     @Max(value = 90)
     private Integer age;
+    
+    @Valid
+    private List<Pet> pets;
 }

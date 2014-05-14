@@ -2,6 +2,7 @@ package com.anahata.jfx.bind.testapp;
 
 import com.anahata.util.metamodel.MetaModel;
 import com.anahata.util.metamodel.MetaModelProperty;
+import java.util.List;
 
 public class Person_mm extends MetaModel {
     public static final Person_mm INSTANCE = new Person_mm();
@@ -39,6 +40,14 @@ public class Person_mm extends MetaModel {
 
         public age() {
             super(Person.class, Integer.class, "age");
+        }
+    }
+    
+    public static class pets extends MetaModelProperty {
+        public static final Person_mm.pets INSTANCE = new Person_mm.pets();
+
+        public pets() {
+            super(Person.class, List.class, "pets");
         }
     }
 }

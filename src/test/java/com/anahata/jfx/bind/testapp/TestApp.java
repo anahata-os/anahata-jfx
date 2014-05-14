@@ -60,7 +60,9 @@ public class TestApp extends Application {
         tabPane.getSelectionModel().select(autoComboTab);
 
         Scene scene = new Scene(tabPane);
-        scene.getStylesheets().add(TestApp.class.getResource("/css/TestApp.css").toExternalForm());
+        String externalForm = TestApp.class.getResource("/css/TestApp.css").toExternalForm();
+        //System.out.println("loading css " + externalForm);
+        scene.getStylesheets().add(externalForm);
         stage.setScene(scene);
         stage.show();
     }
@@ -139,9 +141,9 @@ public class TestApp extends Application {
         return vbox;
     }
 
-    private VBox createValidationTab() {
+    private Node createValidationTab() {
         PersonController controller = Cdi.get(PersonController.class);
-        return controller.getVbox();
+        return controller.getDp();
     }
 
     private Pane createComboTab() {

@@ -11,6 +11,7 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javax.annotation.PostConstruct;
 import javax.inject.Inject;
@@ -46,8 +47,10 @@ public class PersonController {
 
     @Inject
     private Binder binder;
-
+    
     @BindView
+    private StackPane dp;
+
     private VBox vbox;
 
     private TabPane tabPane;
@@ -88,6 +91,8 @@ public class PersonController {
 
     //== other ==================================================
     private Button validate;
+    
+    private Button decorate;
 
     @BindModel
     private final ObjectProperty<Person> model = new SimpleObjectProperty<>(new Person());
@@ -179,9 +184,21 @@ public class PersonController {
                 binder.validate(true);
             }
         });
+        decorate = new Button("Decorate");
+        decorate.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent t) {
+                //MutableDecorator decorator = new MutableDecorator(new Label("decorator"), Pos.TOP_RIGHT, new Point2D(100, 0));                
+                //DecorationUtils.install(firstName, decorator);
+            }
+        });        
 
         vbox.getChildren().add(tabPane);
         vbox.getChildren().add(validate);
+        vbox.getChildren().add(decorate);
+        
+        dp = new StackPane(vbox);
+        
         binder.init(this);
     }
 }
