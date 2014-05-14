@@ -231,7 +231,7 @@ public class Binding {
             } else if (value instanceof ObservableSet) {
                 ObservableSet oset = (ObservableSet)value;
                 oset.addListener(new SetPropertyChangeListener());
-            } else if (!(nodeIsBindForm)) {
+            } else if (!nodeIsBindForm) {
                 value.addListener(new PropertyChangeListener());
 
                 if (node instanceof CalendarTextField) {
@@ -317,7 +317,7 @@ public class Binding {
         if (targetBean.getBean().getValue() == null || block) {
             return;
         }
-
+        
         if (!isInContext()) {
             blog.debug("MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
                        beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
@@ -329,7 +329,7 @@ public class Binding {
 
         blog.debug("MODEL -> UI: {}.{}={} bean identityHashCode={} value identityHashCode={}",
                    beanClass.getSimpleName(), propertyName, modelValue,
-                   System.identityHashCode(targetBean), System.identityHashCode(modelValue));
+                   System.identityHashCode(targetBean.getBean()), System.identityHashCode(modelValue));
 
         if (nodeIsBindForm) {
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
@@ -792,12 +792,15 @@ public class Binding {
             if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
-
+            
             if (newValue) {
                 log.debug("Gaining focus to field {}", node);
 
                 if (node instanceof Node) {
+                    log.debug("Requesting focus to field {}", node);
                     getBinder().getRootBinder().setFocusedField((Node)node);
+                } else {
+                    log.debug("Not requesting focus to field {}", node);
                 }
             } else {
                 boolean hasViolation = false;
