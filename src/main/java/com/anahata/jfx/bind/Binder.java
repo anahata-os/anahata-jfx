@@ -391,13 +391,21 @@ public class Binder implements BindForm {
      */
     @Override
     public void bindFromModel() {
+        bindFromModel(true);
+    }
+    /**
+     * Bind model values to the view.
+     */
+    public void bindFromModel(boolean clearMessages) {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         setValidationRequired();
         
-        for (Binding binding : bindings) {
-            binding.clearMessages();
+        if (clearMessages) {
+            for (Binding binding : bindings) {
+                binding.clearMessages();
+            }
         }
-
+        
         globalValid.set(true);
         invalidProperties.clear();
         

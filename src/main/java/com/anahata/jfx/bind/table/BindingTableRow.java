@@ -434,7 +434,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
         if (hasValue.get()) {
             modelProperty().setValue(item);
-            getBinder().bindFromModel();
+            getBinder().bindFromModel(false);
         } else {
             modelProperty().setValue(null);
         }
@@ -486,4 +486,13 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         Class bindType = propertyTypes.get(id);
         return target != null && bindType != null ? bindType.isAssignableFrom(target.getClass()) : false;
     }
+
+    @Override
+    public void updateIndex(int i) {
+        log.debug("Got update index " + i + " " + super.getIndex());
+        //if (i != super.getIndex()) {
+            super.updateIndex(i); //To change body of generated methods, choose Tools | Templates.
+        //}
+    }
+    
 }
