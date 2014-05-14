@@ -5,8 +5,8 @@ import com.anahata.jfx.message.JfxMessage.Severity;
 import com.anahata.jfx.message.JfxMessageClearContext;
 import com.anahata.jfx.message.JfxMessageContext;
 import com.anahata.jfx.message.JfxMessages;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 import javafx.scene.Node;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Observes;
@@ -24,7 +24,7 @@ class DynamicValidationMarker {
 
     private static final String STYLE_ERROR = "-fx-border-color: red; -fx-border-radius: 2;";
     
-    private Map<Node, ValidationBubble> bubbles = new HashMap<>();
+    private Map<Node, ValidationBubble> bubbles = new WeakHashMap<>();
     
     /**
      * Markup fields with validation messages.
@@ -67,6 +67,9 @@ class DynamicValidationMarker {
     }
     
     void processClearAllMessagesEvent(@Observes JfxMessages messages) {
+        
+        System.out.println("clear all messages");
+        
         for (Node node : bubbles.keySet()) {
             ValidationBubble bubble = bubbles.get(node);
             bubble.hide();
