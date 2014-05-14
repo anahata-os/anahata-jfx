@@ -153,3 +153,172 @@ public class ValidationBubble {
         return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
     }
 }
+//package com.anahata.jfx.validator;
+//
+//import com.anahata.jfx.bind.View;
+//import javafx.geometry.BoundingBox;
+//import javafx.geometry.Bounds;
+//import javafx.geometry.Pos;
+//import javafx.scene.*;
+//import javafx.scene.control.Control;
+//import javafx.scene.control.Label;
+//import javafx.scene.control.LabelBuilder;
+//import javafx.scene.layout.Pane;
+//import javafx.scene.layout.StackPane;
+//import lombok.extern.slf4j.Slf4j;
+//import org.apache.commons.lang3.Validate;
+//import org.apache.commons.lang3.exception.ExceptionUtils;
+//
+///**
+// * A validation bubble that displays an error message near a JavaFX field.
+// *
+// * @author Robert Nagajek <robert@anahata-it.com.au>
+// */
+//@Slf4j
+//public class ValidationBubble {
+//    /**
+//     * Distance of offset from the right of a control.
+//     */
+//    private static final double X_OFFSET = 20;
+//
+//    private static final double HEIGHT = 20;
+//
+//    private static final double Y_OFFSET = HEIGHT / 2;
+//
+//    private Group group;
+//
+//    //private VBox vbox;
+//
+//    private Label message;
+//
+//    private boolean inParent = false;
+//
+//    private View view = null;
+//
+//    private Node node = null;
+//
+//    public ValidationBubble() {
+//        message = LabelBuilder.create()
+//                .styleClass("validationBubbleMessage")
+//                .prefWidth(Control.USE_COMPUTED_SIZE)
+//                .minWidth(Control.USE_PREF_SIZE)
+//                .maxWidth(Control.USE_PREF_SIZE)
+//                .prefHeight(Control.USE_COMPUTED_SIZE)
+//                .minHeight(HEIGHT)
+//                .maxHeight(HEIGHT)
+//                .build();
+//        message.getStyleClass().add("validationBubble");
+//        message.setMouseTransparent(true);
+////
+////        vbox = VBoxBuilder.create()
+////                .styleClass("validationBubble")
+////                .minWidth(Control.USE_COMPUTED_SIZE)
+////                .maxWidth(Control.USE_COMPUTED_SIZE)
+////                .prefWidth(Control.USE_COMPUTED_SIZE)
+////                .prefHeight(Control.USE_COMPUTED_SIZE)
+////                .children(message)
+////                .build();
+////        
+////        vbox.setMouseTransparent(true);
+//        
+//    }
+//
+//    /**
+//     * Show relative to a control.
+//     *
+//     * @param view The view. Required.
+//     * @param node The control. Required.
+//     * @param text The text.
+//     */
+//    public void show(View view, final Node node, final String text) {
+//        Validate.notNull(view);
+//        Validate.notNull(node);        
+//        
+//        //vbox.setStyle("-fx-border-color:green");
+//        message.setStyle("-fx-border-color:red");
+//        
+//        message.setText(text);
+//        
+////        vbox.maxWidthProperty().bind(message.widthProperty());
+////        vbox.maxHeightProperty().bind(message.maxHeightProperty());
+//        
+//        
+//        Node decorator = message;
+//        StackPane stackPane = getStackPane(view.getPane());
+//        
+//        if (!stackPane.getChildren().contains(decorator)) {
+//            stackPane.getChildren().add(decorator);            
+//        }
+//        
+//        this.node = node;
+//        Bounds bounds = getNodeBoundsInPane(node, stackPane);
+//        
+//        double x = bounds.getMaxX() - X_OFFSET;
+//        double y = bounds.getMinY() - Y_OFFSET;
+//        
+//        System.out.println(node + " x= " + x);
+//        System.out.println(node + " y= " + y);
+//        
+//        decorator.setTranslateX(x);
+//        decorator.setTranslateY(y);
+//        decorator.visibleProperty().bind(view.getPane().visibleProperty());
+//        
+//
+//    }
+//    
+//    private StackPane getStackPane(Node node) {
+//        Scene scene = node.getScene();
+//        Parent currentRoot = scene.getRoot();
+//        StackPane dp;
+//        if (currentRoot instanceof StackPane) {
+//            log.debug("Decoration pane already injected");
+//            dp = (StackPane)currentRoot;
+//        } else {
+//            log.debug("Injecting decoration pane");
+//            dp = new StackPane();
+//            dp.setAlignment(Pos.TOP_LEFT);
+//            dp.getProperties().putAll(currentRoot.getProperties());
+//            scene.setRoot(dp);
+//            dp.getChildren().add(currentRoot);
+//        }
+//        return dp;
+//    }
+//
+//    public void hide() {
+//        
+//        System.out.println("hiding...." + Thread.currentThread());
+//        String s = ExceptionUtils.getStackTrace(new Exception());
+//        log.debug(s);
+//        message.visibleProperty().unbind();
+//        message.setVisible(false);
+//        //DecorationUtils.uninstall(node, graphicDecoration);
+//        //graphicDecoration.removeDecoration(node);
+//    }
+//
+//    private Bounds getNodeBoundsInPane(Node node, Pane pane) {
+//        Pane currPane = (node instanceof Pane ? (Pane)node : null);
+//        Bounds nodeBounds = node.getBoundsInParent();
+//        double x = nodeBounds.getMinX();
+//        double y = nodeBounds.getMinY();
+//
+//        while (node.getParent() != null) {
+//            node = node.getParent();
+//
+//            if (node instanceof Pane) {
+//                currPane = (Pane)node;
+//            }
+//
+//            if (currPane != null && currPane.equals(pane)) {
+//                break;
+//            }
+//
+//            Bounds bounds = node.getBoundsInParent();
+//            x += bounds.getMinX();
+//            y += bounds.getMinY();
+//        }
+//
+//        Validate.validState(currPane != null, "Pane not found for node %s", node);
+//
+//        return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
+//    }
+//}
