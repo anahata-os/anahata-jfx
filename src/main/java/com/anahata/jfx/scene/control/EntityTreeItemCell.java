@@ -24,7 +24,7 @@ public class EntityTreeItemCell extends TreeCell<String> {
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
 
-        if (!empty) {
+        if (!empty && item != null) {
             AbstractEntityTreeItem treeItem = (AbstractEntityTreeItem)super.getTreeItem();
             super.setGraphic(treeItem.makeGraphic());
             super.setText(treeItem.getDisplayName());
@@ -34,6 +34,9 @@ public class EntityTreeItemCell extends TreeCell<String> {
             } else {
                 getStyleClass().add(INACTIVE_STYLE_CLASS);
             }
+        }else{
+            setGraphic(null);
+            setText(null);
         }
     }
 }
