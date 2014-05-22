@@ -468,6 +468,8 @@ public class Binding {
             clearMessages();
             return;
         }
+        
+        vlog.debug("{}.{} Validating", beanClass.getSimpleName(), propertyName);
 
         // Look for class level, field specific validators, which have access to the entire object to validate
         // across other fields. The validators must generate a property path that matches the property name. If
