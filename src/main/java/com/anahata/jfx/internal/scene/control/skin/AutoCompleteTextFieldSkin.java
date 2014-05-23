@@ -235,10 +235,21 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
 //            });
 
             Point2D fieldPosition = textField.localToScene(0, 0);
+
+//            Screen sc = Screen.getPrimary();
+//            Rectangle2D rec = sc.getVisualBounds();
+            double anchorY = window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight();
+//            log.debug("Pos Y:"+ anchorY+" ListView Height:"+listView.getPrefHeight() +" Rect H:"+ window.getHeight()+" Cond:"+(anchorY+listView.getPrefHeight() > rec.getHeight()));  
+
+            if (anchorY + listView.getPrefHeight() > window.getHeight()) {
+                anchorY = anchorY - listView.getPrefHeight() - (textField.getHeight());
+
+            }
+//            log.debug("Pos Y Change:"+anchorY);
             popup.show(
                     window,
                     window.getX() + fieldPosition.getX() + scene.getX(),
-                    window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
+                    anchorY);
         }
     }
 
