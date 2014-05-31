@@ -1,8 +1,8 @@
 package com.anahata.jfx.map;
 
 import com.anahata.jfx.JfxUtils;
-import com.anahata.jfx.map.event.LocalityOverlayListener;
 import com.anahata.jfx.map.event.MarkerListener;
+import com.anahata.jfx.map.event.UBDPageOverlayListener;
 import com.google.code.geocoder.model.LatLng;
 import com.google.code.geocoder.model.LatLngBounds;
 import java.awt.Desktop;
@@ -101,7 +101,7 @@ final public class WebMap extends BorderPane {
      */
     @Getter
     @Setter
-    private LocalityOverlayListener localityOverlayListener;
+    private UBDPageOverlayListener ubdPageOverlayListener;
 
     /**
      * The toolbar, inititally disabled, enabled once the javascript code is initialsed.
@@ -661,7 +661,7 @@ final public class WebMap extends BorderPane {
 
         public void markerClicked(Object id);
 
-        public void localityClicked(Object id);
+        public void ubdPageClicked(Object id);
     }
 
     /**
@@ -685,9 +685,9 @@ final public class WebMap extends BorderPane {
         }
 
         @Override
-        public void localityClicked(Object id) {
-            if (localityOverlayListener != null) {
-                localityOverlayListener.localityClicked(id);
+        public void ubdPageClicked(Object id) {
+            if (ubdPageOverlayListener != null) {
+                ubdPageOverlayListener.ubdPageClicked(id);
             } else {
                 log.debug("Locality {} clicked but no listener set", id);
             }
