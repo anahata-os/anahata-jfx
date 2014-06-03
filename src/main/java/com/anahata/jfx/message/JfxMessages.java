@@ -124,6 +124,11 @@ public class JfxMessages {
         clearAllMessagesEvent.fire(this);
     }
     
+    public void clearAndAddMessage(View view, Node node, JfxMessage message) {
+        clearMessages();
+        addMessage(view, node, message);
+    }
+    
     public void clearIdMessages() {
         for (Entry<Node, List<JfxMessageContext>> entry : idMessages.entrySet()) {
             if (!entry.getValue().isEmpty()) {
