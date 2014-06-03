@@ -264,7 +264,7 @@
             <version>1.3.0-SNAPSHOT</version>
         </dependency>
         
-<!--        <dependency>
+        <!--        <dependency>
             <groupId>com.jidesoft</groupId>
             <artifactId>jidefx-decoration</artifactId>
             <version>0.9.1</version>
