@@ -233,6 +233,7 @@ public class ScreensController extends StackPane {
         @SuppressWarnings("unchecked")
         public <T> T getController() {
             load();
+            log.debug("controller is= {}", controller);
             return (T)controller;
         }
 
@@ -258,7 +259,7 @@ public class ScreensController extends StackPane {
             if (loaded) {
                 return;
             }
-
+            
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
             ControlledScreen cs = loader.getController();

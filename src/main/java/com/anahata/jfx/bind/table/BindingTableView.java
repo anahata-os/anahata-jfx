@@ -9,13 +9,11 @@ import java.util.*;
 import javafx.beans.InvalidationListener;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
+import javafx.scene.control.*;
 import javafx.scene.control.TableColumn.CellDataFeatures;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
 import javafx.util.Callback;
 import lombok.Getter;
 import lombok.Setter;
@@ -132,12 +130,29 @@ public class BindingTableView implements BindForm {
                                         super.updateItem(item, empty);
                                         final TableRow row = super.getTableRow();
                                         Node graphic = null;
-
+                                        log.debug("item= {}", item);
+                                        
                                         if (row != null && row.getItem() != null) {
                                             BindingTableRow bindingTableRow = (BindingTableRow)row;
                                             graphic = (Node)bindingTableRow.getTarget(column.getId());
+                                            log.debug("graphic= {}", graphic);
                                             String styleClass = bindingTableRow.getStyleClass(column.getId());
+                                            if(graphic instanceof TextInputControl) {
+                                                
+                                                TextInputControl tic = (TextInputControl)graphic;
+                                                tic.focusedProperty().addListener(new ChangeListener<Boolean>() {
 
+                                                    @Override
+                                                    public void changed(
+                                                            ObservableValue<? extends Boolean> observable,
+                                                            Boolean oldValue, Boolean newValue) {
+                                                        log.debug("tic focused= {}", newValue);
+                                                        if(newValue) {
+                                                            log.debug("tic cp= {}", tic.getCaretPosition());
+                                                        }
+                                                    }
+                                                });
+                                            }
                                             if (styleClass != null) {
                                                 getStyleClass().add(styleClass);
                                             }
