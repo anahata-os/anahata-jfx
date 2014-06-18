@@ -429,12 +429,16 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     //== protected methods ============================================================================================
     @Override
     protected final void updateItem(T item, boolean empty) {
+        boolean changed = item != super.getItem();
         super.updateItem(item, empty);
         hasValue.set(item != null && !empty);
 
         if (hasValue.get()) {
-            modelProperty().setValue(item);
-            //getBinder().bindFromModel(false);
+            modelProperty().setValue(item);        
+            if (changed) {
+                System.out.println("item was " + getItem() +" item is " + item);
+                getBinder().bindFromModel(false);
+            }
         } else {
             modelProperty().setValue(null);
         }
