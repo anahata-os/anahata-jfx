@@ -126,15 +126,15 @@ public class TestApp extends Application {
         readOnly.selectedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, Boolean t, Boolean t1) {
-                if (t1) {
-                    button.setDisable(true);
-                    textField.setDisable(true);
-                    comboBox.setDisable(true);
-                } else {
-                    button.setDisable(false);
-                    textField.setDisable(false);
-                    comboBox.setDisable(false);
-                }
+//                if (t1) {
+//                    button.setDisable(true);
+//                    textField.setDisable(true);
+//                    comboBox.setDisable(true);
+//                } else {
+//                    button.setDisable(false);
+//                    textField.setDisable(false);
+//                    comboBox.setDisable(false);
+//                }
             }
         });
 
