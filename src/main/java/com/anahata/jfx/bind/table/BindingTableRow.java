@@ -347,19 +347,14 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public final Object getModelValue(String columnId) {
         try {
             final Bind bind = columnIds.get(columnId);
-            System.out.println("Binding = " + bind);
+
             if (bind == null) {
                 return null;
             }
 
             Object target = binder.getTargetBean(bind.id());
-            System.out.println("target = " + target);
-            System.out.println("bind.id= " + bind.id());
             Object value = isInContext(columnId, target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
                     columnId)) : null;
-            System.out.println("value= " + value);
-            System.out.println("isInContext(bind.id(), target) = " + isInContext(columnId, target));
-            
 
             if (value != null) {
                 Converter converter;
@@ -440,8 +435,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
         if (hasValue.get()) {
             modelProperty().setValue(item);        
-            if (changed) {
-                System.out.println("item was " + getItem() +" item is " + item);
+            if (changed) {                
                 getBinder().bindFromModel(false);
             }
         } else {
