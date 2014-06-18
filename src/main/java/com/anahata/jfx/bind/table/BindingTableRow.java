@@ -434,7 +434,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
         if (hasValue.get()) {
             modelProperty().setValue(item);
-            getBinder().bindFromModel(false);
+            //getBinder().bindFromModel(false);
         } else {
             modelProperty().setValue(null);
         }
