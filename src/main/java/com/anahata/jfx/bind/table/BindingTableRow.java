@@ -347,14 +347,19 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     public final Object getModelValue(String columnId) {
         try {
             final Bind bind = columnIds.get(columnId);
-
+            System.out.println("Binding = " + bind);
             if (bind == null) {
                 return null;
             }
 
             Object target = binder.getTargetBean(bind.id());
-            Object value = isInContext(bind.id(), target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
+            System.out.println("target = " + target);
+            System.out.println("bind.id= " + bind.id());
+            Object value = isInContext(columnId, target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
                     columnId)) : null;
+            System.out.println("value= " + value);
+            System.out.println("isInContext(bind.id(), target) = " + isInContext(columnId, target));
+            
 
             if (value != null) {
                 Converter converter;
@@ -486,8 +491,12 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
 
     //== private methods ==============================================================================================
     @SuppressWarnings("unchecked")
-    private boolean isInContext(String id, Object target) {
-        Class bindType = propertyTypes.get(id);
-        return target != null && bindType != null ? bindType.isAssignableFrom(target.getClass()) : false;
+    private boolean isInContext(String columId, Object target) {
+        final Bind bind = columnIds.get(columId);
+        Class<? extends MetaModelProperty>[] path = bind.property();
+        Class<? extends MetaModelProperty> metamodelClass = path[0];
+        MetaModelProperty instance = ReflectionUtils.getInstance(metamodelClass);
+        Class declaringClass = instance.getDeclaringClass();
+        return target != null ? declaringClass.isAssignableFrom(target.getClass()) : false;
     }
 }
