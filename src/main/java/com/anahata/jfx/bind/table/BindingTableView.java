@@ -9,7 +9,6 @@ import java.util.*;
 import javafx.beans.InvalidationListener;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -137,22 +136,6 @@ public class BindingTableView implements BindForm {
                                             graphic = (Node)bindingTableRow.getTarget(column.getId());
                                             log.debug("graphic= {}", graphic);
                                             String styleClass = bindingTableRow.getStyleClass(column.getId());
-                                            if(graphic instanceof TextInputControl) {
-                                                
-                                                TextInputControl tic = (TextInputControl)graphic;
-                                                tic.focusedProperty().addListener(new ChangeListener<Boolean>() {
-
-                                                    @Override
-                                                    public void changed(
-                                                            ObservableValue<? extends Boolean> observable,
-                                                            Boolean oldValue, Boolean newValue) {
-                                                        log.debug("tic focused= {}", newValue);
-                                                        if(newValue) {
-                                                            log.debug("tic cp= {}", tic.getCaretPosition());
-                                                        }
-                                                    }
-                                                });
-                                            }
                                             if (styleClass != null) {
                                                 getStyleClass().add(styleClass);
                                             }
