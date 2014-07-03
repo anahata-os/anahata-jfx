@@ -10,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import jfxtras.labs.scene.control.BigDecimalField;
 import jfxtras.labs.scene.control.BigDecimalLabel;
+import jfxtras.scene.control.CalendarTimeTextField;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -37,6 +38,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
 //        DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
+        DEFAULT_MODELS.put(CalendarTimeTextField.class, CalendarTimeTextFieldNodeModel.class);
         DEFAULT_MODELS.put(DatePicker.class, DatePickerNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(ListView.class, ListViewNodeModel.class);
