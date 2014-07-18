@@ -89,7 +89,9 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     public void select() {
         Skin skin = combo.getSkin();
-        
+        log.debug("select skin= {}", skin);
+        log.debug("skin instance of ACCBS= {}", (skin instanceof AutoCompleteComboBoxSkin));
+        log.debug("skin assignable of ACCBS= {}", (skin.getClass().isAssignableFrom(AutoCompleteComboBoxSkin.class)));
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
@@ -101,10 +103,13 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
             
             @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
+            log.trace("selecting item= {}", item);
             combo.getSelectionModel().select(item);
-            hide();
+            
             combo.requestFocus();
+//            hide();
         }
+        hide();
     }
 
     public void selectPrevious() {
