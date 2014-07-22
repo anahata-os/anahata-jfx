@@ -26,7 +26,7 @@ public class ValidationBubble {
     /**
      * Distance of offset from the right of a control.
      */
-    private static final double X_OFFSET = 20;
+    private static final double X_OFFSET = 10;
 
     private static final double HEIGHT = 20;
     
