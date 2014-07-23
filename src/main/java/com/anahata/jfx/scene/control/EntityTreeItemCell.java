@@ -30,9 +30,9 @@ public class EntityTreeItemCell extends TreeCell<String> {
             super.setText(treeItem.getDisplayName());
 
             if (treeItem.isActive()) {
-                getStyleClass().remove(INACTIVE_STYLE_CLASS);
+                //getStyleClass().remove(INACTIVE_STYLE_CLASS);
             } else {
-                getStyleClass().add(INACTIVE_STYLE_CLASS);
+                //getStyleClass().add(INACTIVE_STYLE_CLASS);
             }
         }else{
             setGraphic(null);

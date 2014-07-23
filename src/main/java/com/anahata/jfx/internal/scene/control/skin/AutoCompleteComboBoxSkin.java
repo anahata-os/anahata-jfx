@@ -302,6 +302,8 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                         super.updateItem(item, empty);
                         if (item != null && !empty) {
                             setText(item.toString());
+                        } else {
+                            setText(null);
                         }
                     }
                 };
