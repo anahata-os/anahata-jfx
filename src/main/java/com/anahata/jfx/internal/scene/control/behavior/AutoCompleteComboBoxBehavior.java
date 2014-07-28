@@ -47,39 +47,36 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     }
 
     //== attributes ===================================================================================================
-    
     final AutoCompleteComboBox<T> combo;
 
     //== init =========================================================================================================
-    
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
         super(combo, AUTO_COMBO_BINDINGS);
         this.combo = combo;
     }
 
     //== actions ======================================================================================================
-    
     public void selectAndTraverse() {
         // select
         Skin skin = combo.getSkin();
-        
+
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
-            
+
             if (selectionModel == null) {
                 return;
             }
-            
+
             @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
-            
+
             if (item != null) {
                 combo.getSelectionModel().select(item);
-            } 
+            }
         }
-        
+
         // hide and traverse focus
         if (combo.isShowing()) {
             hide();
@@ -89,79 +86,79 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
 
     public void select() {
         Skin skin = combo.getSkin();
-        
+        log.debug("select skin= {}", skin);
+        log.debug("skin instance of ACCBS= {}", (skin instanceof AutoCompleteComboBoxSkin));
+        log.debug("skin assignable of ACCBS= {}", (skin.getClass().isAssignableFrom(AutoCompleteComboBoxSkin.class)));
         if (skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
-            
+
             if (selectionModel == null) {
                 return;
             }
             
-            @SuppressWarnings("unchecked")
             T item = (T)selectionModel.getSelectedItem();
+            log.trace("selecting item= {}", item);
             combo.getSelectionModel().select(item);
-            hide();
             combo.requestFocus();
         }
     }
 
     public void selectPrevious() {
         Skin skin = combo.getSkin();
-        
+
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
-            
+
             if (selectionModel == null) {
                 return;
             }
-            
+
             selectionModel.selectPrevious();
         }
     }
 
     public void selectNext() {
         Skin skin = combo.getSkin();
-        
+
         if (combo.isShowing() && skin instanceof AutoCompleteComboBoxSkin) {
             AutoCompleteComboBoxSkin comboSkin = (AutoCompleteComboBoxSkin)skin;
             SelectionModel selectionModel = comboSkin.getListView().getSelectionModel();
             log.trace("selectionModel={}", selectionModel);
-            
+
             if (selectionModel == null) {
                 return;
             }
-            
+
             selectionModel.selectNext();
         }
     }
-    
-    //== protected methods ============================================================================================      
 
+    //== protected methods ============================================================================================      
     @Override
     protected void callAction(String actionName) {
         log.trace("calling action={}", actionName);
-        
+
         switch (actionName) {
             case SELECT_PREVIOUS_ACTION:
                 selectPrevious();
                 break;
-                
+
             case SELECT_NEXT_ACTION:
                 selectNext();
                 break;
-                
+
             case SELECT_ACTION:
                 select();
                 break;
-                
+
             case SELECT_AND_TRAVERSE_ACTION:
                 selectAndTraverse();
                 break;
-                
+
             default:
                 super.callAction(actionName);
                 break;
