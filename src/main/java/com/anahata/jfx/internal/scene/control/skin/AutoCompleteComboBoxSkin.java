@@ -127,7 +127,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.trace("newFocus={}", newFocus);
                 wasComboFocused = true;
                 if (textInputControl instanceof FakeFocusTextField) {
-                    ((FakeFocusTextField)textInputControl).setFakeFocus(newFocus);
+//                    ((FakeFocusTextField)textInputControl).setFakeFocus(newFocus);
                 }
                 textInputControl.home();
             }
