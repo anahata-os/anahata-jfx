@@ -125,11 +125,12 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, Boolean oldFocus, Boolean newFocus) {
                 log.trace("newFocus={}", newFocus);
+                log.trace("showing= {}", combo.isShowing());
                 wasComboFocused = true;
                 if (textInputControl instanceof FakeFocusTextField) {
 //                    ((FakeFocusTextField)textInputControl).setFakeFocus(newFocus);
                 }
-                textInputControl.home();
+//                textInputControl.home();
             }
         });
 
@@ -140,7 +141,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.debug("combo.isShowing= {}", combo.isShowing());
                 if (combo.isShowing()) {
                     // when showing request focus on listView so that arrows up/down work
-                    listView.requestFocus();                    
+//                    listView.requestFocus();                    
                 } 
             }
         });
@@ -198,7 +199,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         // fix for initial value is not shown
         // show/hide so listview is updated try to find better way then this
         combo.show();
-        combo.hide();
+        combo.hide();        
 
         T item = combo.getValue();
         int index = listView.getItems().indexOf(item);
