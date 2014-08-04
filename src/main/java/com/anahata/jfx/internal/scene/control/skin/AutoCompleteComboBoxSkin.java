@@ -119,6 +119,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         registerChangeListener(combo.visibleRowCountProperty(), VISIBLE_ROW_COUNT_PROP_NAME);
         registerChangeListener(combo.cellFactoryProperty(), CELL_FACTORY_PROP_NAME);
         registerChangeListener(combo.valueProperty(), VALUE_PROP_NAME);
+        registerChangeListener(combo.editorProperty(), EDITOR_PROP_NAME);
 
         // focus listener
         combo.focusedProperty().addListener(new ChangeListener<Boolean>() {
@@ -141,7 +142,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.debug("combo.isShowing= {}", combo.isShowing());
                 if (combo.isShowing()) {
                     // when showing request focus on listView so that arrows up/down work
-//                    listView.requestFocus();                    
+                    listView.requestFocus();                    
                 } 
             }
         });
@@ -265,7 +266,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         log.trace("selected={}", item);
         if (item != null) {
             settingText = true;
-            updateItems();
+//            updateItems();
             String cellText = getListCellText(listView, item);
             log.trace("cellText={}", cellText);
             textInputControl.setText(cellText);
@@ -277,13 +278,16 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             textInputControl.setText("");
             settingText = false;
         }
+        log.trace("value= {}", combo.getValue());
     }
 
     private Callback<ListView<T>, ListCell<T>> getDefaultCellFactory() {
         return new Callback<ListView<T>, ListCell<T>>() {
             @Override
             public ListCell<T> call(ListView<T> p) {
+                
                 return new ListCell<T>() {
+                    
                     @Override
                     protected void updateItem(T item, boolean empty) {
                         super.updateItem(item, empty);
@@ -455,6 +459,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
             case VALUE_PROP_NAME:
                 updateValue();
                 break;
+            case EDITOR_PROP_NAME: 
+                textInputControl = createTextInputControl();
+                break;
         }
     }
 
@@ -496,8 +503,9 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         listView.setItems(null);
         listView.setItems(listViewItems);
 //        filteredItems.setAll(combo.getItems());
-//        listView.requestLayout();
-        getSkinnable().requestLayout();
+//        listView.requestLayout();        
+        getSkinnable().requestLayout();       
+//        updateDisplayValue();
         refreshListView(listView);
     }
 
@@ -566,7 +574,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         Validate.notNull(item);
         int index = listView.getItems().indexOf(item);
         String text = "";
-
+        
         if (index != -1) {
             text = getListCellText(listView, index);
         }
@@ -620,7 +628,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
                 log.warn("Encountered error", e);
             }
         }
-        log.trace("getListCell cell={}", cell);
+        log.trace("getListCell cell={} textInCell= {}", cell, cell.getText());
         return cell;
     }
 
@@ -630,9 +638,10 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
      * @param <T>      type of listView
      * @param listView listView that needs refreshing.
      */
-    private static <T> void refreshListView(ListView<T> listView) {
+    private static <T> void refreshListView(ListView<T> listView) {        
         Validate.notNull(listView);
         log.trace("refreshing listView={}", listView);
+        log.trace("refreshing listView itemCount={}", listView.getItems().size());
         if (listView.getSkin() instanceof VirtualContainerBase) {
             try {
                 VirtualContainerBase<?, ?, ?> skin = (VirtualContainerBase<?, ?, ?>)listView.getSkin();

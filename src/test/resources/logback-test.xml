@@ -10,6 +10,7 @@
     <logger name="org.apache.commons" level="INFO" />
     <logger name="org.jboss.weld" level="INFO" />
     <logger name="org.hibernate.validator" level="INFO" />
+    <logger name="com.anahata.jfx.internal.scene.control" level="TRACE" />
     
     <root level="TRACE">
         <appender-ref ref="STDOUT" />
