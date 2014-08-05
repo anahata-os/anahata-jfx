@@ -264,6 +264,7 @@ public class AutoCompleteComboBoxSkin<T> extends ComboBoxPopupControl<T> {
         log.trace("updateValue");
         T item = combo.getValue();
         log.trace("selected={}", item);
+        updateDisplayValue(); // update display so cells get refreshed
         if (item != null) {
             settingText = true;
 //            updateItems();
