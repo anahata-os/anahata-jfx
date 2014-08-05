@@ -141,6 +141,9 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
                                 setGraphic(gdf.getListViewGraphic(item));
                                 setPrefHeight(gdf.getCellHeight());
                             }
+                        } else {
+                            setGraphic(null);
+                            setText(null);
                         }
                     }
                 };
