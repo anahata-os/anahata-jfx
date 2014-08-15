@@ -30,7 +30,7 @@ public class ValidationBubble {
 
     private static final double HEIGHT = 20;
     
-    private static final double Y_OFFSET = HEIGHT / 2;
+    private static final double Y_OFFSET = HEIGHT / 2 + 10; // add 10 cuz unable to clic on combos
     
     private Group group;
 

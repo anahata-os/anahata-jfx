@@ -41,9 +41,9 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.DOWN, KeyEvent.KEY_PRESSED, SELECT_NEXT_ACTION));
         // select keys
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.ENTER, KeyEvent.KEY_RELEASED, SELECT_ACTION));
-        AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.SPACE, KeyEvent.KEY_RELEASED, SELECT_ACTION));
+//        AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.SPACE, KeyEvent.KEY_RELEASED, SELECT_ACTION));
         AUTO_COMBO_BINDINGS.add(new KeyBinding(KeyCode.TAB, KeyEvent.KEY_RELEASED, SELECT_AND_TRAVERSE_ACTION));
-        AUTO_COMBO_BINDINGS.addAll(COMBO_BOX_BASE_BINDINGS);
+//        AUTO_COMBO_BINDINGS.addAll(COMBO_BOX_BASE_BINDINGS);
     }
 
     //== attributes ===================================================================================================
@@ -52,6 +52,7 @@ public class AutoCompleteComboBoxBehavior<T> extends ComboBoxBaseBehavior<T> {
     //== init =========================================================================================================
     public AutoCompleteComboBoxBehavior(AutoCompleteComboBox<T> combo) {
         super(combo, AUTO_COMBO_BINDINGS);
+        
         this.combo = combo;
     }
 
