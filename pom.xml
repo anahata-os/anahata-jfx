@@ -59,38 +59,11 @@
     <dependencies>
         
         <!-- Unit tests -->
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-api-mockito</artifactId>
-            <version>1.5.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-module-junit4</artifactId>
-            <version>1.5.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-module-junit4-rule-agent</artifactId>
-            <version>1.5.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.11</version>
-            <scope>test</scope>
-        </dependency>
-
+        
         <dependency>
             <groupId>com.anahata</groupId>
             <artifactId>anahata-test</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <version>1.5.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
 
@@ -100,7 +73,7 @@
         <dependency>
             <groupId>com.anahata</groupId>
             <artifactId>anahata-util</artifactId>
-            <version>${anahata-util.version}</version>
+            <version>${anahata-util.version}</version>            
         </dependency>
         
         <!-- jfxtras etc.. -->
