@@ -23,15 +23,16 @@ import org.apache.commons.lang3.Validate;
  */
 @Slf4j
 public class ValidationBubble {
+
     /**
      * Distance of offset from the right of a control.
      */
     private static final double X_OFFSET = 10;
 
     private static final double HEIGHT = 20;
-    
+
     private static final double Y_OFFSET = HEIGHT / 2 + 10; // add 10 cuz unable to clic on combos
-    
+
     private Group group;
 
     private VBox vbox;
@@ -39,9 +40,9 @@ public class ValidationBubble {
     private Label message;
 
     private boolean inParent = false;
-    
+
     private View view = null;
-    
+
     public ValidationBubble() {
         message = LabelBuilder.create()
                 .styleClass("validationBubbleMessage")
@@ -77,21 +78,22 @@ public class ValidationBubble {
     public void show(View view, final Node node, final String text) {
         Validate.notNull(view);
         Validate.notNull(node);
-        
+
         log.debug("show: current={} new={}", message.getText(), text);
-        
+
         if (!StringUtils.equals(text, message.getText())) {
             hide();
         }
-        
+
         if (!inParent) {
             inParent = true;
             this.view = view;
             log.debug("show: Adding group {} node {} to pane {}", System.identityHashCode(group),
-                    System.identityHashCode(node), view.getPane());
+                      System.identityHashCode(node), view.getPane());
             message.setText(text);
             group.relocate(0, 0);
             view.getPane().getChildren().add(group);
+            group.setMouseTransparent(true);
             group.toFront();
             // We need to take a snapshot here to force the bubble to render, otherwise groupBounds.getWidth() returns
             // 0 the first time it is shown, and is only correct the second time.
@@ -100,20 +102,24 @@ public class ValidationBubble {
             } catch (Exception e) {
                 log.warn("Exceptio taking component snapshot");
             }
-            
+
             Bounds bounds = getNodeBoundsInPane(node, view.getPane());
             double x = bounds.getMaxX() - X_OFFSET;
             double y = bounds.getMinY() - Y_OFFSET;
             Bounds viewBounds = view.getPane().getBoundsInLocal();
             Bounds groupBounds = group.getBoundsInLocal();
 
+            // if it is to the right move to left
             if (x + groupBounds.getWidth() > viewBounds.getWidth()) {
-                x = viewBounds.getWidth() - groupBounds.getWidth();
+                x = bounds.getMinX() - groupBounds.getWidth();
+                if (x < 0) {
+                    x = viewBounds.getWidth() - groupBounds.getWidth();
+                }
             }
-            
+
             log.debug("show: x={} y={} view width={} height={} group x={} y={} width={} height={}",
-                    x, y, viewBounds.getWidth(), viewBounds.getHeight(),
-                    groupBounds.getMinX(), groupBounds.getMinY(), groupBounds.getWidth(), groupBounds.getHeight());
+                      x, y, viewBounds.getWidth(), viewBounds.getHeight(),
+                      groupBounds.getMinX(), groupBounds.getMinY(), groupBounds.getWidth(), groupBounds.getHeight());
             group.relocate(x, y);
         }
     }
@@ -125,31 +131,31 @@ public class ValidationBubble {
             inParent = false;
         }
     }
-    
+
     private Bounds getNodeBoundsInPane(Node node, Pane pane) {
         Pane currPane = (node instanceof Pane ? (Pane)node : null);
         Bounds nodeBounds = node.getBoundsInParent();
         double x = nodeBounds.getMinX();
         double y = nodeBounds.getMinY();
-        
+
         while (node.getParent() != null) {
             node = node.getParent();
-            
+
             if (node instanceof Pane) {
                 currPane = (Pane)node;
             }
-            
+
             if (currPane != null && currPane.equals(pane)) {
                 break;
             }
-            
+
             Bounds bounds = node.getBoundsInParent();
             x += bounds.getMinX();
             y += bounds.getMinY();
         }
-        
+
         Validate.validState(currPane != null, "Pane not found for node %s", node);
-        
+
         return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
     }
 }

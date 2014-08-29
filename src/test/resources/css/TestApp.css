@@ -30,7 +30,7 @@
 }
 
 .validationBubble {
-    -fx-glass-color: rgba(234, 224, 109, 0.8);
+    -fx-glass-color: rgba(234, 224, 109, 0.7);
     -fx-padding: 0;
     -fx-spacing: 0;
     -fx-alignment: center-left;
