@@ -1,9 +1,10 @@
 package com.anahata.jfx;
 
+import com.anahata.util.awt.AWTUtils;
 import com.anahata.util.cdi.Cdi;
+import com.sun.javafx.robot.impl.FXRobotHelper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -32,7 +33,6 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -165,20 +165,27 @@ public class JfxUtils {
      * @return The PNG format image byte array.
      * @throws NullPointerException If node is null.
      */
+    public static List<byte[]> snapshotAllStages() {
+        List<byte[]> ret = new ArrayList<>();
+        for (Stage s : FXRobotHelper.getStages()) {
+            ret.add(JfxUtils.snapshot(s.getScene().getRoot()));
+        }
+        return ret;
+    }
+
+    /**
+     * Take a snapshot of a node in PNG format and return a byte array of the data.
+     *
+     * @param node The node. Required.
+     * @return The PNG format image byte array.
+     * @throws NullPointerException If node is null.
+     */
     public static byte[] snapshot(Node node) {
         SnapshotParameters sp = new SnapshotParameters();
         sp.setFill(Color.TRANSPARENT);
         WritableImage snapshot = node.snapshot(sp, null);
         BufferedImage fromFXImage = SwingFXUtils.fromFXImage(snapshot, null);
-        ByteArrayOutputStream os = new ByteArrayOutputStream();
-
-        try {
-            ImageIO.write(fromFXImage, "png", os);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        byte[] result = os.toByteArray();
+        byte[] result = AWTUtils.toPNG(fromFXImage);
         log.debug("snapshot: Returning image size={}", result.length);
         return result;
     }
