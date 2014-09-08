@@ -64,7 +64,7 @@ class AdvancedErrorDialog extends FXDialog {
                 .build();
 
         // Screenshot.
-        if (errorDetail.canSendScreenshot()) {            
+        if (!errorDetail.getScreenshots().isEmpty()) {            
             Tab tab = new Tab();
             tabPane.getTabs().add(tab);
             tab.setText("Screenshots");
