@@ -701,9 +701,19 @@ public class Binder implements BindForm {
         refreshBindFormBindings();
     }
     
+    public <T extends BindForm> void removeBindForms(List<T> bindForms) {
+        Validate.notNull(bindForms, "bindForms can not be null");
+        for (T bindForm : bindForms) {
+            Validate.isTrue(bindForms.contains(bindForm), "The BindForm was not found: %s", bindForm);
+            bindForm.setParentBindForm(null);            
+        }
+        this.bindForms.addAll(bindForms);
+        refreshBindFormBindings();
+    }
+    
     public void removeBindForm(BindForm bindForm) {
         Validate.notNull(bindForm, "A BindForm is required");
-        Validate.isTrue(bindForms.contains(bindForm), "The BindForm was not found: %s", bindForm);
+        
         bindForm.setParentBindForm(null);
         bindForms.remove(bindForm);
         refreshBindFormBindings();
