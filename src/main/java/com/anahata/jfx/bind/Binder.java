@@ -707,7 +707,7 @@ public class Binder implements BindForm {
             Validate.isTrue(bindForms.contains(bindForm), "The BindForm was not found: %s", bindForm);
             bindForm.setParentBindForm(null);            
         }
-        this.bindForms.addAll(bindForms);
+        this.bindForms.removeAll(bindForms);
         refreshBindFormBindings();
     }
     
