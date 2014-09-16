@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
-    <version>1.5.1</version>
+    <version>1.5.2-SNAPSHOT</version>
 
     <description>Anahata JavaFX library.</description>
 
@@ -38,8 +38,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4j.version>1.7.5</slf4j.version>
-        <anahata-util.version>1.5.1</anahata-util.version>
-        <anahata-test.version>1.5.1</anahata-test.version>
+        <anahata-util.version>1.5.2-SNAPSHOT</anahata-util.version>
+        <anahata-test.version>1.5.2-SNAPSHOT</anahata-test.version>
     </properties>
 
     <dependencies>
