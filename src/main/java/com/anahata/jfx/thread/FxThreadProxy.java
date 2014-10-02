@@ -3,11 +3,12 @@
  */
 package com.anahata.jfx.thread;
 
-import java.lang.ref.SoftReference;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,62 +19,41 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @NoArgsConstructor
+@AllArgsConstructor
 public class FxThreadProxy<T> implements InvocationHandler {
+
     /**
      * The delegate.
      */
-    private SoftReference<T> delegate;
-
-    private FxThreadProxy(T delegate) {
-        setDelegate(delegate);
-    }
-
-    public void setDelegate(T delegate) {
-        this.delegate = new SoftReference(delegate);
-    }
-
-    public T getDelegate() {
-        return delegate != null ? delegate.get() : null;
-    }
+    @Getter
+    private T delegate;
 
     @Override
     public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
 
         if (method.getDeclaringClass().equals(Object.class)) {
             //to allow toString at least
-            return doInvoke(proxy, method, args);
-        } else if (Platform.isFxApplicationThread()) {
-            return doInvoke(proxy, method, args);
-        } else {
-            Platform.runLater(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        log.trace("Invoking {} in listener {} with args {}", method.getName(), delegate, args);
-                        doInvoke(proxy, method, args);
-                    } catch (Throwable e) {
-                        log.error(
-                                "Exception Invoking " + method.getName()
-                                + " in listener " + delegate
-                                + " with args " + args, e);
-                    }
+            return method.invoke(delegate, args);
+        }
+
+        if (Platform.isFxApplicationThread()) {
+            return method.invoke(delegate, args);
+        }
+
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    log.trace("Invoking {} in listener {} with args {}", method.getName(), delegate, args);
+                    method.invoke(delegate, args);
+                } catch (Throwable e) {
+                    log.error(
+                            "Exception Invoking " + method.getName()
+                            + " in delegate " + delegate
+                            + " with args " + args, e);
                 }
-            });
-        }
-
-        return null;
-    }
-
-    public Object doInvoke(Object proxy, final Method method, final Object[] args) throws Throwable {
-        log.trace("Invoking {} in listener {} with args {}", method.getName(), getDelegate(), args);
-        Object target = getDelegate();
-        if (target != null) {
-            return method.invoke(target, args);
-        } else if (delegate != null) {
-            log.warn("listener not set for invoking {} with args {}", delegate, args);
-        } else {
-            log.warn("listener has been garbage collected when attempting to invoke {} with args {}", delegate, args);
-        }
+            }
+        });
 
         return null;
     }
