@@ -364,6 +364,16 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getListView().setOnMouseReleased(mouseEventHandler);
         skin.getListView().setOnKeyReleased(keyEventHandler);
         skin.getListView().setItems(autoCompleteList);
+        skin.getListView().getItems().addListener(new ListChangeListener<T>() {
+
+            @Override
+            public void onChanged(
+                    Change<? extends T> c) {
+                if (!c.getList().isEmpty() && getControl().isShowListOnData()) {
+                    skin.showPopup();
+                }
+            }
+        });
         skin.getTextField().setOnKeyPressed(keyEventHandler);
         skin.getTextField().textProperty().addListener(textChangeListener);
 
@@ -394,6 +404,15 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 getControl().dataProcessingProperty().bind(dataProviderTask.runningProperty());
             }
         }));
+        autoCompleteList.addListener(new ListChangeListener<T>() {
+
+            @Override
+            public void onChanged(Change<? extends T> c) {
+                if (autoCompleteList.size() == 1 && control.isSingleMatchSelection() && dataProviderTask.isDone()) {
+                    selectSingleMatchingItem();
+                }
+            }
+        });
     }
 
     //== public methods ===============================================================================================
@@ -502,6 +521,38 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         if (onAction != null) {
             onAction.handle(new ActionEvent(item, getControl()));
         }
+    }
+
+    /**
+     * Populates the textfield with matching result value if only one result found based on textinput.
+     */
+    private void selectSingleMatchingItem() {
+        dataProviderTaskLauncher.stop();
+        T item = autoCompleteList.get(0);
+
+        if (item == null || getControl().getValue() == item) {
+            return;
+        }
+        log.debug("getControl().getValue() == item {} ", (getControl().getValue() == item));
+
+        //updatingField = true;
+        if (getControl().getMode() != Mode.STRING_ONLY) {
+            getControl().setValue(item);
+        } else {
+            getControl().setValue(getControl().getDataFormatter().toTextFieldString(item));
+        }
+
+        updatingField = false;
+
+        final EventHandler<ActionEvent> onAction = getControl().getOnAction();
+
+        if (onAction != null) {
+            onAction.handle(new ActionEvent(item, getControl()));
+        }
+
+        autoCompleteList.clear();
+        getControl().getItems().clear();
+
     }
 
     //== classes ======================================================================================================

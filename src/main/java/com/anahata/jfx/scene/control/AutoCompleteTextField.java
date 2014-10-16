@@ -129,6 +129,16 @@ public class AutoCompleteTextField<T> extends Control {
     private BooleanProperty dataProcessing = new SimpleBooleanProperty(false);
 
     /**
+     * Indicates if the single match found needs to be selected to textfield
+     */
+    private BooleanProperty singleMatchSelection = new SimpleBooleanProperty(false);
+
+    /**
+     * Indicates if list needs to be shown on filling data
+     */
+    private BooleanProperty showListOndata = new SimpleBooleanProperty(false);
+
+    /**
      * Constructor.
      */
     public AutoCompleteTextField() {
@@ -142,7 +152,7 @@ public class AutoCompleteTextField<T> extends Control {
      */
     public AutoCompleteTextField(Mode mode) {
         // setup the CSS
-        // the -fx-skin attribute in the CSS sets which Skin class is used        
+        // the -fx-skin attribute in the CSS sets which Skin class is used
         this.getStyleClass().add(this.getClass().getSimpleName().toLowerCase());
         this.mode.set(mode);
     }
@@ -154,6 +164,22 @@ public class AutoCompleteTextField<T> extends Control {
 
     public void setFilterItems(boolean b) {
         filterItems.setValue(b);
+    }
+
+    public boolean isSingleMatchSelection() {
+        return singleMatchSelection.get();
+    }
+
+    public void setShowListOnData(boolean b) {
+        showListOndata.setValue(b);
+    }
+
+    public boolean isShowListOnData() {
+        return showListOndata.get();
+    }
+
+    public void setSingleMatchSelection(boolean b) {
+        singleMatchSelection.setValue(b);
     }
 
     public ObjectProperty valueProperty() {
