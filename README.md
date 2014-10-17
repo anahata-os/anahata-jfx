@@ -6,6 +6,6 @@ Anahata JavaFX library
 
 [Javadocs](http://anahata.bitbucket.org/anahata-jfx/apidocs/index.html)
 
-Repository with [Samples](https://bitbucket.org/anahata/anahata-jfx-samples/overview)
+[Samples Repository](https://bitbucket.org/anahata/anahata-jfx-samples/overview)
 
 [Wiki](https://bitbucket.org/anahata/anahata-jfx/wiki)
