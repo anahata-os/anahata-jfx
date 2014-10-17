@@ -1,5 +1,7 @@
 # README #
 
-Anahata-util library
+Anahata JavaFX library
 
-See [Javadocs](http://anahata.bitbucket.org/anahata-jfx/)
+[Project Information](http://anahata.bitbucket.org/anahata-jfx/)
+
+[Javadocs](http://anahata.bitbucket.org/anahata-jfx/apidocs/index.html)
