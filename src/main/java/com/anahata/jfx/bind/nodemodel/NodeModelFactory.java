@@ -11,6 +11,7 @@ import javafx.scene.image.ImageView;
 import jfxtras.labs.scene.control.BigDecimalField;
 import jfxtras.labs.scene.control.BigDecimalLabel;
 import jfxtras.scene.control.CalendarTimeTextField;
+import jfxtras.scene.control.LocalDateTimeTextField;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -44,6 +45,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(ListView.class, ListViewNodeModel.class);
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
         DEFAULT_MODELS.put(AutoCompleteComboBoxOld.class, AutoCompleteComboBoxNodeModelOld.class);
+        DEFAULT_MODELS.put(LocalDateTimeTextField.class, LocalDateTimeNodeModel.class);
     }
 
     /**
