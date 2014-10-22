@@ -120,7 +120,7 @@ public class JfxUtils {
      * Loads a custom JavaFX control
      *
      * @param <T>             the type of the controller.
-     * @param path            the path to the xml file as per {@link #loadControl(java.lang.String) } semantics.
+     * @param path            the path to the xml file.
      *                        required.
      * @param root            the root node of the control. required.
      * @param controllerClass the controller class required.
@@ -161,7 +161,6 @@ public class JfxUtils {
     /**
      * Take a snapshot of a node in PNG format and return a byte array of the data.
      *
-     * @param node The node. Required.
      * @return The PNG format image byte array.
      * @throws NullPointerException If node is null.
      */

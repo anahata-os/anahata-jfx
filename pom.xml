@@ -5,7 +5,7 @@
     <parent>
         <groupId>com.anahata</groupId>
         <artifactId>anahata-pom</artifactId>
-        <version>1.5.1</version>
+        <version>1.5.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
@@ -14,9 +14,9 @@
     <description>Anahata JavaFX library.</description>
 
     <scm>
-        <connection>ssh://git@bitbucket.org/anahata/anahata-jfx.git</connection>
-        <developerConnection>ssh://git@bitbucket.org/anahata/anahata-jfx.git</developerConnection>
-        <url>http://git.anahata-it.com.au/anahata-jfx/</url>
+        <connection>scm:git:ssh://bitbucket.org/anahata/anahata-jfx.git</connection>
+        <developerConnection>scm:git:ssh://bitbucket.org:anahata/anahata-jfx.git</developerConnection>
+        <url>https://bitbucket.org/anahata/anahata-jfx.git</url>
     </scm>
 
     <ciManagement>
@@ -32,7 +32,13 @@
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
-        </repository>
+        </repository> 
+               
+        <repository>
+            <id>anahata</id>
+            <name>Anahata Private Repo</name>
+            <url>http://artifactory.anahata-it.com.au/artifactory/anahata-private/</url>
+        </repository>        
     </repositories>
     
     <properties>
@@ -40,7 +46,44 @@
         <slf4j.version>1.7.5</slf4j.version>
         <anahata-util.version>1.5.2-SNAPSHOT</anahata-util.version>
         <anahata-test.version>1.5.2-SNAPSHOT</anahata-test.version>
+        <anahata-docs-dir>anahatadocs</anahata-docs-dir>
+        <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
+        <scmPublish.checkoutDirectory>${project.build.directory}/scmpublish</scmPublish.checkoutDirectory> 
+        <scm-publish.siteDocOuputDirectory>${project.reporting.outputDirectory}</scm-publish.siteDocOuputDirectory>
+        <changelog.bitbucket.fileUri>${project.scm.url}/src/%REV%/%FILE%?at=master</changelog.bitbucket.fileUri>
+        <changelog.revision.bitbucket.fileUri>${project.scm.url}/commits/%REV%</changelog.revision.bitbucket.fileUri>
+        <scm-publish.pubScmUrl>scm:git:https://bitbucket.org/anahata/anahata-jfx.git</scm-publish.pubScmUrl>
+        <scm-publish.scmBranch>master</scm-publish.scmBranch>
     </properties>
+
+    <build>
+        <plugins>            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>2.9.1</version>
+                <configuration>
+                    <additionalparam>-Xdoclint:none</additionalparam>                                                   
+                    <failOnError>false</failOnError>
+                    <debug>true</debug>        
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>javadoc</goal>
+                            <!--<goal>test-javadoc</goal>-->
+                        </goals>
+                        <phase>site</phase>
+                        <configuration>     
+                            <additionalparam>-Xdoclint:none</additionalparam>                              
+                            <failOnError>false</failOnError>                                                                                 
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>                       
+            
+        </plugins>
+    </build>
 
     <dependencies>
         

@@ -4,7 +4,6 @@ import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-
 /**
  * JavaFX collection utilities.
  *
@@ -17,8 +16,8 @@ public class AnahataFXCollections {
      * 
      * @param <T> The type.
      * @return The property.
-     */
-    public static <T> SimpleListProperty<T> newSimpleListProperty() {
+     */    
+    public static <T> SimpleListProperty<T> newListPropertySimple() {
         return new SimpleListProperty<>(FXCollections.<T>observableArrayList());
     }
 }

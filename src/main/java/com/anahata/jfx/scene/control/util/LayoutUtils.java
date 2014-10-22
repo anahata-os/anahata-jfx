@@ -14,18 +14,19 @@ import static javafx.scene.control.Control.*;
 
 /**
  * Utilities for JavaFX controls.
- * 
+ *
  * @author Robert Nagajek <robert@anahata-it.com.au>
+ * @version $Id: $Id
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LayoutUtils {
     /**
      * For a given node, find the coordinates of it relative to a given parent pane.
-     * 
+     *
      * @param node The node. Required.
      * @param pane The pane. Required.
      * @return The bounds. Never null.
-     * @throws NullPointerException If node or pane are null.
+     * @throws java.lang.NullPointerException If node or pane are null.
      */
     public static Bounds getNodeBoundsInPane(@NonNull Node node, @NonNull Pane pane) {
         Pane currPane = (node instanceof Pane ? (Pane)node : null);
@@ -55,7 +56,7 @@ public class LayoutUtils {
     
     /**
      * Set the preferred, minimum and maximum width of a control.
-     * 
+     *
      * @param control The control.
      * @param widths  The preferred width, with optional min / max afterwards. If min or max are omitted, they default
      *                to USE_PREF_SIZE.
@@ -71,7 +72,7 @@ public class LayoutUtils {
     
     /**
      * Set the preferred, minimum and maximum height of a control.
-     * 
+     *
      * @param control The control.
      * @param heights The preferred height, with optional min / max afterwards. If min or max are omitted, they default
      *                to USE_PREF_SIZE.
@@ -87,7 +88,7 @@ public class LayoutUtils {
     
     /**
      * Set the preferred, minimum and maximum width of a region.
-     * 
+     *
      * @param region  The region.
      * @param widths  The preferred width, with optional min / max afterwards. If min or max are omitted, they default
      *                to USE_PREF_SIZE.
