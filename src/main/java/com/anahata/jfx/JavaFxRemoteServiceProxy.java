@@ -7,19 +7,15 @@ import com.anahata.jfx.concurrent.ApplicationTask;
 import com.anahata.util.transport.RemoteServiceProxy;
 import com.sun.javafx.tk.Toolkit;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
-import javafx.event.EventHandler;
-import javafx.scene.input.MouseEvent;
-import javax.enterprise.context.ApplicationScoped;
+import javafx.scene.Node;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  *
- * @author Vijay
+ * @author Vijay * 
  */
-@ApplicationScoped
 @Slf4j
 public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
 
@@ -68,6 +64,21 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
         }
 
         return method.invoke(service, args);
+    }
+    
+    /**
+     * Creates the proxy for the given service disabling the node specified while running.
+     * 
+     * @param <T>
+     * @param service
+     * @param node
+     * @return 
+     */
+    public static <T> T asynchProxy(T service, Node node) {
+        JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
+        proxy.setService(service);
+        proxy.setNodeToDisable(node);
+        return (T) Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class[]{service.getClass()}, proxy);
     }
 
 }
