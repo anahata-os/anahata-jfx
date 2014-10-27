@@ -74,7 +74,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
      * @param node
      * @return 
      */
-    public static <T> T asynchProxy(T service, Node node) {
+    public static <T> T newAsynchProxy(T service, Node node) {
         JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
         proxy.setService(service);
         proxy.setNodeToDisable(node);
