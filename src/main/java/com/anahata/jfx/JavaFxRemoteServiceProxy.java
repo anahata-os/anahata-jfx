@@ -11,6 +11,7 @@ import java.lang.reflect.Proxy;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import lombok.extern.slf4j.Slf4j;
+import static org.apache.commons.lang3.ClassUtils.*;
 
 /**
  *
@@ -78,7 +79,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
         JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
         proxy.setService(service);
         proxy.setNodeToDisable(node);
-        return (T) Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class[]{service.getClass()}, proxy);
+        return (T) Proxy.newProxyInstance(service.getClass().getClassLoader(), getAllInterfaces(service.getClass()).toArray(new Class[0]), proxy);
     }
 
 }
