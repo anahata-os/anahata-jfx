@@ -1,10 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
-        <action>
-            <actionName>CUSTOM-copy-resources</actionName>
-            <displayName>copy-resources</displayName>
+    <action>
+        <actionName>CUSTOM-copy-resources</actionName>
+        <displayName>copy-resources</displayName>
+        <goals>
+            <goal>resources:resources</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-site</actionName>
+        <displayName>site</displayName>
+        <goals>
+            <goal>site:site</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-javadocs</actionName>
+        <displayName>generate javadocs</displayName>
+        <goals>
+            <!--<goal>javadoc:fix</goal>-->
+            <goal>javadoc:javadoc</goal>
+        </goals>
+    </action>
+    
+    <action>
+        <actionName>CUSTOM-publish doc</actionName>
+        <displayName>publish doc</displayName>
+        <goals>
+            <goal>site:site</goal>
+            <goal>scm-publish:publish-scm</goal>
+        </goals>
+        <properties>
+            <scmpublish.dryRun>true</scmpublish.dryRun>
+        </properties>
+    </action>
+    
+    <action>
+        <actionName>CUSTOM-publish debug</actionName>
+        <displayName>publish debug</displayName>
+        <goals>
+            <goal>site:site</goal>
+            <goal>scm-publish:publish-scm</goal>
+        </goals>
+        <properties>
+            <scmpublish.dryRun>true</scmpublish.dryRun>
+        </properties>
+    </action>
+    
+    <action>
+            <actionName>CUSTOM-install site</actionName>
+            <displayName>install site</displayName>
             <goals>
-                <goal>resources:resources</goal>
+                
+                <goal>site:site</goal>
             </goals>
         </action>
-    </actions>
+    
+    <action>
+            <actionName>CUSTOM-debug site</actionName>
+            <displayName>debug site</displayName>
+            <recursive>false</recursive>
+            <goals>
+                <goal>site:site</goal>
+            </goals>
+        </action>
+    
+    <action>
+            <actionName>CUSTOM-javadoc fail false</actionName>
+            <displayName>javadoc fail false</displayName>
+            <goals>
+                <goal>javadoc:jar</goal>
+            </goals>
+            <properties>
+                <maven.javadoc.failOnError>false</maven.javadoc.failOnError>
+                <dependency.locations.enabled>false</dependency.locations.enabled>
+            </properties>
+        </action>        
+</actions>
