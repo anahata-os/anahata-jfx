@@ -641,7 +641,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 } else {
                     getControl().getItems().clear();
                 }
-                if (!autoCompleteList.isEmpty()) {
+                if (!autoCompleteList.isEmpty() && getControl().textFieldFocusedProperty().get()) {
                     skin.showPopup();
                 } else {
                     skin.hidePopup();

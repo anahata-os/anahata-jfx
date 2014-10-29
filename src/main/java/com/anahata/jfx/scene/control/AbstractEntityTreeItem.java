@@ -1,8 +1,8 @@
 package com.anahata.jfx.scene.control;
 
-import com.anahata.util.cdi.Cdi;
-import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.jfx.ImageUtils;
+import com.anahata.jfx.config.JavaFXConfig;
+import com.anahata.util.cdi.Cdi;
 import com.anahata.util.model.Activatable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -444,6 +444,23 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         }
 
         return true;
+    }
+    
+    /**
+     * Returns the entity wrapped by the parent item.
+     * @return the entity wrapped by the parent item.
+     */
+    public Object getParentEntity() {
+        return getParentEntityTreeItem().getEntity();
+    }
+    
+    /**
+     * Returns the parent AbstractEntityTreeItem.
+     * 
+     * @return the parent AbstractEntityTreeItem
+     */
+    public AbstractEntityTreeItem getParentEntityTreeItem() {
+        return ((AbstractEntityTreeItem)getParent());
     }
 
     /**
