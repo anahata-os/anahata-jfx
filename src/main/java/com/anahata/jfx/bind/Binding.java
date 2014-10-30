@@ -332,7 +332,9 @@ public class Binding {
                    System.identityHashCode(targetBean.getBean()), System.identityHashCode(modelValue));
 
         if (nodeIsBindForm) {
+            //should de exclude nodes property
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
+            BindUtils.getBindForm(node).bindFromModel();
         }
 
         if (observableList) {
