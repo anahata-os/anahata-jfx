@@ -29,8 +29,12 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             return method.invoke(this, args);
         }
 
-        if (Platform.isFxApplicationThread() && nodeToDisable != null) {
-            nodeToDisable.disableProperty().unbind();
+        if (Platform.isFxApplicationThread()) {
+            
+            if (nodeToDisable != null) {
+                nodeToDisable.disableProperty().unbind();
+            }
+            
             final Object key = new Object();
             ApplicationTask applicationTask = new ApplicationTask() {
 
@@ -53,7 +57,10 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
 
             };
 
-            nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
+            if (nodeToDisable != null) {
+                nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
+            }
+            
             applicationTask.launch();
             Object returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             if (returnObj instanceof Throwable) {
