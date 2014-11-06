@@ -39,7 +39,8 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             ApplicationTask applicationTask = new ApplicationTask() {
 
                 @Override
-                protected Object call() throws Exception {
+                protected Object call() throws Exception {      
+                    log.debug("JavaFXRemoteServiceProxy invoking {} ", method);
                     return method.invoke(service, args);
                 }
 
@@ -69,9 +70,10 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                 return returnObj;
             }
 
+        } else {
+            return method.invoke(service, args);
         }
-
-        return method.invoke(service, args);
+        
     }
     
     /**
