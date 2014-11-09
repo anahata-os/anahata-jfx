@@ -83,7 +83,7 @@ public class ScreensController extends StackPane {
      * @param screen     The screen node.
      * @param controller The screen controller.
      */
-    public void addScreen(String name, Node screen, Object controller) {
+    public void addScreen(String name, Node screen, ControlledScreen controller) {
         screens.put(name, new ScreenInfo(this, name, null, screen, controller, true));
 
         if (screen instanceof NavigationConfirmation) {
@@ -161,6 +161,7 @@ public class ScreensController extends StackPane {
 
             if (current != null) {
                 current.getNode().setVisible(false);
+                current.getController().onDeparture();
             }
 
             requested.getNode().setVisible(true);
@@ -168,6 +169,9 @@ public class ScreensController extends StackPane {
         } else {
             throw new IllegalArgumentException("Could not navigate to screen " + name);
         }
+        
+        requested.getController().onArrival();
+        
         return requested;
     }
 
@@ -212,7 +216,7 @@ public class ScreensController extends StackPane {
         private Node node;
 
         @Getter
-        private Object controller;
+        private ControlledScreen controller;
 
         private boolean loaded;
 
@@ -221,7 +225,7 @@ public class ScreensController extends StackPane {
         private DialogContext dialogInfo;
 
         public ScreenInfo(ScreensController screensController, String screenName, String fxmlFile, Node node,
-                Object controller, boolean loaded) {
+                ControlledScreen controller, boolean loaded) {
             this.screensController = screensController;
             this.screenName = screenName;
             this.fxmlFile = fxmlFile;
@@ -231,7 +235,7 @@ public class ScreensController extends StackPane {
         }
 
         @SuppressWarnings("unchecked")
-        public <T> T getController() {
+        public <T extends ControlledScreen> T getController() {
             load();
             log.debug("controller is= {}", controller);
             return (T)controller;
@@ -251,7 +255,7 @@ public class ScreensController extends StackPane {
                 return;
             }
             node = null;
-            controller = false;
+            controller = null;
             loaded = false;
         }
 

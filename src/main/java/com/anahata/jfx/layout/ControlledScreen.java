@@ -17,4 +17,15 @@ public interface ControlledScreen {
      * @return 
      */
     public ScreensController getScreensController();
+    
+    /**
+     * Optional method invoked on arrival.
+     */
+    public default void onArrival() {};
+    
+    /**
+     * Optional method invoked on arrival.
+     */
+    public default void onDeparture() {};
+    
 }
