@@ -237,13 +237,12 @@ public class BindingTableView implements BindForm {
     public void bindFromModel() {
         for (BindingTableRow tableRow : tableRows) {
             log.debug("bindFromModel: Binding tablerow: {} model: {}", tableRow, tableRow.getModel());
-            tableRow.bindFromModel();            
-        }        
+            tableRow.bindFromModel();
+        }
     }
 
     @Override
     public void bindFromModelExcludingNode(Object excludeNode) {
-        log.debug("parentBindForm= {}", parentBindForm);
         if (parentBindForm != null) {
             parentBindForm.bindFromModelExcludingNode(excludeNode);
         }

@@ -93,7 +93,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     /**
      * The model for binding to/from.
      */
-    @BindModel(autoBind = true)
+    @BindModel(autoBind = false)
     private final ObjectProperty<T> model = new SimpleObjectProperty<>();
 
     private final BooleanProperty readOnly = new SimpleBooleanProperty();
@@ -124,16 +124,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     id = field.getName();
                 }
 
-                // read field from BindingTableRow (Node or Property)
                 Object target = ReflectionUtils.readField(this, Object.class, field);
-                log.debug("target= {}", target);
-//                 if (target instanceof BindForm) {
-//                        final BindForm bindForm = (BindForm)target;
-//                        bindForm.setParentBindForm(this);                       
-//                        bindForm.setRootBinder(binder);
-////                        binder.addBindForm(bindForm);
-//                        
-//                    }
                 targets.put(id, target);
 
                 // Obtain binding information to work out model field to fetch.
@@ -158,7 +149,6 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     Node node = (Node)target;
                     node.disableProperty().bind(readOnly);
                 }
-                
 
                 // Map a style class.
                 if (!StringUtils.isBlank(column.styleClass())) {

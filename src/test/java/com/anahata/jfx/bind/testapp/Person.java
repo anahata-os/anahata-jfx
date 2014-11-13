@@ -1,6 +1,5 @@
 package com.anahata.jfx.bind.testapp;
 
-import java.math.BigDecimal;
 import java.util.List;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
@@ -31,13 +30,4 @@ public class Person {
     
     @Valid
     private List<Pet> pets;
-    
-    private Money amount = Money.zero();
-    
-    public Money getPercent() {
-        if(amount == null) {
-            return Money.zero();
-        }
-        return amount.add(BigDecimal.valueOf(15.0));
-    }
 }
