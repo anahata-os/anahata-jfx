@@ -5,6 +5,7 @@ import com.anahata.util.metamodel.MetaModelProperty;
 import java.util.List;
 
 public class Person_mm extends MetaModel {
+
     public static final Person_mm INSTANCE = new Person_mm();
 
     public Person_mm() {
@@ -12,6 +13,7 @@ public class Person_mm extends MetaModel {
     }
 
     public static class firstName extends MetaModelProperty {
+
         public static final Person_mm.firstName INSTANCE = new Person_mm.firstName();
 
         public firstName() {
@@ -20,6 +22,7 @@ public class Person_mm extends MetaModel {
     }
 
     public static class lastName extends MetaModelProperty {
+
         public static final Person_mm.lastName INSTANCE = new Person_mm.lastName();
 
         public lastName() {
@@ -28,26 +31,49 @@ public class Person_mm extends MetaModel {
     }
 
     public static class phoneNumber extends MetaModelProperty {
+
         public static final Person_mm.phoneNumber INSTANCE = new Person_mm.phoneNumber();
 
         public phoneNumber() {
             super(Person.class, String.class, "phoneNumber");
         }
     }
-    
+
     public static class age extends MetaModelProperty {
+
         public static final Person_mm.age INSTANCE = new Person_mm.age();
 
         public age() {
             super(Person.class, Integer.class, "age");
         }
     }
-    
+
     public static class pets extends MetaModelProperty {
+
         public static final Person_mm.pets INSTANCE = new Person_mm.pets();
 
         public pets() {
             super(Person.class, List.class, "pets");
         }
+    }
+
+    public static class amount extends MetaModelProperty {
+
+        public final static Person_mm.amount INSTANCE = new Person_mm.amount();
+
+        public amount() {
+            super(Person.class, Money.class, "amount");
+        }
+
+    }
+    
+     public static class percent extends MetaModelProperty {
+
+        public final static Person_mm.percent INSTANCE = new Person_mm.percent();
+
+        public percent() {
+            super(Person.class, Money.class, "percent");
+        }
+
     }
 }
