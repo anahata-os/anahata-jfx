@@ -94,7 +94,7 @@ public class Binder implements BindForm {
     private BindForm parentBindForm;
 
     @Getter
-    @Setter
+    @Setter    
     private Binding parentBinding;
 
     private Validations validations;
@@ -111,8 +111,13 @@ public class Binder implements BindForm {
     private final Map<Pane, View> subViews = new HashMap<>();
     
     @Getter
-    @Setter
+//    @Setter
     private Binder rootBinder;
+    
+    public void setRootBinder(Binder binder) {
+        log.debug("setting root binder on controller= {}", getController());
+        rootBinder = binder;
+    }
     
     @Getter
     @Setter
@@ -243,6 +248,7 @@ public class Binder implements BindForm {
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
                             targetBean, mmFields, converter, filter, jfxMessages, bind.readOnly(),
                             bind.id());
+                    log.debug("adding binding for node= {}", node);
                     bindings.add(binding);
                     List<Binding> idBindings = bindingsById.get(bind.id());
                     
@@ -412,6 +418,8 @@ public class Binder implements BindForm {
         getRootBinder().preBindFromModel();
         
         for (Binding binding : bindings) {
+            log.debug("binding node= {}", binding.getNode());
+            
             binding.bindFromModel();
         }
 
@@ -435,7 +443,8 @@ public class Binder implements BindForm {
         
         for (Object node : nodes) {
             Binding binding = bindingsByNode.get(node);
-
+            
+            log.debug("node= {}, binding= {}", node, binding);
             if (binding != null) {
                 binding.bindFromModel();
             }
@@ -764,6 +773,7 @@ public class Binder implements BindForm {
             thisFormModified.set(true);
         }
 
+//        getBaseBinder().bindFromModelExcludingBinding(binding);
         bindFromModelExcludingBinding(binding);
         getBaseBinder().refreshSubViewValid();
     }
@@ -822,18 +832,25 @@ public class Binder implements BindForm {
         log.debug("bindFromModelExcludingBinding: ENTRY excludeBinding.propertyName={}",
                 excludeBinding != null ? excludeBinding.getPropertyName() : "{null}");
 
-        if (parentBindForm != null) {
-            parentBindForm.bindFromModelExcludingNode(controller);
-        }
+        log.debug("parentBindForm= {}", parentBindForm);
+        log.debug("controller= {}", controller);
+        
+//        if (parentBindForm != null) {
+//            parentBindForm.bindFromModelExcludingNode(controller);
+//        }
 
-        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
-        globalValid.set(true);
+//        bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
+//        globalValid.set(true);
 
         for (Binding binding : bindings) {
             if (!binding.equals(excludeBinding)) {
                 binding.bindFromModel();
             }
         }
+//        
+//         if (parentBindForm != null) {
+//            parentBindForm.bindFromModelExcludingNode(controller);
+//        }
 
         validateExcludingBinding(false, excludeBinding);
         bindingPhase.set(BindingPhase.USER_INPUT);

@@ -317,7 +317,13 @@ public class Binding {
         if (targetBean.getBean().getValue() == null || block) {
             return;
         }
-        
+        log.debug("Binder controller= {}", binder.getController());
+        log.debug("rootBinder controller= {}", binder.getRootBinder().getController());
+
+        log.debug("binderParentBindForm= {}", binder.getParentBindForm());
+        if (binder.getParentBinding() != null) {
+            log.debug("binderParentBinding= {}", binder.getParentBinding().getNode());
+        }
         if (!isInContext()) {
             blog.debug("MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
                        beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
@@ -331,11 +337,35 @@ public class Binding {
                    beanClass.getSimpleName(), propertyName, modelValue,
                    System.identityHashCode(targetBean.getBean()), System.identityHashCode(modelValue));
 
+        log.debug("nodeIsBindForm= {}, node= {}", nodeIsBindForm, node);
         if (nodeIsBindForm) {
             //should de exclude nodes property
-            BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
-            BindUtils.getBindForm(node).bindFromModel();
+            BindForm form = BindUtils.getBindForm(node);
+            form.setExcludeNodes(excludeNodes);
+            form.bindFromModel();
+
+//            BindForm parentForm = binder.getParentBindForm();
+//            log.debug("parentForm= {}", parentForm);
+//            if (parentForm != null) {
+//                log.debug("node= {}, parentForm= {}", node, parentForm);
+//                if (parentForm instanceof BindingTableView) {
+//                    log.debug("calling parent bind from model");
+//                    BindingTableView btv = (BindingTableView)parentForm;                    
+//                    parentForm.getParentBindForm().bindFromModelExcludingNode(btv);
+//                }
+//            }
         }
+
+//        BindForm parentForm = binder.getParentBindForm();
+//        if (parentForm != null) {
+//            log.debug("node= {}, parentForm= {}", node, parentForm);
+//            if (BindingTableView.class.isAssignableFrom(parentForm.getClass())) {
+//                log.debug("calling parent bind from model");
+//                BindingTableView btv = (BindingTableView)parentForm;
+//                log.debug("parentForm= {}", parentForm);
+//                parentForm.getParentBindForm().bindFromModelExcludingNode(btv);
+//            }
+//        }
 
         if (observableList) {
             if (nodeModel instanceof ManualNodeModel) {
@@ -470,7 +500,7 @@ public class Binding {
             clearMessages();
             return;
         }
-        
+
         vlog.debug("{}.{} Validating", beanClass.getSimpleName(), propertyName);
 
         // Look for class level, field specific validators, which have access to the entire object to validate
@@ -796,7 +826,7 @@ public class Binding {
             if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
-            
+
             if (newValue) {
                 log.debug("Gaining focus to field {}", node);
 
