@@ -109,13 +109,13 @@
         <dependency>
             <groupId>org.jfxtras</groupId>
             <artifactId>jfxtras-all</artifactId>
-            <version>8.0-r2-SNAPSHOT</version>
+            <version>8.0-r4-SNAPSHOT</version>
         </dependency>
         
         <dependency>
             <groupId>org.jfxtras</groupId>
             <artifactId>jfxtras-labs</artifactId>
-            <version>8.0-r2-SNAPSHOT</version>
+            <version>8.0-r4-SNAPSHOT</version>
         </dependency>
         
         <dependency>
