@@ -550,12 +550,12 @@ public class Binder implements BindForm {
 
     @Override
     public void bindFromModelExcludingNode(Object node) {
-        log.debug("bindFromModelExcludingNode node={}", node);
+        log.debug("bindFromModelExcludingNode node={}, parentBindForm={}, controller={}", node, parentBindForm, controller);
         Validate.notNull(node);
         
         //Fix for long story issue of moneyField not binding upwards.
-        if (parentBindForm != null) {            
-            parentBindForm.bindFromModelExcludingNode(controller);
+        if (parentBindForm != null && parentBindForm != this) {            
+            //parentBindForm.bindFromModelExcludingNode(controller);
         } else {
             log.debug("Binder for controller {} doesn't have a parent bind form", controller);
         }
