@@ -13,8 +13,10 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface BindModel {
+    public static final String DEFAULT_ID = "default";
+    
     /** @return The id to be linked to. */
-    String id() default "default";
+    String id() default DEFAULT_ID;
     
     /**
      * If set to true, the binder will auto-bind to the UI whenever the model is set. Defaults to true.

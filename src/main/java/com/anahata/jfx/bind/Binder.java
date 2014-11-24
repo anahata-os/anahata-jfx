@@ -13,11 +13,9 @@ import com.anahata.jfx.message.JfxMessages;
 import com.anahata.util.metamodel.MetaModelProperty;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
-import java.util.*;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.binding.BooleanExpression;
-import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.Event;
@@ -30,9 +28,12 @@ import javafx.scene.layout.Pane;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.validation.Validator;
-import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
+import static com.anahata.jfx.bind.Bind.*;
+import java.util.*;
+import javafx.beans.property.*;
+import lombok.*;
 
 /**
  * Manages binding a set of properties from a bean to multiple destination model beans.
@@ -303,6 +304,8 @@ public class Binder implements BindForm {
             // Bind the valid and modified properties to any child BindForm implementations.
             
             refreshBindFormBindings();
+            
+            ObjectProperty defaultModelBeanProperty = getModelBeanProperty(DEFAULT_ID);
             BindSave bindSave = field.getAnnotation(BindSave.class);
 
             if (bindSave != null) {
@@ -318,13 +321,20 @@ public class Binder implements BindForm {
                         }
                     }
                 });
+                
+                if (defaultModelBeanProperty != null) {
+                    button.disableProperty().bind(defaultModelBeanProperty.isNull());
+                }
             }
 
             BindRevert bindDiscard = field.getAnnotation(BindRevert.class);
 
+            //disabling refresh if the record is not null, shouldn't we be doing this for save as well?
             if (bindDiscard != null) {
                 Button button = ReflectionUtils.readField(controller, Button.class, field);
-                button.disableProperty().bind(formModified.not());
+                if (defaultModelBeanProperty != null) {
+                    button.disableProperty().bind(defaultModelBeanProperty.isNull());
+                }
             }
         }
 
@@ -900,6 +910,10 @@ public class Binder implements BindForm {
     
     public BindForm getBestParentBindForm() {
         return controller instanceof BindForm ? (BindForm) controller : parentBindForm;
+    }
+    
+    public ObjectProperty getModelBeanProperty(String id) {
+        return targetBeans.get(id).getBean();
     }
     
     //== classes ======================================================================================================
