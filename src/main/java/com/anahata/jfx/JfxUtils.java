@@ -1,5 +1,6 @@
 package com.anahata.jfx;
 
+import com.anahata.jfx.concurrent.BackgroundProcessor;
 import com.anahata.util.awt.AWTUtils;
 import com.anahata.util.cdi.Cdi;
 import com.sun.javafx.robot.impl.FXRobotHelper;
@@ -99,23 +100,14 @@ public class JfxUtils {
     public static FXMLLoader load(String path) {
         try {
             FXMLLoader loader = loader(path);
-            loader.load();
+            loader.load();  
+            BackgroundProcessor.process(loader.getController(), loader.getRoot());
             return loader;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Load an FXML scene through CDI.
-     *
-     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     *             required).
-     * @return The loaded scene.
-     * @throws NullPointerException     If path is null.
-     * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException         If the loading fails.
-     */
     /**
      * Loads a custom JavaFX control
      *
@@ -134,6 +126,7 @@ public class JfxUtils {
         FXMLLoader loader = loader(path);
         loader.setRoot(root);
         T controller = Cdi.get(controllerClass);
+        BackgroundProcessor.process(controller, root);
         loader.setController(controller);
         try {
             loader.load();

@@ -4,6 +4,8 @@
 package com.anahata.jfx;
 
 import com.anahata.jfx.concurrent.ApplicationTask;
+import com.anahata.util.formatting.Displayable;
+import com.anahata.util.progress.ProgressMessage;
 import com.anahata.util.transport.RemoteServiceProxy;
 import com.sun.javafx.tk.Toolkit;
 import java.lang.reflect.Method;
@@ -41,6 +43,18 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                 @Override
                 protected Object call() throws Exception {      
                     log.debug("JavaFXRemoteServiceProxy invoking {} ", method);
+                    String message = "Processing";
+                    if (method.isAnnotationPresent(ProgressMessage.class)) {
+                        message = method.getAnnotation(ProgressMessage.class).value();
+                    }
+                    updateTitle(message);
+                    if (args.length > 0) {
+                        Object arg = args[0];
+                        if (arg instanceof Displayable) {
+                            updateMessage(((Displayable)arg).getDisplayValue());
+                        }
+                    }
+                    
                     return method.invoke(service, args);
                 }
 
