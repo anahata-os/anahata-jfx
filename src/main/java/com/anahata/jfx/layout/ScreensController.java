@@ -63,6 +63,15 @@ public class ScreensController extends StackPane {
         }
         navigate(currentId);
     }
+    
+    /**
+     * Preloads all screens (before they are navigated to)
+     */
+    public void preloadAll() {
+        for (ScreenInfo si : screens.values()) {
+            si.load();
+        }
+    }
 
     /**
      * Load a screen to manage navigation for.
