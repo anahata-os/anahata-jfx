@@ -17,7 +17,7 @@ import static org.apache.commons.lang3.ClassUtils.*;
 
 /**
  *
- * @author Vijay * 
+ * @author Vijay *
  */
 @Slf4j
 public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
@@ -32,29 +32,29 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
         }
 
         if (Platform.isFxApplicationThread()) {
-            
+
             if (nodeToDisable != null) {
                 nodeToDisable.disableProperty().unbind();
             }
-            
+
             final Object key = new Object();
             ApplicationTask applicationTask = new ApplicationTask() {
 
                 @Override
-                protected Object call() throws Exception {      
+                protected Object call() throws Exception {
                     log.debug("JavaFXRemoteServiceProxy invoking {} ", method);
                     String message = "Processing";
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
                         message = method.getAnnotation(ProgressMessage.class).value();
                     }
                     updateTitle(message);
-                    if (args.length > 0) {
+                    if (args != null && args.length > 0) {
                         Object arg = args[0];
                         if (arg instanceof Displayable) {
                             updateMessage(((Displayable)arg).getDisplayValue());
                         }
                     }
-                    
+
                     return method.invoke(service, args);
                 }
 
@@ -75,7 +75,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             if (nodeToDisable != null) {
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
             }
-            
+
             applicationTask.launch();
             Object returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             if (returnObj instanceof Throwable) {
@@ -87,22 +87,23 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
         } else {
             return method.invoke(service, args);
         }
-        
+
     }
-    
+
     /**
      * Creates the proxy for the given service disabling the node specified while running.
-     * 
+     *
      * @param <T>
      * @param service
      * @param node
-     * @return 
+     * @return
      */
     public static <T> T newAsynchProxy(T service, Node node) {
         JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
         proxy.setService(service);
         proxy.setNodeToDisable(node);
-        return (T) Proxy.newProxyInstance(service.getClass().getClassLoader(), getAllInterfaces(service.getClass()).toArray(new Class[0]), proxy);
+        return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(),
+                getAllInterfaces(service.getClass()).toArray(new Class[0]), proxy);
     }
 
 }
