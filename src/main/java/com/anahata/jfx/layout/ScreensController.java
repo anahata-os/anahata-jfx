@@ -68,9 +68,12 @@ public class ScreensController extends StackPane {
      * Preloads all screens (before they are navigated to)
      */
     public void preloadAll() {
-        for (ScreenInfo si : screens.values()) {
+        long ts = System.currentTimeMillis();        
+        for (ScreenInfo si : screens.values()) {            
             si.load();
         }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("preloadAll took {} ms to load {} screens", ts, screens.values());
     }
 
     /**
@@ -272,7 +275,8 @@ public class ScreensController extends StackPane {
             if (loaded) {
                 return;
             }
-            
+            long ts = System.currentTimeMillis();
+            log.debug("Loading {}", fxmlFile);
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
             ControlledScreen cs = loader.getController();
@@ -284,6 +288,9 @@ public class ScreensController extends StackPane {
             }
 
             loaded = true;
+            
+            ts = System.currentTimeMillis() - ts;
+            log.debug("Loading {} took {} ms", fxmlFile, ts);
         }
     }
 
