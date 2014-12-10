@@ -65,6 +65,17 @@ public class ScreensController extends StackPane {
     }
     
     /**
+     * Preloads some screens (before they are navigated to)
+     */
+    public void preload(String... screenNames) {
+        long ts = System.currentTimeMillis();        
+        for (String si : screenNames) {
+            screens.get(si).load();
+        }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("preload took {} ms to load {} screens", ts, screenNames.length);
+    }
+    /**
      * Preloads all screens (before they are navigated to)
      */
     public void preloadAll() {
