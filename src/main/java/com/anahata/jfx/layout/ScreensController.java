@@ -2,7 +2,6 @@ package com.anahata.jfx.layout;
 
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.navigation.NavigationConfirmation;
-import com.anahata.jfx.navigation.Navigator;
 import com.anahata.util.cdi.Cdi;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,20 +34,14 @@ public class ScreensController extends StackPane {
     @Getter
     private ScreenInfo current;
 
-    private Navigator navigator;
-
     private ScreensController parentScreensController;
 
     public ScreensController() {
         super();
-        navigator = Cdi.get(Navigator.class);
-        log.debug("screenController navigator= " + navigator);
     }
 
     public ScreensController(ScreensController source) {
-        super();
-        navigator = Cdi.get(Navigator.class);
-        log.debug("screenController navigator= " + navigator);
+        super();        
         for (Map.Entry<String, ScreenInfo> entry : source.screens.entrySet()) {
             ScreenInfo clone = entry.getValue().clone(this);
             screens.put(entry.getKey(), clone);
@@ -99,20 +92,20 @@ public class ScreensController extends StackPane {
         screens.put(screenName, sci);
     }
 
-    /**
-     * Add a screen to the controller.
-     *
-     * @param name       The screen name. Required.
-     * @param screen     The screen node.
-     * @param controller The screen controller.
-     */
-    public void addScreen(String name, Node screen, ControlledScreen controller) {
-        screens.put(name, new ScreenInfo(this, name, null, screen, controller, true));
-
-        if (screen instanceof NavigationConfirmation) {
-            navigator.registerConfirmation((NavigationConfirmation)screen);
-        }
-    }
+//    /**
+//     * Add a screen to the controller.
+//     *
+//     * @param name       The screen name. Required.
+//     * @param screen     The screen node.
+//     * @param controller The screen controller.
+//     */
+//    public void addScreen(String name, Node screen, ControlledScreen controller) {
+//        screens.put(name, new ScreenInfo(this, name, null, screen, controller, true));
+//
+//        if (screen instanceof NavigationConfirmation) {
+//            navigator.registerConfirmation((NavigationConfirmation)screen);
+//        }
+//    }
 
     /**
      * Get the controller of a given screen.
@@ -182,9 +175,14 @@ public class ScreensController extends StackPane {
                 getChildren().add(requested.getNode());
             }
 
-            if (current != null) {
-                current.getNode().setVisible(false);
+            if (current != null) {                
+                if (current.getController() instanceof NavigationConfirmation) {
+                    if (((NavigationConfirmation)current.getController()).canNavigateAway()) {
+                        return null;
+                    }
+                }
                 current.getController().onDeparture();
+                current.getNode().setVisible(false);
             }
 
             requested.getNode().setVisible(true);
@@ -293,10 +291,6 @@ public class ScreensController extends StackPane {
             ControlledScreen cs = loader.getController();
             cs.setScreensController(screensController);
             controller = cs;
-
-            if (controller instanceof NavigationConfirmation) {
-                screensController.navigator.registerConfirmation((NavigationConfirmation)controller);
-            }
 
             loaded = true;
             
