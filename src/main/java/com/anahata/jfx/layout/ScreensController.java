@@ -41,39 +41,40 @@ public class ScreensController extends StackPane {
     }
 
     public ScreensController(ScreensController source) {
-        super();        
+        super();
         for (Map.Entry<String, ScreenInfo> entry : source.screens.entrySet()) {
             ScreenInfo clone = entry.getValue().clone(this);
             screens.put(entry.getKey(), clone);
         }
     }
-    
+
     public void reload() {
         String currentId = current.screenName;
         getChildren().clear();
         for (ScreenInfo si : screens.values()) {
-            si.unload();            
+            si.unload();
         }
         navigate(currentId);
     }
-    
+
     /**
      * Preloads some screens (before they are navigated to)
      */
     public void preload(String... screenNames) {
-        long ts = System.currentTimeMillis();        
+        long ts = System.currentTimeMillis();
         for (String si : screenNames) {
             screens.get(si).load();
         }
         ts = System.currentTimeMillis() - ts;
         log.debug("preload took {} ms to load {} screens", ts, screenNames.length);
     }
+
     /**
      * Preloads all screens (before they are navigated to)
      */
     public void preloadAll() {
-        long ts = System.currentTimeMillis();        
-        for (ScreenInfo si : screens.values()) {            
+        long ts = System.currentTimeMillis();
+        for (ScreenInfo si : screens.values()) {
             si.load();
         }
         ts = System.currentTimeMillis() - ts;
@@ -106,7 +107,6 @@ public class ScreensController extends StackPane {
 //            navigator.registerConfirmation((NavigationConfirmation)screen);
 //        }
 //    }
-
     /**
      * Get the controller of a given screen.
      *
@@ -166,33 +166,34 @@ public class ScreensController extends StackPane {
      * @throws IllegalArgumentException if there is no screen with such name
      */
     public ScreenInfo navigate(final String name) {
+
+        String currentName = current != null ? current.getScreenName() : " ";
+
+        log.debug("Navigating to: {}, current ={}", name, currentName);
         ScreenInfo requested = screens.get(name);
 
         if (requested != null) {
             // In case it was lazy loaded.
 
-            if (!getChildren().contains(requested.getNode())) {
-                getChildren().add(requested.getNode());
-            }
-
-            if (current != null) {                
-                if (current.getController() instanceof NavigationConfirmation) {
-                    if (((NavigationConfirmation)current.getController()).canNavigateAway()) {
-                        return null;
-                    }
+            if (current != null) {
+                if (!canNavigate()) {
+                    return null;
                 }
                 current.getController().onDeparture();
                 current.getNode().setVisible(false);
             }
+            
+            if (!getChildren().contains(requested.getNode())) {
+                getChildren().add(requested.getNode());
+            }
 
             requested.getNode().setVisible(true);
             current = requested;
+            requested.getController().onArrival();
         } else {
             throw new IllegalArgumentException("Could not navigate to screen " + name);
         }
-        
-        requested.getController().onArrival();
-        
+
         return requested;
     }
 
@@ -216,6 +217,21 @@ public class ScreensController extends StackPane {
 
     public boolean isDialog() {
         return current.dialogInfo != null;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public boolean canNavigate() {
+        if (current == null) {
+            return true;
+        }
+        if (current.getController() instanceof NavigationConfirmation) {
+            NavigationConfirmation nc = ((NavigationConfirmation)current.getController());
+            return nc.canNavigateAway();
+        }
+        return true;
     }
 
     public void closeDialog() {
@@ -270,7 +286,7 @@ public class ScreensController extends StackPane {
         public ScreenInfo clone(ScreensController screensController) {
             return new ScreenInfo(screensController, screenName, fxmlFile, null, null, false);
         }
-        
+
         public void unload() {
             if (!loaded) {
                 return;
@@ -293,7 +309,7 @@ public class ScreensController extends StackPane {
             controller = cs;
 
             loaded = true;
-            
+
             ts = System.currentTimeMillis() - ts;
             log.debug("Loading {} took {} ms", fxmlFile, ts);
         }
@@ -356,4 +372,5 @@ public class ScreensController extends StackPane {
             stage.show();
         }
     }
+
 }
