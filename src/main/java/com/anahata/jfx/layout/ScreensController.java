@@ -119,6 +119,10 @@ public class ScreensController extends StackPane {
         ScreenInfo info = screens.get(screenName);
         return info == null ? null : (T)info.getController();
     }
+    
+    public boolean isScreenRegistered(String screenName) {
+        return screens.get(screenName) != null;
+    }
 
     public DialogContext newDialog(final Stage owner, final String screenName, String title, double width) {
         DialogContext info = new DialogContext(owner, this, screenName, title, width, null, true);
