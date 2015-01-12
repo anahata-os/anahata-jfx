@@ -426,7 +426,9 @@ public class Binding {
             return;
         }
 
+        log.debug("clearMessages calling valid.set(true)");
         valid.set(true);
+        log.debug("clearMessages calling binder.setValid({})", propertyName);
         binder.setValid(propertyName);
 
         if (node instanceof Node) {
@@ -767,6 +769,14 @@ public class Binding {
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, value)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
+            
+            System.out.println("------------------------- trying to bind from model");
+            //---------------------------------------------------//
+            //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
+            //---------------------------------------------------//
+            bindFromModel();
+            //---------------------------------------------------//
+            System.out.println("-------------------------");
 
             long ts3 = System.currentTimeMillis();
             tlog.trace("changed: setting time={} ms", ts3 - ts2);
@@ -776,8 +786,9 @@ public class Binding {
             validate(true);
             long ts4 = System.currentTimeMillis();
             tlog.trace("changed: validation={} ms", ts4 - ts3);
+            
             block = true;
-            binder.setFormModified(Binding.this);
+            binder.setFormModified(null);
             block = false;
             tlog.trace("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
             tlog.trace("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
