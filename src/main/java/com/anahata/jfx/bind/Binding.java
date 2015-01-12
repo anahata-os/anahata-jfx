@@ -788,7 +788,7 @@ public class Binding {
             tlog.trace("changed: validation={} ms", ts4 - ts3);
             
             block = true;
-            binder.setFormModified(null);
+            binder.setFormModified(Binding.this);
             block = false;
             tlog.trace("changed: bind from model={} ms", System.currentTimeMillis() - ts4);
             tlog.trace("changed: RETURNING, elapsed={} ms", System.currentTimeMillis() - ts1);
