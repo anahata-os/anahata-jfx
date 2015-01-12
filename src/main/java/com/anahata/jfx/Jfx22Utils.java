@@ -11,6 +11,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -19,6 +20,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
 public class Jfx22Utils {
     /**
      * Does a repaint or refresh on a TableView by removing and adding the items.
@@ -76,9 +78,13 @@ public class Jfx22Utils {
                 combo.getItems().setAll(t1);
                 
                 combo.setValue(null);
-                if (t1.contains(value)) {
-                    combo.setValue(value);
-                } 
+                combo.setValue(value);
+//                if (t1.contains(value)) {
+//                    log.debug("setting value {}", value);
+//                    combo.setValue(value);
+//                } else {
+//                    log.debug("Value lost {} options where {}", value, combo.getItems());
+//                }
                 binder.setBlock(block);
             }
         });
