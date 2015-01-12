@@ -127,6 +127,26 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
         //TODO use thread pool
         threadPool.submit(this);
     }
+    
+    /**
+     * Launches the task in a new thread, if the current thread is the JavaFX app thread and
+     */
+    public void delayedLaunch(final long delay) {
+        //TODO use thread pool
+        threadPool.submit(new Runnable() {
+            @Override
+            public void run() {
+                log.debug("launching with delay will sleep for {} ms", delay);
+                try {
+                    Thread.sleep(delay);
+                } catch (InterruptedException e) {
+                    
+                }
+                log.debug("launching with delay woke up after {} ms, launching {}", delay);
+                threadPool.submit(ApplicationTask.this);
+            }
+        });
+    }
 
     /**
      * A JavaFX component associated to this task objet that renders taks name, description, progress bar and a stop
