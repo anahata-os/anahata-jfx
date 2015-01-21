@@ -782,7 +782,7 @@ public class Binding {
             tlog.trace("changed: setting time={} ms", ts3 - ts2);
             blog.debug("Setting validation on rootBinder.controller={}",
                        binder.getRootBinder().getController().getClass().getSimpleName());
-            binder.getRootBinder().setValidationRequired();
+            binder.getBaseBinder().setValidationRequired();
             validate(true);
             long ts4 = System.currentTimeMillis();
             tlog.trace("changed: validation={} ms", ts4 - ts3);
