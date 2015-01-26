@@ -770,19 +770,19 @@ public class Binding {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
             
-            System.out.println("------------------------- trying to bind from model");
+//            System.out.println("------------------------- trying to bind from model");
             //---------------------------------------------------//
             //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
             //---------------------------------------------------//
             bindFromModel();
             //---------------------------------------------------//
-            System.out.println("-------------------------");
+//            System.out.println("-------------------------");
 
             long ts3 = System.currentTimeMillis();
             tlog.trace("changed: setting time={} ms", ts3 - ts2);
             blog.debug("Setting validation on rootBinder.controller={}",
                        binder.getRootBinder().getController().getClass().getSimpleName());
-            binder.getRootBinder().setValidationRequired();
+            binder.getBaseBinder().setValidationRequired();
             validate(true);
             long ts4 = System.currentTimeMillis();
             tlog.trace("changed: validation={} ms", ts4 - ts3);

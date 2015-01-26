@@ -44,21 +44,21 @@ import lombok.*;
 @Slf4j
 public class Binder implements BindForm {
     //== attributes ===================================================================================================
-    
+
     @Inject
     private JfxMessages jfxMessages;
 
     @Inject
     private Validator validator;
-    
+
     @Inject
     private JavaFXConfig config;
-    
+
     @Getter
     private Object controller;
 
     private List<Field> controllerFields;
-    
+
     /** Beans to bind to, keyed by an id. */
     @Getter(AccessLevel.PACKAGE)
     private final Map<String, TargetBean> targetBeans = new HashMap<>();
@@ -67,9 +67,9 @@ public class Binder implements BindForm {
     private final List<Binding> bindings = new ArrayList<>(40);
 
     private Map<Object, Binding> bindingsByNode;
-    
+
     private final Map<String, List<Binding>> bindingsById = new HashMap<>();
-    
+
     private final BooleanProperty formValid = new SimpleBooleanProperty(true);
 
     private final BooleanProperty thisFormValid = new SimpleBooleanProperty(true);
@@ -77,7 +77,7 @@ public class Binder implements BindForm {
     private final BooleanProperty globalValid = new SimpleBooleanProperty(true);
 
     private final BooleanProperty formModified = new SimpleBooleanProperty(false);
-    
+
     private final BooleanProperty thisFormModified = new SimpleBooleanProperty(false);
 
     private final SetProperty<String> invalidProperties = new SimpleSetProperty<>(FXCollections.observableSet(
@@ -111,25 +111,23 @@ public class Binder implements BindForm {
     private final Map<Binding, View> bindingViews = new HashMap<>();
 
     private final Map<Pane, View> subViews = new HashMap<>();
-    
+
     @Getter
     @Setter
     private Binder rootBinder;
-    
+
     @Getter
     @Setter
     private Node focusedField;
-    
+
     private List<BindListener> listeners = new ArrayList<>();
-    
+
     //== initialization ===============================================================================================
-    
     public Binder() {
         thisFormValid.bind(invalidProperties.emptyProperty());
     }
 
     //== public methods ===============================================================================================
-    
     /**
      * Initialize a controller with target beans.
      *
@@ -151,50 +149,53 @@ public class Binder implements BindForm {
 
             if (bindModel != null) {
                 Validate.validState(ObjectProperty.class.isAssignableFrom(field.getType()),
-                        "@BindModel field %s is not an ObjectProperty", field.getName());
+                                    "@BindModel field %s is not an ObjectProperty", field.getName());
                 final ObjectProperty targetBean = ReflectionUtils.readField(controller, ObjectProperty.class, field);
                 Validate.validState(targetBean != null, "@BindModel field %s is null", field.getName());
                 Validate.validState(!targetBeans.containsKey(bindModel.id()),
-                        "A @BindModel with id %s has already been defined, field %s.%s is invalid",
-                        bindModel.id(), controller.getClass().getSimpleName(), field.getName());
-                targetBeans.put(bindModel.id(), new TargetBean(validator, bindModel.id(), targetBean, bindModel.autoBind()));
+                                    "A @BindModel with id %s has already been defined, field %s.%s is invalid",
+                                    bindModel.id(), controller.getClass().getSimpleName(), field.getName());
+                targetBeans.put(bindModel.id(), new TargetBean(validator, bindModel.id(), targetBean,
+                                                               bindModel.autoBind()));
             }
 
             BindView bindView = field.getAnnotation(BindView.class);
 
             if (bindView != null) {
                 Validate.validState(Pane.class.isAssignableFrom(field.getType()),
-                        "@BindView field %s is not a Pane", field.getName());
+                                    "@BindView field %s is not a Pane", field.getName());
                 Pane pane = ReflectionUtils.readField(controller, Pane.class, field);
                 Validate.validState(pane != null, "@BindView field %s is null", field.getName());
                 Validate.validState(view == null,
-                        "A @BindView has already been defined, use @BindSubView for child views; node={}", pane);
+                                    "A @BindView has already been defined, use @BindSubView for child views; node={}",
+                                    pane);
                 log.debug("Registering view with pane: {}", pane);
                 view = new View(pane);
             }
-            
+
             BindReadOnly bindReadOnly = field.getAnnotation(BindReadOnly.class);
-            
+
             if (bindReadOnly != null) {
                 Validate.validState(Node.class.isAssignableFrom(field.getType()),
-                        "@BindReadOnly field %s is not a Node", field.getName());
+                                    "@BindReadOnly field %s is not a Node", field.getName());
                 Node node = ReflectionUtils.readField(controller, Node.class, field);
                 Validate.validState(node != null, "@BindReadOnly field %s is null", field.getName());
-                
+
                 if (TableView.class.isAssignableFrom(field.getType())) {
                     readOnlyTables.add((TableView)node);
                 } else {
                     readOnlyNodes.add(node);
                 }
             }
-            
+
             BindReadOnlyModel bindReadOnlyModel = field.getAnnotation(BindReadOnlyModel.class);
-            
+
             if (bindReadOnlyModel != null) {
                 Validate.validState(ObservableValue.class.isAssignableFrom(field.getType()),
-                        "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
+                                    "@BindReadOnlyModel field %s is not an ObservableValue<Boolean>", field.getName());
                 Validate.validState(readOnly == null,
-                        "A @BindReadOnlyModel has been defined twice, second one is for field %s", field.getName());
+                                    "A @BindReadOnlyModel has been defined twice, second one is for field %s",
+                                    field.getName());
                 readOnly = ReflectionUtils.readField(controller, ObservableValue.class, field);
             }
         }
@@ -206,13 +207,13 @@ public class Binder implements BindForm {
             BindTable bindTable = field.getAnnotation(BindTable.class);
 
             Validate.validState(bind == null || bindTable == null,
-                    "Both @Bind and @BindTable cannot be declared on the same property: %s", field.getName());
+                                "Both @Bind and @BindTable cannot be declared on the same property: %s", field.getName());
 
             if (bind != null) {
                 Validate.validState(!TableView.class.isAssignableFrom(field.getType()),
-                        "Property for @Bind cannot be a TableView: %s", field.getName());
+                                    "Property for @Bind cannot be a TableView: %s", field.getName());
                 Validate.validState(bind.property() != null && bind.property().length >= 1,
-                        "At least one property must be defined for @Bind");
+                                    "At least one property must be defined for @Bind");
 
                 final MetaModelProperty[] mmFields = new MetaModelProperty[bind.property().length];
 
@@ -224,37 +225,38 @@ public class Binder implements BindForm {
                 final TargetBean targetBean = targetBeans.get(bind.id());
 
                 Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s",
-                        declaringClass.getName(), controller);
+                                 declaringClass.getName(), controller);
 
                 if (targetBean != null) {
                     final Class<? extends Converter> converterClass = bind.converter();
                     Converter converter;
-                    
+
                     try {
                         converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, converterClass);
                     } catch (Exception e) {
                         // Try an inner class.
                         converter = ReflectionUtils.getInstanceIfNotBase(Converter.class, converterClass, controller);
                     }
-                    
+
                     final Class<? extends KeystrokeFilter> filterClass = bind.keystrokeFilter();
                     final KeystrokeFilter filter = ReflectionUtils.getInstanceIfNotBase(KeystrokeFilter.class,
-                            filterClass);
+                                                                                        filterClass);
                     final Object node = ReflectionUtils.readField(controller, Object.class, field);
                     final Class[] args = ReflectionUtils.getGenericArgs(field);
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
-                            targetBean, mmFields, converter, filter, jfxMessages, bind.readOnly(),
-                            bind.id());
+                                                        targetBean, mmFields, converter, filter, jfxMessages,
+                                                        bind.readOnly(),
+                                                        bind.id());
                     bindings.add(binding);
                     List<Binding> idBindings = bindingsById.get(bind.id());
-                    
+
                     if (idBindings == null) {
                         idBindings = new ArrayList<>();
                         bindingsById.put(bind.id(), idBindings);
                     }
-                    
+
                     idBindings.add(binding);
-                    
+
                     if (BindForm.class.isAssignableFrom(field.getType())) {
                         final BindForm bindForm = (BindForm)node;
                         log.debug("Found BindForm {}, setting parent bind form as {}", field, getBestParentBindForm());
@@ -266,9 +268,9 @@ public class Binder implements BindForm {
                 }
             } else if (bindTable != null) {
                 Validate.validState(TableView.class.isAssignableFrom(field.getType()),
-                        "Property for @BindTable must be a TableView: %s", field.getName());
+                                    "Property for @BindTable must be a TableView: %s", field.getName());
                 Validate.validState(bindTable.property() != null && bindTable.property().length >= 1,
-                        "At least one property must be defined for @BindTable");
+                                    "At least one property must be defined for @BindTable");
 
                 final MetaModelProperty[] mmFields = new MetaModelProperty[bindTable.property().length];
 
@@ -281,13 +283,13 @@ public class Binder implements BindForm {
                 final TableView tableView = ReflectionUtils.readField(controller, TableView.class, field);
 
                 Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s",
-                        declaringClass.getName(), controller);
+                                 declaringClass.getName(), controller);
 
                 BindingTableView bindingTableView = new BindingTableView(tableView, bindTable.tableRow());
                 bindingTableView.setParentBindForm(this);
                 bindForms.add(bindingTableView);
                 final Binding binding = new Binding(this, validator, tableView, null, targetBean,
-                        mmFields, null, null, jfxMessages, true, bindTable.id());
+                                                    mmFields, null, null, jfxMessages, true, bindTable.id());
                 bindingTableView.setParentBinding(binding);
                 bindingTableView.setRootBinder(rootBinder);
                 bindings.add(binding);
@@ -302,9 +304,8 @@ public class Binder implements BindForm {
             }
 
             // Bind the valid and modified properties to any child BindForm implementations.
-            
             refreshBindFormBindings();
-            
+
             ObjectProperty defaultModelBeanProperty = getModelBeanProperty(DEFAULT_ID);
             BindSave bindSave = field.getAnnotation(BindSave.class);
 
@@ -321,7 +322,7 @@ public class Binder implements BindForm {
                         }
                     }
                 });
-                
+
                 if (defaultModelBeanProperty != null) {
                     button.disableProperty().bind(defaultModelBeanProperty.isNull());
                 }
@@ -344,8 +345,9 @@ public class Binder implements BindForm {
                     @Override
                     public void invalidated(Observable o) {
                         final List<Binding> bindingsList = bindingsById.get(targetBean.getId());
-                        
+
                         if (bindingsList != null) {
+                            log.debug("calling bindFromModelList bean= {}", targetBean.getBean().get());
                             bindFromModelList(bindingsList);
                         }
                     }
@@ -354,7 +356,6 @@ public class Binder implements BindForm {
         }
 
         // Map controls to bindings.
-
         bindingsByNode = new HashMap<>(bindings.size());
 
         for (Binding binding : bindings) {
@@ -362,42 +363,39 @@ public class Binder implements BindForm {
         }
 
         // Configure child BindForm objects for binding of validation groups.
-
         validations = new ValidationsImpl(rootBinder, bindForms);
 
         bindingPhase.set(BindingPhase.USER_INPUT);
 
         // Setup all BindSubView annotations.
-
         for (final Field field : controllerFields) {
             BindSubView bindSubView = field.getAnnotation(BindSubView.class);
 
             if (bindSubView != null) {
                 Validate.validState(Pane.class.isAssignableFrom(field.getType()),
-                        "@BindSubView field %s is not a Pane", field.getName());
+                                    "@BindSubView field %s is not a Pane", field.getName());
                 Pane pane = ReflectionUtils.readField(controller, Pane.class, field);
                 Validate.validState(pane != null, "@BindSubView field %s is null", field.getName());
                 View subView = new View(pane);
                 subViews.put(pane, subView);
             }
         }
-        
+
         // Set up read only node processing.
-        
         if (readOnly != null) {
             log.debug("init: Have a read only model, processing read only nodes");
             // TODO now only need one list
             ReadOnlyUtils.bindReadOnlyList(readOnly, readOnlyNodes);
             ReadOnlyUtils.bindReadOnlyList(readOnly, readOnlyTables);
         }
-        
+
         log.debug("init: RETURN, controller={}", controller.getClass().getSimpleName());
     }
-    
+
     public void addListener(@NonNull BindListener listener) {
         listeners.add(listener);
     }
-    
+
     /**
      * Bind model values to the view.
      */
@@ -405,24 +403,27 @@ public class Binder implements BindForm {
     public void bindFromModel() {
         bindFromModel(true);
     }
+
     /**
      * Bind model values to the view.
+     *
+     * @param clearMessages
      */
     public void bindFromModel(boolean clearMessages) {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         setValidationRequired();
-        
+
         if (clearMessages) {
             for (Binding binding : bindings) {
                 binding.clearMessages();
             }
         }
-        
+
         globalValid.set(true);
         invalidProperties.clear();
-        
+
         getRootBinder().preBindFromModel();
-        
+
         for (Binding binding : bindings) {
             binding.bindFromModel();
         }
@@ -444,7 +445,7 @@ public class Binder implements BindForm {
         globalValid.set(true);
         setValidationRequired();
         getRootBinder().preBindFromModel();
-        
+
         for (Object node : nodes) {
             Binding binding = bindingsByNode.get(node);
 
@@ -456,13 +457,13 @@ public class Binder implements BindForm {
         validate(false);
         bindingPhase.set(BindingPhase.USER_INPUT);
     }
-    
+
     private void bindFromModelList(List<Binding> bindingList) {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         globalValid.set(true);
         setValidationRequired();
         getRootBinder().preBindFromModel();
-        
+
         for (Binding binding : bindingList) {
             binding.bindFromModel();
         }
@@ -470,7 +471,7 @@ public class Binder implements BindForm {
         validate(false);
         bindingPhase.set(BindingPhase.USER_INPUT);
     }
-    
+
     /**
      * A property indicating if the form is valid.
      *
@@ -529,10 +530,10 @@ public class Binder implements BindForm {
         Binding binding = bindingsByNode.get(node);
         return binding != null ? binding.inContextProperty() : null;
     }
-    
+
     /**
      * Get the property that sets whether lists only show active entries.
-     * 
+     *
      * @param node The node.
      * @return The active property.
      */
@@ -540,7 +541,7 @@ public class Binder implements BindForm {
         Binding binding = bindingsByNode.get(node);
         return binding != null ? binding.activeOnlyProperty() : null;
     }
-    
+
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
@@ -562,9 +563,9 @@ public class Binder implements BindForm {
     public void bindFromModelExcludingNode(Object node) {
         log.debug("bindFromModelExcludingNode node={}, parentBindForm={}, controller={}", node, parentBindForm, controller);
         Validate.notNull(node);
-        
+
         //Fix for long story issue of moneyField not binding upwards.
-        if (parentBindForm != null && parentBindForm != node) {            
+        if (parentBindForm != null && parentBindForm != node) {
             log.debug("{} Calling bindFromModelExcludingNode on {}", this, parentBindForm);
             parentBindForm.bindFromModelExcludingNode(controller);
         } else {
@@ -574,7 +575,7 @@ public class Binder implements BindForm {
 
         Set<Object> excluded = BindUtils.getAllControllers(node);
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
-        
+
         for (Binding binding : bindings) {
             if (!excluded.contains(binding.getNode())) {
                 log.debug("{} bindFromModelExcludingNode calling binding.bindFromModel on node = {}", this, node);
@@ -594,7 +595,7 @@ public class Binder implements BindForm {
     @Override
     public void setExcludeNodes(Object... nodes) {
     }
-    
+
     @Override
     public void addValidationGroup(Class<?> validationGroup) {
         validations.addValidationGroup(validationGroup);
@@ -693,27 +694,27 @@ public class Binder implements BindForm {
     @Override
     public void resetFormModified() {
         thisFormModified.set(false);
-        
+
         for (BindForm bindForm : bindForms) {
             bindForm.resetFormModified();
         }
     }
-    
+
     public boolean isThisFormModified() {
         return thisFormModified.get();
     }
-    
+
     public void setThisFormModified(boolean modified) {
         thisFormModified.set(modified);
     }
-    
+
     public void addBindForm(BindForm bindForm) {
         Validate.notNull(bindForm, "A BindForm is required");
         bindForm.setParentBindForm(this);
         bindForms.add(bindForm);
         refreshBindFormBindings();
     }
-    
+
     public <T extends BindForm> void addBindForms(List<T> bindForms) {
         Validate.notNull(bindForms, "bindForms can not be null");
         for (T bindForm : bindForms) {
@@ -722,28 +723,28 @@ public class Binder implements BindForm {
         }
         refreshBindFormBindings();
     }
-    
+
     public <T extends BindForm> void removeBindForms(List<T> bindForms) {
         Validate.notNull(bindForms, "bindForms can not be null");
         for (T bindForm : bindForms) {
             Validate.isTrue(bindForms.contains(bindForm), "The BindForm was not found: %s", bindForm);
-            bindForm.setParentBindForm(null);            
+            bindForm.setParentBindForm(null);
         }
         this.bindForms.removeAll(bindForms);
         refreshBindFormBindings();
     }
-    
+
     public void removeBindForm(BindForm bindForm) {
         Validate.notNull(bindForm, "A BindForm is required");
-        
+
         bindForm.setParentBindForm(null);
         bindForms.remove(bindForm);
         refreshBindFormBindings();
     }
-    
+
     /**
      * Get the target bean for the given bean id.
-     * 
+     *
      * @param id The bean id. Required.
      * @return The target bean.
      * @throws NullPointerException If id is null.
@@ -753,16 +754,16 @@ public class Binder implements BindForm {
         TargetBean tb = targetBeans.get(id);
         return tb == null ? null : tb.getBean().get();
     }
-    
+
     /**
      * Focus to the last edited field, if set.
-     * 
+     *
      * @param runLater Set to true to run it later.
      */
     public void focusLastEdited(boolean runLater) {
         JfxUtils.focusNicely(getRootBinder().getFocusedField(), runLater);
     }
-    
+
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
@@ -790,16 +791,16 @@ public class Binder implements BindForm {
         //getBaseBinder().bindFromModel(false);
         getBaseBinder().refreshSubViewValid();
     }
-    
+
     @Override
     public void setValidationRequired() {
         log.trace("setValidationRequired");
         
         for (TargetBean tb : targetBeans.values()) {
             log.trace("setValidationRequired: Setting on target bean id={}", tb.getId());
-            tb.setRequiresValidation(true);
-        }
-        
+                tb.setRequiresValidation(true);
+            }
+
         for (BindForm bindForm : bindForms) {
             log.trace("setValidationRequired: Setting on BindForm {}", bindForm.getClass().getSimpleName());
             bindForm.setValidationRequired();
@@ -807,8 +808,9 @@ public class Binder implements BindForm {
     }
     
     //== private methods ==============================================================================================
-    
-    private Binder getBaseBinder() {
+
+    //== private methods ==============================================================================================
+    public Binder getBaseBinder() {
         Binder current = this;
         BindForm parent = getParentBindForm();
 
@@ -843,9 +845,9 @@ public class Binder implements BindForm {
 
     private void bindFromModelExcludingBinding(Binding excludeBinding) {
         log.debug("bindFromModelExcludingBinding: ENTRY excludeBinding.propertyName={}",
-                excludeBinding != null ? excludeBinding.getPropertyName() : "{null}");
+                  excludeBinding != null ? excludeBinding.getPropertyName() : "{null}");
 
-        if (parentBindForm != null) {            
+        if (parentBindForm != null) {
             parentBindForm.bindFromModelExcludingNode(controller);
         } else {
             log.debug("Binder for controller {} doesn't have a parent bind form", controller);
@@ -856,8 +858,8 @@ public class Binder implements BindForm {
 
         for (Binding binding : bindings) {
             if (!binding.equals(excludeBinding)) {
-                binding.bindFromModel();
-            }
+            binding.bindFromModel();
+        }
         }
 
         validateExcludingBinding(false, excludeBinding);
@@ -867,8 +869,8 @@ public class Binder implements BindForm {
     private void validateExcludingBinding(boolean publishError, Binding excludeBinding) {
         for (Binding binding : bindings) {
             if (!excludeBinding.equals(binding)) {
-                binding.validate(publishError);
-            }
+            binding.validate(publishError);
+        }
         }
 
         for (BindForm bindForm : bindForms) {
@@ -877,11 +879,11 @@ public class Binder implements BindForm {
             }
         }
     }
-    
+
     private void refreshBindFormBindings() {
         formValid.unbind();
         formModified.unbind();
-        
+
         if (!bindForms.isEmpty()) {
             final int bindFormsSize = bindForms.size();
             final BooleanExpression[] validArray = new BooleanExpression[bindFormsSize];
@@ -901,21 +903,21 @@ public class Binder implements BindForm {
             formModified.bind(thisFormModified);
         }
     }
-    
+
     private void preBindFromModel() {
         for (BindListener listener : listeners) {
             listener.preBindFromModel();
         }
     }
-    
+
     public BindForm getBestParentBindForm() {
         return controller instanceof BindForm ? (BindForm) controller : parentBindForm;
     }
-    
+
     public ObjectProperty getModelBeanProperty(String id) {
         return targetBeans.get(id).getBean();
     }
-    
+
     //== classes ======================================================================================================
     
     public static enum BindingPhase {
