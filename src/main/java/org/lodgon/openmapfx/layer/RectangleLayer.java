@@ -1,0 +1,112 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package org.lodgon.openmapfx.layer;
+
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import org.lodgon.openmapfx.core.LayeredMap;
+import org.lodgon.openmapfx.core.MapLayer;
+
+/**
+ * A PositionLayer is used to show an Image or a Node at the position that is
+ * maintained by this layer. Once a PositionLayer is created, it should be added
+ * to a LayeredMap. This LayeredMap is further responsible for doing the
+ * required calculations.
+ *
+ * @see LayeredMap#getLayers()
+ * @author johan
+ */
+public class RectangleLayer extends Parent implements MapLayer, InvalidationListener {
+
+    private double lat;
+    private double lon;
+    private double lat2;
+    private double lon2;
+    private Rectangle rectangle = new Rectangle(0, 0, Color.web("0xFF0000",0.2));
+    private Label label = new Label();
+    private LayeredMap layeredMap;
+
+
+    /**
+     * Create a PositionLayer with a specific Node that serves as the icon for
+     * the location. The node can be styled using css. When the position
+     * changes, the provided translateX and translateY will be added to the new
+     * x and y translations.
+     *
+     * @param icon the icon Node.
+     * @param translateX extra x translation to add to the icon
+     * @param translateY extra y translation to add to the icon
+     */
+    public RectangleLayer(String text) {
+        getChildren().add(rectangle);
+        label.setText(text);
+        getChildren().add(label);
+        
+        label.translateXProperty().bind(rectangle.translateXProperty().add(rectangle.widthProperty().subtract(label.widthProperty()).divide(2)));
+        label.translateYProperty().bind(rectangle.translateYProperty().add(rectangle.heightProperty().subtract(label.heightProperty()).divide(2)));
+        label.visibleProperty().bind(label.widthProperty().lessThan(rectangle.widthProperty()).and(label.heightProperty().lessThan(rectangle.heightProperty())));
+    }
+
+    @Override
+    public Node getView() {
+        return this;
+    }
+    
+    public void setFill(Color color) {
+        rectangle.setFill(color);
+    }
+
+    public void updatePosition(double lat, double lon, double lat2, double lon2) {
+        this.lat = lat;
+        this.lon = lon;
+        this.lat2 = lat2;
+        this.lon2 = lon2;
+        refreshLayer();
+    }
+
+    protected void refreshLayer() {
+        Point2D cartPoint = this.layeredMap.getMapPoint(lat, lon);
+        Point2D cartPoint2 = this.layeredMap.getMapPoint(lat2, lon2);
+        if (cartPoint == null || cartPoint2 == null) {
+            System.out.println("[JVDBG] Null cartpoint, probably no scene, dont show.");
+            return;
+        }
+        
+        rectangle.setVisible(true);
+        rectangle.setTranslateX(cartPoint.getX());
+        rectangle.setTranslateY(cartPoint.getY());
+        double width = cartPoint2.getX() - cartPoint.getX();
+        double height = cartPoint2.getY() - cartPoint.getY();        
+        rectangle.setHeight(height);
+        rectangle.setWidth(width);
+        
+        
+    }
+
+    @Override
+    public void gotLayeredMap(LayeredMap map) {
+        this.layeredMap = map;
+        this.layeredMap.zoomProperty().addListener(this);
+        this.layeredMap.centerLatitudeProperty().addListener(this);
+        this.layeredMap.centerLongitudeProperty().addListener(this);
+        this.layeredMap.xShiftProperty().addListener(this);
+        this.layeredMap.yShiftProperty().addListener(this);
+        refreshLayer();
+    }
+
+    @Override
+    public void invalidated(Observable observable) {
+        refreshLayer();
+    }
+    
+
+}
