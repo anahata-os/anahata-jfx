@@ -38,7 +38,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Region;
 import javafx.scene.transform.Scale;
-import org.lodgon.openmapfx.core.MapArea;
 import static java.lang.Math.*;
 
 /**
@@ -97,7 +96,7 @@ public class MapTile extends Region {
         }
         image = new Image(url, true);
         
-        image.widthProperty().addListener((o) -> {System.out.println("Image width: " + image.getWidth());});
+        //image.widthProperty().addListener((o) -> {System.out.println("Image width: " + image.getWidth());});
         
         loading.bind(image.progressProperty().lessThan(1.));
         ImageView iv = new ImageView(image);
