@@ -546,6 +546,9 @@ public class Binder implements BindForm {
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
 
+        log.debug("validating= {}", controller.getClass().getSimpleName());
+        //log.debug("excluding= {}", Arrays.asList(excludeNodes));
+        
         for (Binding binding : bindings) {
             if (!excluded.contains(binding.getNode())) {
                 binding.validate(publishError);
@@ -583,7 +586,9 @@ public class Binder implements BindForm {
             }
         }
 
-        validate(false, node);
+        // passing null for validation so it does not exclude it from validating phase
+        // when it is excluded it does not clear old validation errors
+        validate(false, (Object)null);
         bindingPhase.set(BindingPhase.USER_INPUT);
     }
 
@@ -767,11 +772,15 @@ public class Binder implements BindForm {
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
+        log.debug("setValid propertyName= {}", propertyName);        
         invalidProperties.remove(propertyName);
+        log.debug("invalidProperties= {}", invalidProperties);
     }
 
     void setInvalid(String propertyName) {
+        log.debug("setInvalid propertyName= {}", propertyName);
         invalidProperties.add(propertyName);
+        log.debug("invalidProperties= {}", invalidProperties);
     }
 
     void setGlobalValid() {
