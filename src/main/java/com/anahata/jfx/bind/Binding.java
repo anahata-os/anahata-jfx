@@ -334,6 +334,7 @@ public class Binding {
         if (nodeIsBindForm) {
             //should de exclude nodes property
             BindUtils.getBindForm(node).setExcludeNodes(excludeNodes);
+            log.debug("node is bind form bindFromModel call on= {}", node);
             BindUtils.getBindForm(node).bindFromModel();
         }
 
@@ -539,6 +540,9 @@ public class Binding {
             }
         }
 
+        log.debug("cvs= {}", cvs);
+        log.debug("classViolations= {}", classViolations);
+        log.debug("bean= {}", targetBean.getBean());
         // Loop through violations, set invalid status for groups encountered.
         binder.setValid(propertyName);
 

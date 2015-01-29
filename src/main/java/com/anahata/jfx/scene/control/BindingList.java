@@ -159,6 +159,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         for (Node node : getChildren()) {
             @SuppressWarnings("unchecked")
             final C control = (C)node;
+            log.debug("calling bindFromModel on control= {}", control);
             control.bindFromModel();
         }
     }
