@@ -3,7 +3,6 @@
  */
 package com.anahata.jfx.concurrent;
 
-import com.anahata.jfx.JavaFxRemoteServiceProxy;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.util.List;
