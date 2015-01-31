@@ -1,7 +1,7 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.jfx;
+package com.anahata.jfx.concurrent;
 
 import com.anahata.jfx.concurrent.ApplicationTask;
 import com.anahata.util.formatting.Displayable;
@@ -64,7 +64,6 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                 protected void failed() {
                     super.failed();
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getException());
-
                 }
 
             };
