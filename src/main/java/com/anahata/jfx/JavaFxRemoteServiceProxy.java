@@ -33,10 +33,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
 
         if (Platform.isFxApplicationThread()) {
 
-            if (nodeToDisable != null) {
-                nodeToDisable.disableProperty().unbind();
-            }
-
+            
             final Object key = new Object();
             ApplicationTask applicationTask = new ApplicationTask() {
 
@@ -73,27 +70,16 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             };
 
             if (nodeToDisable != null) {
+                nodeToDisable.disableProperty().unbind();
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
             }
-
+            
             applicationTask.launch();
             Object returnObj;
             try {
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
-                String msg = "Exceptiong attempting to enter the nested event loop to process the call in background."
-                        + " @Background annotation only works for system generated events like clicking on the moust button or a key on the keyboard. "
-                        + "Sounds hillarious but it is true."
-                        + "If the remote service annotated as Backgroun is called in one of this scenarios:\n "
-                        + "\n1) from a JMS initiated event or the application startup or "
-                        + "\n2) at application startup or"
-                        + "\n3) by a non javafx thread that called Platform.runLater. "
-                        + "\nIf you want to do the server call in the background you can "                        
-                        + "\n- inject the same service without the @Background annotation and do it the old way and use an ApplicationTask (cases 1 and 3)"
-                        + "\n- move the code that calls the service from init() or postInit() to onArrival(). (case 2)"
-                        + "\nThanks for your understanding."
-                        ;
-                
+                String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
                 log.error(msg, e);
                 throw new RuntimeException(msg,e);
             }
