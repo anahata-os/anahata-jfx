@@ -3,15 +3,15 @@
  */
 package com.anahata.jfx.concurrent;
 
-import com.anahata.jfx.concurrent.ApplicationTask;
 import com.anahata.util.formatting.Displayable;
 import com.anahata.util.progress.ProgressMessage;
-import com.anahata.util.transport.RemoteServiceProxy;
 import com.sun.javafx.tk.Toolkit;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import static org.apache.commons.lang3.ClassUtils.*;
 
@@ -20,7 +20,19 @@ import static org.apache.commons.lang3.ClassUtils.*;
  * @author Vijay *
  */
 @Slf4j
-public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
+public class BackgroundInvocationHandler implements InvocationHandler {
+    
+    @Setter
+    protected Node nodeToDisable;
+
+    @Setter
+    protected Object delegate;
+
+    public static void disableWhileRunning(Node node, Object... proxies) {
+        for (Object remoteService : proxies) {
+            ((BackgroundInvocationHandler)Proxy.getInvocationHandler(remoteService)).setNodeToDisable(node);
+        }
+    }
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -52,7 +64,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                         }
                     }
 
-                    return method.invoke(service, args);
+                    return method.invoke(delegate, args);
                 }
 
                 @Override
@@ -90,25 +102,25 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             }
 
         } else {
-            return method.invoke(service, args);
+            return method.invoke(delegate, args);
         }
 
     }
 
     /**
-     * Creates the proxy for the given service disabling the node specified while running.
+     * Creates the proxy for the given delegate disabling the node specified while running.
      *
      * @param <T>
      * @param service
      * @param node
      * @return
      */
-    public static <T> T newAsynchProxy(T service, Node node) {
-        JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
-        proxy.setService(service);
+    public static <T> T newAsynchProxy(T delegate, Node node) {
+        BackgroundInvocationHandler proxy = new BackgroundInvocationHandler();
+        proxy.setDelegate(delegate);
         proxy.setNodeToDisable(node);
-        return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(),
-                getAllInterfaces(service.getClass()).toArray(new Class[0]), proxy);
+        return (T)Proxy.newProxyInstance(delegate.getClass().getClassLoader(),
+                getAllInterfaces(delegate.getClass()).toArray(new Class[0]), proxy);
     }
 
 }
