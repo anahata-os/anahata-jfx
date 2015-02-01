@@ -16,7 +16,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.ImageViewBuilder;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.*;
 import javafx.util.Duration;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
@@ -25,6 +24,7 @@ import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import static com.anahata.jfx.message.JfxMessage.Severity.*;
+import javafx.scene.layout.*;
 
 /**
  * Display growling messages in a dialog. This will auto-show if there are messages. Clients must create a producer
@@ -150,7 +150,7 @@ public class Growl {
     }
     
     void processAddMessageEvent(@Observes JfxMessageContext messageContext) {
-        log.info("Got a new message");
+        log.debug("Got a new message");
         
         if (messageContext.getNode() != null) {
             return;
@@ -181,7 +181,7 @@ public class Growl {
     }
     
     public void processClearAllMessagesEvent(@Observes JfxMessages jfxContext) {
-        log.info("Clearing messages");
+        log.debug("Clearing messages");
         
         messages.clear();
         vbox.getChildren().clear();
