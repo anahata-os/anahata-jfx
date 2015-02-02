@@ -5,6 +5,7 @@ package com.anahata.jfx.concurrent;
  * 
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@Deprecated
 public interface BackgroundLoading<T> {
     /**
      * Performs the data load (runs on non jfx thread).

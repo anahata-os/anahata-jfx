@@ -11,7 +11,7 @@ public class ShortDateTimeConverter extends AbstractDateConverter  {
 
     @Override
     public String getPattern() {
-        return "dd/MM/yyyy hh:mm";
+        return "d/M/yy HH:mm";
     }
 
 }

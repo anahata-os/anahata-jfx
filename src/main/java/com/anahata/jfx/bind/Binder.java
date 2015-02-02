@@ -344,6 +344,13 @@ public class Binder implements BindForm {
                 targetBean.getBean().addListener(new InvalidationListener() {
                     @Override
                     public void invalidated(Observable o) {
+                        //Pablo:looks like when setting the model to a different subclass, 
+                        //dirty validation constraints from a previous class are not cleaned up
+                        //for Example RoomPrivateSession was in the model with a validation constraint of
+                        //RoomPrivateSession.room. Changed the model LapDancePrivateSession and 
+                        //invalidProperties= SetProperty [value: [room]] was still displayed, 
+                        //Goran please review
+                        targetBean.setRequiresValidation(true);
                         final List<Binding> bindingsList = bindingsById.get(targetBean.getId());
 
                         if (bindingsList != null) {

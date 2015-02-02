@@ -3,7 +3,6 @@
  */
 package com.anahata.jfx.concurrent;
 
-import com.anahata.jfx.JavaFxRemoteServiceProxy;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -38,7 +37,7 @@ public class BackgroundProcessor {
             for (Field f : fields) {
                 if (f.isAnnotationPresent(Background.class)) {
                     Object o = f.get(controller);
-                    o = JavaFxRemoteServiceProxy.newAsynchProxy(o, n);
+                    o = BackgroundInvocationHandler.newAsynchProxy(o, n);
                     f.set(controller, o);
                 }
             }

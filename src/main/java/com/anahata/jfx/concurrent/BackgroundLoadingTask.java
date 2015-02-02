@@ -14,6 +14,7 @@ import javafx.scene.Node;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@Deprecated
 public class BackgroundLoadingTask<T> {
     private BackgroundLoading<T> backgroundLoading;
 

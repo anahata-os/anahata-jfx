@@ -1,17 +1,17 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.jfx;
+package com.anahata.jfx.concurrent;
 
-import com.anahata.jfx.concurrent.ApplicationTask;
 import com.anahata.util.formatting.Displayable;
 import com.anahata.util.progress.ProgressMessage;
-import com.anahata.util.transport.RemoteServiceProxy;
 import com.sun.javafx.tk.Toolkit;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import static org.apache.commons.lang3.ClassUtils.*;
 
@@ -20,7 +20,19 @@ import static org.apache.commons.lang3.ClassUtils.*;
  * @author Vijay *
  */
 @Slf4j
-public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
+public class BackgroundInvocationHandler implements InvocationHandler {
+    
+    @Setter
+    protected Node nodeToDisable;
+
+    @Setter
+    protected Object delegate;
+
+    public static void disableWhileRunning(Node node, Object... proxies) {
+        for (Object remoteService : proxies) {
+            ((BackgroundInvocationHandler)Proxy.getInvocationHandler(remoteService)).setNodeToDisable(node);
+        }
+    }
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -33,10 +45,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
 
         if (Platform.isFxApplicationThread()) {
 
-            if (nodeToDisable != null) {
-                nodeToDisable.disableProperty().unbind();
-            }
-
+            
             final Object key = new Object();
             ApplicationTask applicationTask = new ApplicationTask() {
 
@@ -55,7 +64,7 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                         }
                     }
 
-                    return method.invoke(service, args);
+                    return method.invoke(delegate, args);
                 }
 
                 @Override
@@ -67,33 +76,21 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
                 protected void failed() {
                     super.failed();
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getException());
-
                 }
 
             };
 
             if (nodeToDisable != null) {
+                nodeToDisable.disableProperty().unbind();
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
             }
-
+            
             applicationTask.launch();
             Object returnObj;
             try {
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
-                String msg = "Exceptiong attempting to enter the nested event loop to process the call in background."
-                        + " @Background annotation only works for system generated events like clicking on the moust button or a key on the keyboard. "
-                        + "Sounds hillarious but it is true."
-                        + "If the remote service annotated as Backgroun is called in one of this scenarios:\n "
-                        + "\n1) from a JMS initiated event or the application startup or "
-                        + "\n2) at application startup or"
-                        + "\n3) by a non javafx thread that called Platform.runLater. "
-                        + "\nIf you want to do the server call in the background you can "                        
-                        + "\n- inject the same service without the @Background annotation and do it the old way and use an ApplicationTask (cases 1 and 3)"
-                        + "\n- move the code that calls the service from init() or postInit() to onArrival(). (case 2)"
-                        + "\nThanks for your understanding."
-                        ;
-                
+                String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
                 log.error(msg, e);
                 throw new RuntimeException(msg,e);
             }
@@ -105,25 +102,25 @@ public class JavaFxRemoteServiceProxy extends RemoteServiceProxy {
             }
 
         } else {
-            return method.invoke(service, args);
+            return method.invoke(delegate, args);
         }
 
     }
 
     /**
-     * Creates the proxy for the given service disabling the node specified while running.
+     * Creates the proxy for the given delegate disabling the node specified while running.
      *
      * @param <T>
      * @param service
      * @param node
      * @return
      */
-    public static <T> T newAsynchProxy(T service, Node node) {
-        JavaFxRemoteServiceProxy proxy = new JavaFxRemoteServiceProxy();
-        proxy.setService(service);
+    public static <T> T newAsynchProxy(T delegate, Node node) {
+        BackgroundInvocationHandler proxy = new BackgroundInvocationHandler();
+        proxy.setDelegate(delegate);
         proxy.setNodeToDisable(node);
-        return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(),
-                getAllInterfaces(service.getClass()).toArray(new Class[0]), proxy);
+        return (T)Proxy.newProxyInstance(delegate.getClass().getClassLoader(),
+                getAllInterfaces(delegate.getClass()).toArray(new Class[0]), proxy);
     }
 
 }
