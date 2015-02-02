@@ -7,12 +7,16 @@ package org.lodgon.openmapfx.layer;
 
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.util.Callback;
+import lombok.Getter;
+import lombok.Setter;
 import org.lodgon.openmapfx.core.LayeredMap;
 import org.lodgon.openmapfx.core.MapLayer;
 
@@ -25,16 +29,33 @@ import org.lodgon.openmapfx.core.MapLayer;
  * @see LayeredMap#getLayers()
  * @author johan
  */
-public class RectangleLayer extends Parent implements MapLayer, InvalidationListener {
+public class RectangleLayer extends Region implements MapLayer, InvalidationListener {
 
     private double lat;
+
     private double lon;
+
     private double lat2;
+
     private double lon2;
-    private Rectangle rectangle = new Rectangle(0, 0, Color.web("0xFF0000",0.2));
-    private Label label = new Label();
+
+    private final Rectangle rectangle = new Rectangle();
+
+    private final Label label = new Label();
+
     private LayeredMap layeredMap;
 
+    @Getter
+    @Setter
+    private SimpleBooleanProperty selected = new SimpleBooleanProperty();
+
+    @Getter
+    @Setter
+    private Callback<String, Void> onOverlaySelect;
+
+    @Getter
+    @Setter
+    private Callback<String, Void> onOverlayDeselect;
 
     /**
      * Create a PositionLayer with a specific Node that serves as the icon for
@@ -42,25 +63,54 @@ public class RectangleLayer extends Parent implements MapLayer, InvalidationList
      * changes, the provided translateX and translateY will be added to the new
      * x and y translations.
      *
-     * @param icon the icon Node.
+     * @param icon       the icon Node.
      * @param translateX extra x translation to add to the icon
      * @param translateY extra y translation to add to the icon
      */
     public RectangleLayer(String text) {
+        getStylesheets().add("/org/lodgon/openmapfx/layer/" + getClass().getSimpleName() + ".css");
+        getStyleClass().add("rectangle-layer");
+        rectangle.getStyleClass().add("rectangle-overlay");
+
         getChildren().add(rectangle);
         label.setText(text);
         getChildren().add(label);
-        
-        label.translateXProperty().bind(rectangle.translateXProperty().add(rectangle.widthProperty().subtract(label.widthProperty()).divide(2)));
-        label.translateYProperty().bind(rectangle.translateYProperty().add(rectangle.heightProperty().subtract(label.heightProperty()).divide(2)));
-        label.visibleProperty().bind(label.widthProperty().lessThan(rectangle.widthProperty()).and(label.heightProperty().lessThan(rectangle.heightProperty())));
+
+        label.translateXProperty().bind(rectangle.widthProperty().subtract(
+                label.widthProperty()).divide(2));
+        label.translateYProperty().bind(rectangle.heightProperty().subtract(
+                label.heightProperty()).divide(2));
+        label.visibleProperty().bind(label.widthProperty().lessThan(rectangle.widthProperty()).and(
+                label.heightProperty().lessThan(rectangle.heightProperty())));
+
+        configureEvents();
+    }
+
+    private void configureEvents() {
+        setOnMouseClicked((e) -> {
+            selected.set(!selected.get());
+        });
+
+        selected.addListener((o, v, sel) -> {
+            if (sel) {
+                selectOverlay();
+                if (onOverlaySelect != null) {
+                    onOverlaySelect.call(label.getText());
+                }
+            } else {
+                deselectOverlay();
+                if (onOverlayDeselect != null) {
+                    onOverlayDeselect.call(label.getText());
+                }
+            }
+        });
     }
 
     @Override
     public Node getView() {
         return this;
     }
-    
+
     public void setFill(Color color) {
         rectangle.setFill(color);
     }
@@ -80,16 +130,15 @@ public class RectangleLayer extends Parent implements MapLayer, InvalidationList
             System.out.println("[JVDBG] Null cartpoint, probably no scene, dont show.");
             return;
         }
-        
-        rectangle.setVisible(true);
-        rectangle.setTranslateX(cartPoint.getX());
-        rectangle.setTranslateY(cartPoint.getY());
+
+        setVisible(true);
+        setTranslateX(cartPoint.getX());
+        setTranslateY(cartPoint.getY());
         double width = cartPoint2.getX() - cartPoint.getX();
-        double height = cartPoint2.getY() - cartPoint.getY();        
+        double height = cartPoint2.getY() - cartPoint.getY();
         rectangle.setHeight(height);
         rectangle.setWidth(width);
-        
-        
+
     }
 
     @Override
@@ -107,6 +156,12 @@ public class RectangleLayer extends Parent implements MapLayer, InvalidationList
     public void invalidated(Observable observable) {
         refreshLayer();
     }
-    
 
+    public void selectOverlay() {
+        getStyleClass().add("rectangle-layer-select");
+    }
+
+    public void deselectOverlay() {
+        getStyleClass().removeAll("rectangle-layer-select");
+    }
 }
