@@ -136,13 +136,13 @@
             <version>8.0.6_20</version>
         </dependency>
 
-        <dependency>
+<!--        <dependency>
             <groupId>org.geotools</groupId>
             <artifactId>gt-wfs</artifactId>
             <version>${geotools.version}</version>
-        </dependency>
+        </dependency>-->
         
-        <dependency>
+<!--        <dependency>
             <groupId>org.geotools</groupId>
             <artifactId>gt-wms</artifactId>
             <version>${geotools.version}</version>
@@ -154,26 +154,26 @@
             <version>${geotools.version}</version>
         </dependency>
         
-        <!-- Provides support for PostGIS. Note the different groupId -->
+         Provides support for PostGIS. Note the different groupId 
         <dependency>
             <groupId>org.geotools.jdbc</groupId>
             <artifactId>gt-jdbc-postgis</artifactId>
             <version>${geotools.version}</version>
         </dependency>
         
-        <!-- Provides support for shapefiles -->
+         Provides support for shapefiles 
         <dependency>
             <groupId>org.geotools</groupId>
             <artifactId>gt-shapefile</artifactId>
             <version>${geotools.version}</version>
         </dependency>
         
-        <!-- Provides GUI components -->
+         Provides GUI components 
         <dependency>
             <groupId>org.geotools</groupId>
             <artifactId>gt-swing</artifactId>
             <version>${geotools.version}</version>
-        </dependency>
+        </dependency>-->
     </dependencies>
     
 </project>

@@ -17,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.lodgon.openmapfx.desktop.SimpleProviderPicker;
 import org.lodgon.openmapfx.layer.LicenceLayer;
 import org.lodgon.openmapfx.layer.RectangleLayer;
-import org.lodgon.openmapfx.providers.WmsTileProvider;
 
 /**
  * Custom map view control.
@@ -60,7 +59,6 @@ public class MapView extends BorderPane {
      */
     protected void initialize() throws Exception {
         DefaultBaseMapProvider provider = new DefaultBaseMapProvider();
-        provider.getTileProviders().add(new WmsTileProvider("https://mapsengine.google.com/09372590152434720789-00913315481290556980-4/wms/?REQUEST=GetCapabilities&amp;VERSION=1.3.0", "Landgate Imagery"));
 
         providerPicker = new SimpleProviderPicker(provider);
         map = new LayeredMap(provider);
