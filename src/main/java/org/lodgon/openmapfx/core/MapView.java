@@ -10,11 +10,14 @@ import java.util.Iterator;
 import java.util.List;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.shape.Rectangle;
+import javafx.util.Callback;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.lodgon.openmapfx.desktop.SimpleProviderPicker;
 import org.lodgon.openmapfx.layer.LicenceLayer;
 import org.lodgon.openmapfx.layer.RectangleLayer;
+import org.lodgon.openmapfx.providers.WmsTileProvider;
 
 /**
  * Custom map view control.
@@ -30,6 +33,14 @@ public class MapView extends BorderPane {
 
     @Getter
     private LicenceLayer licenceLayer;
+
+    @Getter
+    @Setter
+    private Callback<String, Void> onOverlaySelect;
+
+    @Getter
+    @Setter
+    private Callback<String, Void> onOverlayDeselect;
 
     /**
      * Instantiates a new {@code MapView}.
@@ -49,7 +60,7 @@ public class MapView extends BorderPane {
      */
     protected void initialize() throws Exception {
         DefaultBaseMapProvider provider = new DefaultBaseMapProvider();
-        //provider.getTileProviders().add(0, new WmsTileProvider("https://mapsengine.google.com/09372590152434720789-00913315481290556980-4/wms/?REQUEST=GetCapabilities&amp;VERSION=1.3.0", "Landgate Imagery"));
+        provider.getTileProviders().add(new WmsTileProvider("https://mapsengine.google.com/09372590152434720789-00913315481290556980-4/wms/?REQUEST=GetCapabilities&amp;VERSION=1.3.0", "Landgate Imagery"));
 
         providerPicker = new SimpleProviderPicker(provider);
         map = new LayeredMap(provider);
@@ -88,6 +99,8 @@ public class MapView extends BorderPane {
     public void addOverlay(String number, double[] nw, double[] se) {
         RectangleLayer positionLayer = new RectangleLayer(number);
         positionLayer.setId("overlay-" + number);
+        positionLayer.setOnOverlaySelect(onOverlaySelect);
+        positionLayer.setOnOverlayDeselect(onOverlayDeselect);
         map.getLayers().add(positionLayer);
         positionLayer.updatePosition(nw[0], nw[1], se[0], se[1]);
     }
@@ -116,6 +129,51 @@ public class MapView extends BorderPane {
             MapLayer next = iterator.next();
             if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
                 iterator.remove();
+                break;
+            }
+        }
+    }
+    
+    /**
+     * Adds an overlay rectangle with the provided number on it at the provided coordinates.
+     *
+     * @param number String to display on the overlay.
+     * @param nw     NorthWest coordinates.
+     * @param se     SouthEast coordinates.
+     */
+    public void selectOverlay(String number) {
+        String id = "overlay-" + number;
+        for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
+            MapLayer next = iterator.next();
+            if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
+                ((RectangleLayer)next).getSelected().set(true);
+                break;
+            }
+        }
+    }
+
+    /**
+     * Removes all the overlays on the map.
+     */
+    public void deselectAllOverlays() {
+         for (MapLayer layer : map.getLayers()) {
+            if (layer instanceof RectangleLayer) {
+                ((RectangleLayer)layer).getSelected().set(false);
+            }
+        }
+    }
+
+    /**
+     * Removes the overlay which has the provided number as the display value.
+     *
+     * @param number Display string of the overlay.
+     */
+    public void deselectOverlay(String number) {
+        String id = "overlay-" + number;
+        for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
+            MapLayer next = iterator.next();
+            if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
+               ((RectangleLayer)next).getSelected().set(false);
                 break;
             }
         }
