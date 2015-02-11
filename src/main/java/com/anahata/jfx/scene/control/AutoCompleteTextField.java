@@ -472,7 +472,6 @@ public class AutoCompleteTextField<T> extends Control {
 
     public BooleanProperty dataProcessingProperty() {
         return dataProcessing;
-
     }
 
     public IntegerProperty prefListWidthProperty() {
