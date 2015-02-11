@@ -10,6 +10,8 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,9 @@ public class BackgroundInvocationHandler implements InvocationHandler {
     
     @Setter
     protected Node nodeToDisable;
+    
+    @Setter
+    protected BooleanProperty runningProperty = new SimpleBooleanProperty();
 
     @Setter
     protected Object delegate;
@@ -80,6 +85,11 @@ public class BackgroundInvocationHandler implements InvocationHandler {
 
             };
 
+            if (runningProperty != null) {
+                runningProperty.unbind();
+                runningProperty.bind(applicationTask.runningProperty());
+            }
+            
             if (nodeToDisable != null) {
                 nodeToDisable.disableProperty().unbind();
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
@@ -115,10 +125,13 @@ public class BackgroundInvocationHandler implements InvocationHandler {
      * @param node
      * @return
      */
-    public static <T> T newAsynchProxy(T delegate, Node node) {
+    public static <T> T newAsynchProxy(T delegate, Node node, BooleanProperty running) {
         BackgroundInvocationHandler proxy = new BackgroundInvocationHandler();
         proxy.setDelegate(delegate);
         proxy.setNodeToDisable(node);
+        if (running != null) {
+            proxy.setRunningProperty(running);    
+        }
         return (T)Proxy.newProxyInstance(delegate.getClass().getClassLoader(),
                 getAllInterfaces(delegate.getClass()).toArray(new Class[0]), proxy);
     }
