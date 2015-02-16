@@ -338,7 +338,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
     }
 
     /**
-     * Get a model value of a given model for a column id.
+     * Get a model value of a given model for a column id (converted).
      *
      * @param columnId The column id.
      * @return The model value.
@@ -348,14 +348,7 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
         try {
             final Bind bind = columnIds.get(columnId);
 
-            if (bind == null) {
-                return null;
-            }
-
-            Object target = binder.getTargetBean(bind.id());
-            Object value = isInContext(columnId, target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
-                    columnId)) : null;
-
+            Object value = getRawModelValue(columnId);
             if (value != null) {
                 Converter converter;
 
@@ -370,6 +363,33 @@ public abstract class BindingTableRow<T> extends TableRow<T> implements BindForm
                     value = converter.getAsNodeModelValue(null, value);
                 }
             }
+
+            return value;
+        } catch (NestedNullException e) {
+            return null;
+        }
+    }
+    
+    /**
+     * Get a model value of a given model for a column id without converting it.
+     *
+     * @param columnId The column id.
+     * @return The model value.
+     */
+    @SuppressWarnings("unchecked")
+    public final Object getRawModelValue(String columnId) {
+        
+        try {
+            final Bind bind = columnIds.get(columnId);
+
+            if (bind == null) {
+                return null;
+            }
+
+            Object target = binder.getTargetBean(bind.id());
+            Object value = isInContext(columnId, target) ? AnahataPropertyUtils.getProperty(target, columnFields.get(
+                    columnId)) : null;
+
 
             return value;
         } catch (NestedNullException e) {
