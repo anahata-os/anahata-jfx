@@ -151,17 +151,10 @@ public class BindingTableView implements BindForm {
                     column.setCellValueFactory(new Callback<CellDataFeatures, ObservableValue>() {
                         @Override
                         public ObservableValue call(CellDataFeatures features) {
-                            BindingTableView btv = (BindingTableView)features.getTableView().getUserData();
-                            BindingTableRow btr = btv.getRow(features.getValue());
-
-                            if (btr == null) {
-                                return new ReadOnlyObjectWrapper<>(null);
-                            }
-
-                            Object modelValue = btr.getModelValue(column.getId());
-                            log.debug("cell value factory: value={} columnId={}, model={}", modelValue, column.getId(),
-                                    btr.getModel());
-                            return new ReadOnlyObjectWrapper<>(modelValue);
+                            Object pojo = features.getValue();
+                            tempRow.modelProperty().set(pojo);
+                            tempRow.setHasValue(true);
+                            return new ReadOnlyObjectWrapper<>(tempRow.getRawModelValue(column.getId()));
                         }
                     });
                 }
