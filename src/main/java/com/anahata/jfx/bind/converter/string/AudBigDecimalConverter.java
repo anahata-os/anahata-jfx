@@ -19,6 +19,10 @@ public class AudBigDecimalConverter implements Converter<BigDecimal, String> {
     public static final BigDecimalConverter INSTANCE = new BigDecimalConverter();
 
     private static final DecimalFormat FORMAT = (DecimalFormat)NumberFormat.getCurrencyInstance();
+    static {
+        FORMAT.setMinimumFractionDigits(2);
+        FORMAT.setMaximumFractionDigits(2);
+    }
 
     @Override
     public BigDecimal getAsDomainModelValue(Object node, String nodeModelValue) {
@@ -33,8 +37,6 @@ public class AudBigDecimalConverter implements Converter<BigDecimal, String> {
             return null;
         }
 
-        FORMAT.setMinimumFractionDigits(2);
-        FORMAT.setMaximumFractionDigits(2);
         return FORMAT.format(domainModelValue);
     }
 
