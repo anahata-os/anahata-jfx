@@ -16,7 +16,7 @@ import org.apache.commons.lang3.StringUtils;
  */
 public class AudBigDecimalConverter implements Converter<BigDecimal, String> {
 
-    public static final BigDecimalConverter INSTANCE = new BigDecimalConverter();
+    public static final AudBigDecimalConverter INSTANCE = new AudBigDecimalConverter();
 
     private static final DecimalFormat FORMAT = (DecimalFormat)NumberFormat.getCurrencyInstance();
     static {
@@ -36,8 +36,9 @@ public class AudBigDecimalConverter implements Converter<BigDecimal, String> {
         if (domainModelValue == null) {
             return null;
         }
-
-        return FORMAT.format(domainModelValue);
+        
+        String ret = FORMAT.format(domainModelValue);
+        return ret;
     }
 
     @Override
