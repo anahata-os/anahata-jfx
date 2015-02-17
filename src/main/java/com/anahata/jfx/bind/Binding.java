@@ -161,11 +161,11 @@ public class Binding {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node,
-                         "bean attribute was null when binding %s.%s on bean %s; If the field is a JavaFX node, It should match the fx:id "
-                         + "on the fxml if loading from FXML file. If the field is a JavaFX property or it is not loaded "
-                         + "from fxml, then it should be programatically instantiated iether at the field level or on the init() method.",
-                         properties[0].getDeclaringClass().getSimpleName(), properties[0].getName(),
-                         (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
+                "bean attribute was null when binding %s.%s on bean %s; If the field is a JavaFX node, It should match the fx:id "
+                + "on the fxml if loading from FXML file. If the field is a JavaFX property or it is not loaded "
+                + "from fxml, then it should be programatically instantiated iether at the field level or on the init() method.",
+                properties[0].getDeclaringClass().getSimpleName(), properties[0].getName(),
+                (targetBean != null ? targetBean.getClass().getSimpleName() : " <null> "));
         Validate.notNull(properties);
         Validate.notNull(jfxMessages);
         Validate.notNull(modelId);
@@ -184,9 +184,9 @@ public class Binding {
         java.beans.PropertyDescriptor beanPropDesc = AnahataPropertyUtils.getPropertyDescriptor(
                 leafProp.getDeclaringClass(), leafProp.getName());
         Validate.notNull(beanPropDesc, "Could not find property descriptor for leafProperty %s.%s. "
-                         + "Most likely the metamodel object is in a stale state. "
-                         + "Try a clean and build of the project containg the class %s and clean and build of the java-fx project",
-                         leafProp.getDeclaringClass(), leafProp.getName(), beanClass);
+                + "Most likely the metamodel object is in a stale state. "
+                + "Try a clean and build of the project containg the class %s and clean and build of the java-fx project",
+                leafProp.getDeclaringClass(), leafProp.getName(), beanClass);
         this.writeable = beanPropDesc.getWriteMethod() != null && !readOnly;
 
         final BeanDescriptor valBeanDesc = validator.getConstraintsForClass(beanClass);
@@ -262,8 +262,8 @@ public class Binding {
         Class[] args = ReflectionUtils.getGenericArgs(Property.class, value.getClass());
         Validate.notNull(args, "Could not get generic args for the node model of property %s", propertyName);
         Validate.isTrue(args.length == 1,
-                        "Invalid generic args for the node model of property %s, required only 1, had %d",
-                        propertyName, args.length);
+                "Invalid generic args for the node model of property %s, required only 1, had %d",
+                propertyName, args.length);
         nodeType = args[0];
 
         if (Object.class.equals(nodeType) && nodeGenericType != null) {
@@ -317,10 +317,10 @@ public class Binding {
         if (targetBean.getBean().getValue() == null || block) {
             return;
         }
-        
+
         if (!isInContext()) {
             blog.debug("MODEL -> UI: {}.{} Not binding as target bean class not compatible: {}",
-                       beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
+                    beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
             return;
         }
 
@@ -328,8 +328,8 @@ public class Binding {
         final Object modelValue = getModelValue();
 
         blog.debug("MODEL -> UI: {}.{}={} bean identityHashCode={} value identityHashCode={}",
-                   beanClass.getSimpleName(), propertyName, modelValue,
-                   System.identityHashCode(targetBean.getBean()), System.identityHashCode(modelValue));
+                beanClass.getSimpleName(), propertyName, modelValue,
+                System.identityHashCode(targetBean.getBean()), System.identityHashCode(modelValue));
 
         if (nodeIsBindForm) {
             //should de exclude nodes property
@@ -412,7 +412,12 @@ public class Binding {
             }
         } else {
             try {
-                nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
+                Property p = nodeModel.getNodeModelValueProperty(node);
+                Object o = p.getValue();
+                blog.trace("MODEL -> UI: {}.{}=curr = {} new = {} curr identityHashCode={} new identityHashCode={}",
+                        beanClass.getSimpleName(), propertyName, o, modelValue,
+                        System.identityHashCode(o), System.identityHashCode(modelValue));
+                p.setValue(modelValue);
             } catch (Exception e) {
                 throw new RuntimeException("Exception binding " + propertyName + " from model", e);
             }
@@ -452,7 +457,7 @@ public class Binding {
 
         if (!isInContext()) {
             vlog.debug("{}.{} Not validating as target bean class not compatible: {}",
-                       beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
+                    beanClass.getSimpleName(), propertyName, targetBean.getBean().get().getClass().getSimpleName());
             return;
         }
 
@@ -461,7 +466,7 @@ public class Binding {
         // (childValidation == true), we will still validate it to get a validation at this level of the model.
         if (nodeIsBindForm && !childValidation) {
             vlog.debug("{}.{} Exiting due to BindForm without child validation,", beanClass.getSimpleName(),
-                       propertyName);
+                    propertyName);
             return;
         }
 
@@ -473,7 +478,7 @@ public class Binding {
             clearMessages();
             return;
         }
-        
+
         vlog.debug("{}.{} Validating", beanClass.getSimpleName(), propertyName);
 
         // Look for class level, field specific validators, which have access to the entire object to validate
@@ -557,8 +562,8 @@ public class Binding {
         if (!cvs.isEmpty()) {
             if (vlog.isDebugEnabled()) {
                 vlog.debug("Validation errors ({}) for {} {}.{} {}:", publishError ? "published" : "unpublished",
-                           objectToString(node), beanClass.getSimpleName(), propertyName,
-                           targetBean.getBean().get().toString());
+                        objectToString(node), beanClass.getSimpleName(), propertyName,
+                        targetBean.getBean().get().toString());
             }
 
             boolean hasError = false;
@@ -574,8 +579,8 @@ public class Binding {
                     }
 
                     vlog.debug("  Root={} Leaf={} Path={} Groups={} Message={}",
-                               cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
-                               cv.getPropertyPath(), sb.toString(), cv.getMessage());
+                            cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
+                            cv.getPropertyPath(), sb.toString(), cv.getMessage());
                 }
 
                 Set<Class<?>> tgroups = new HashSet<>(groups);
@@ -615,7 +620,7 @@ public class Binding {
 
         if (node instanceof Node && valNodes.isEmpty() && publishError) {
             vlog.debug("Clearing message for {} {}.{}", objectToString(node), beanClass.getSimpleName(),
-                       propertyName);
+                    propertyName);
             jfxMessages.clearMessage((Node)node);
         }
 
@@ -768,12 +773,12 @@ public class Binding {
             long ts2 = System.currentTimeMillis();
             final Object value = prepareModelValue(newValue);
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
-                       value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
+                    value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
 
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, value)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
-            
+
 //            System.out.println("------------------------- trying to bind from model");
             //---------------------------------------------------//
             //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
@@ -785,12 +790,12 @@ public class Binding {
             long ts3 = System.currentTimeMillis();
             tlog.trace("changed: setting time={} ms", ts3 - ts2);
             blog.debug("Setting validation on rootBinder.controller={}",
-                       binder.getRootBinder().getController().getClass().getSimpleName());
+                    binder.getRootBinder().getController().getClass().getSimpleName());
             binder.getBaseBinder().setValidationRequired();
             validate(true);
             long ts4 = System.currentTimeMillis();
             tlog.trace("changed: validation={} ms", ts4 - ts3);
-            
+
             block = true;
             binder.setFormModified(Binding.this);
             block = false;
@@ -811,7 +816,7 @@ public class Binding {
             if (!isInContext() || block || binder.isBlock() || binder.getBindingPhase() == BindingPhase.BIND_FROM_MODEL) {
                 return;
             }
-            
+
             if (newValue) {
                 log.debug("Gaining focus to field {}", node);
 
@@ -827,8 +832,8 @@ public class Binding {
 
                 if (!ActivatableUtils.isInactive(modelValue)) {
                     final Set<ConstraintViolation<Object>> cvs = validator.validate(modelValue,
-                                                                                    ValidationUtils.getValidationGroups(
-                                                                                            modelValue));
+                            ValidationUtils.getValidationGroups(
+                                    modelValue));
 
                     if (!cvs.isEmpty()) {
                         for (ConstraintViolation cv : cvs) {
@@ -837,7 +842,7 @@ public class Binding {
                             if (StringUtils.isBlank(cv.getPropertyPath().toString())) {
                                 hasViolation = true;
                                 jfxMessages.addMessage(binder.getView(Binding.this), null, JfxMessage.error(
-                                                       cv.getMessage()));
+                                        cv.getMessage()));
                             }
                         }
                     }
