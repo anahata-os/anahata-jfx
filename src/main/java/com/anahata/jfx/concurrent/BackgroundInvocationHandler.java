@@ -57,17 +57,26 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 @Override
                 protected Object call() throws Exception {
                     log.debug("JavaFXRemoteServiceProxy invoking {} ", method);
-                    String message = "Processing";
+                    String title = "Processing";
+                    
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
-                        message = method.getAnnotation(ProgressMessage.class).value();
-                    }
-                    updateTitle(message);
+                        title = method.getAnnotation(ProgressMessage.class).value();
+                    }                    
+                    updateTitle(title);
+                    
+                    String message = method.getDeclaringClass().getSimpleName() + " " + method.getName();
                     if (args != null && args.length > 0) {
                         Object arg = args[0];
                         if (arg instanceof Displayable) {
-                            updateMessage(((Displayable)arg).getDisplayValue());
+                            try {
+                                message += " " + ((Displayable)arg).getDisplayValue();                            
+                            } catch (Exception e) {
+                                log.warn("Could not call getDisplayValue on parameter 0 of " + title + " " + message, e);
+                            }
                         }
                     }
+                    
+                    updateMessage(message);
 
                     return method.invoke(delegate, args);
                 }
