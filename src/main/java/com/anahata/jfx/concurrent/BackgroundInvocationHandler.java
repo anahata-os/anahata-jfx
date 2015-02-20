@@ -110,7 +110,13 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
                 String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
-                log.error(msg, e);
+//                Thread t = new Thread(new Runnable() {
+//                    @Override
+//                    public void run() {
+//                        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+//                    }
+//                )};
+//                t.start();
                 throw new RuntimeException(msg,e);
             }
             
