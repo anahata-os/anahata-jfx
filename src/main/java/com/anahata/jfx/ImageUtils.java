@@ -227,4 +227,18 @@ public class ImageUtils {
             return null;
         }
     }
+    
+    /**
+     * Get image bytes from an ImageView stored in the userData property.
+     *
+     * @param imageView The ImageView. Required.
+     * @return The bytes, or null if none have been set.
+     */
+    public static void clearUploadedImageData(final ImageView imageView) {
+        ObjectProperty sop = (ObjectProperty)imageView.getUserData();
+
+        if (sop != null) {
+            sop.set(null);
+        } 
+    }
 }
