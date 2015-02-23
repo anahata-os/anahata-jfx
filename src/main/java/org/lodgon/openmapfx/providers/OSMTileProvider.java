@@ -27,10 +27,10 @@
 
 package org.lodgon.openmapfx.providers;
 
-import java.util.LinkedList;
-import java.util.List;
-import org.lodgon.openmapfx.core.TileProvider;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import org.lodgon.openmapfx.core.SimpleTileType;
+import org.lodgon.openmapfx.core.TileProvider;
 
 /**
  *
@@ -40,7 +40,7 @@ public class OSMTileProvider implements TileProvider {
     
     private static final String providerName = "OpenStreetMap";
     
-    private static final List<SimpleTileType> tileTypes = new LinkedList<>();
+    private static ObservableList<SimpleTileType> tileTypes = FXCollections.observableArrayList();
     static {
         tileTypes.add(new SimpleTileType("Map", "http://tile.openstreetmap.org/", "© OpenStreetMap contributors"));
     }
@@ -54,7 +54,7 @@ public class OSMTileProvider implements TileProvider {
     }
 
     @Override
-    public List<SimpleTileType> getTileTypes() {
+    public ObservableList<SimpleTileType> getTileTypes() {
         return tileTypes;
     }
     

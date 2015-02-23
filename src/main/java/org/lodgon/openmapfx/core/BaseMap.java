@@ -29,6 +29,7 @@ package org.lodgon.openmapfx.core;
 import javafx.beans.property.DoubleProperty;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.layout.Region;
 
 /**
  * Primary map provider, this is the lowest level on the layer stack. The 
@@ -107,11 +108,13 @@ public interface BaseMap {
     /** Called by the LayerMap to allow the BaseMap to install any needed 
      * bindings and listeners.
      */
-    public void install();
+    public void install(Region region);
     
     /** Called by the LayerMap to allow the BaseMap to uninstall any 
      * bindings and listeners.
      */
     public void uninstall();
+    
+    public Region getViewPort();
     
 }

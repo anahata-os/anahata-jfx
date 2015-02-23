@@ -58,14 +58,18 @@ public class MapView extends BorderPane {
      * @throws Exception
      */
     protected void initialize() throws Exception {
+        
         DefaultBaseMapProvider provider = new DefaultBaseMapProvider();
 
         providerPicker = new SimpleProviderPicker(provider);
         map = new LayeredMap(provider);
         BorderPane cbp = new BorderPane();
         cbp.setCenter(map);
+        map.install(cbp);
+        
         Rectangle clip = new Rectangle(700, 600);
         cbp.setClip(clip);
+        //cbp.setC
         clip.heightProperty().bind(cbp.heightProperty());
         clip.widthProperty().bind(cbp.widthProperty());
 
@@ -74,29 +78,28 @@ public class MapView extends BorderPane {
 
         map.setZoom(8);
         setPerthAsCenter();
-        //showMyLocation();
-
+        
         licenceLayer = new LicenceLayer(provider);
         map.getLayers().add(licenceLayer);
     }
-
+    
     /**
      * Sets Perth to the center of the map.
      */
     public void setPerthAsCenter() {
-        map.setCenter(-32.0622557454633, 115.651883586101);
+        map.setCenter(-31.957023, 115.861189);
     }
 
     /**
      * Adds an overlay rectangle with the provided number on it at the provided coordinates.
      *
-     * @param number String to display on the overlay.
+     * @param text String to display on the overlay.
      * @param nw     NorthWest coordinates.
      * @param se     SouthEast coordinates.
      */
-    public void addOverlay(String number, double[] nw, double[] se) {
-        RectangleLayer positionLayer = new RectangleLayer(number);
-        positionLayer.setId("overlay-" + number);
+    public void addRectangleOverlay(String text, double[] nw, double[] se) {
+        RectangleLayer positionLayer = new RectangleLayer(text);
+        positionLayer.setId("overlay-" + text);
         positionLayer.setOnOverlaySelect(onOverlaySelect);
         positionLayer.setOnOverlayDeselect(onOverlayDeselect);
         map.getLayers().add(positionLayer);

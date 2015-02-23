@@ -26,10 +26,10 @@
  */
 package org.lodgon.openmapfx.providers;
 
-import java.util.LinkedList;
-import java.util.List;
-import org.lodgon.openmapfx.core.TileProvider;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import org.lodgon.openmapfx.core.SimpleTileType;
+import org.lodgon.openmapfx.core.TileProvider;
 
 /**
  *
@@ -41,7 +41,7 @@ public class FileProvider implements TileProvider {
     private String copy;
     private String baseUrl;
     
-    private List<SimpleTileType> tileTypes = new LinkedList<>();
+    private ObservableList<SimpleTileType> tileTypes = FXCollections.observableArrayList();
 
     /**
      * Create a FileProvider without a copyright. It is assumed the tiles are open.
@@ -65,7 +65,7 @@ public class FileProvider implements TileProvider {
     }
 
     @Override
-    public List<SimpleTileType> getTileTypes() {
+    public ObservableList<SimpleTileType> getTileTypes() {
         return tileTypes;
     }
     

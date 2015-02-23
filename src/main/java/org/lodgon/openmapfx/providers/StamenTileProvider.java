@@ -27,10 +27,10 @@
 
 package org.lodgon.openmapfx.providers;
 
-import java.util.LinkedList;
-import java.util.List;
-import org.lodgon.openmapfx.core.TileProvider;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import org.lodgon.openmapfx.core.SimpleTileType;
+import org.lodgon.openmapfx.core.TileProvider;
 
 /**
  *
@@ -40,7 +40,7 @@ public class StamenTileProvider implements TileProvider {
     
     private static final String providerName = "Stamen";
     
-    private static final List<SimpleTileType> tileTypes = new LinkedList<>();;
+    private static ObservableList<SimpleTileType> tileTypes = FXCollections.observableArrayList();
     static {
         tileTypes.add(new SimpleTileType("Watercolor", "http://tile.stamen.com/watercolor/", "Map tiles by Stamen Design, under CC BY 3.0. Data by OpenStreetMap, under CC BY SA."));
         tileTypes.add(new SimpleTileType("Toner", "http://tile.stamen.com/toner/", "Map tiles by Stamen Design, under CC BY 3.0. Data by OpenStreetMap, under CC BY SA."));
@@ -56,7 +56,7 @@ public class StamenTileProvider implements TileProvider {
     }
 
     @Override
-    public List<SimpleTileType> getTileTypes() {
+    public ObservableList<SimpleTileType> getTileTypes() {
         return tileTypes;
     }
     

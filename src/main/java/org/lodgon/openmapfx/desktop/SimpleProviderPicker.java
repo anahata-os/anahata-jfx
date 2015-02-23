@@ -3,53 +3,77 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-
 package org.lodgon.openmapfx.desktop;
 
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ListChangeListener.Change;
+import javafx.collections.ObservableList;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.HBox;
+import lombok.extern.slf4j.Slf4j;
 import org.lodgon.openmapfx.core.*;
 
 /**
  *
  * @author Geoff Capper
  */
-public class SimpleProviderPicker extends HBox {
-    
+@Slf4j
+public class SimpleProviderPicker extends HBox implements ListChangeListener {
+
     private final ComboBox<TileProvider> cmbProviders;
+
     private final ComboBox<MapTileType> tileType;
-    
+
     public SimpleProviderPicker(DefaultBaseMapProvider provider) {
         super(4);
         this.setStyle("-fx-padding:4px");
-        
+
         if (provider.getTileProviders().isEmpty()) {
             throw new IllegalArgumentException("Providers array passed to SimpleProviderPicker cannot be null or empty.");
         }
-        
+
         cmbProviders = new ComboBox<>(FXCollections.observableArrayList(provider.getTileProviders()));
-        cmbProviders.valueProperty().addListener((ObservableValue<? extends TileProvider> obs, TileProvider o, TileProvider n) -> {
-            setCurrentTileProvider(n);
-        });
+        cmbProviders.valueProperty().addListener(
+                (ObservableValue<? extends TileProvider> obs, TileProvider o, TileProvider n) -> {
+                    setCurrentTileProvider(n);
+                });
         tileType = new ComboBox<>();
         getChildren().addAll(cmbProviders, tileType);
-        
-        cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
+
+        //cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
         provider.tileProviderProperty().bind(cmbProviders.getSelectionModel().selectedItemProperty());
         provider.tileTypeProperty().bind(tileType.getSelectionModel().selectedItemProperty());
-		
+
     }
-    
-    private void setCurrentTileProvider(TileProvider tp) {
-        tileType.getItems().setAll(tp.getTileTypes());
-        tileType.getSelectionModel().select(tp.getTileTypes().get(0));
+
+    public void addProvider(TileProvider provider) {
+        cmbProviders.getItems().add(provider);
     }
-    
+
+    public void setCurrentTileProvider(TileProvider tp) {
+        cmbProviders.setValue(tp);
+        tileType.getItems().removeListener(this);
+        log.debug("provider changed " + tp + " tileTypes=" + tp.getTileTypes());
+        tileType.setItems((ObservableList)tp.getTileTypes());
+        tileType.getItems().addListener(this);
+        onChanged(null);
+
+    }
+
     public ReadOnlyObjectProperty<MapTileType> selectedTileTypeProperty() {
         return tileType.getSelectionModel().selectedItemProperty();
     }
-    
+
+    @Override
+    public void onChanged(Change c) {
+        System.out.println("onChanged");
+        
+        if (!tileType.getItems().isEmpty()) {
+            tileType.getSelectionModel().select(0);
+        }
+    }
+
 }

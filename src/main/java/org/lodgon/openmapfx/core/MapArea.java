@@ -24,27 +24,27 @@
  */
 package org.lodgon.openmapfx.core;
 
-import static java.lang.Math.ceil;
-import static java.lang.Math.floor;
 import java.lang.ref.SoftReference;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.InvalidationListener;
-import javafx.beans.Observable;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.layout.Region;
 import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
+import lombok.Getter;
+import static java.lang.Math.*;
+import java.util.*;
 
 /**
  *
@@ -62,71 +62,84 @@ public class MapArea extends Group implements BaseMap {
      * The maximum zoom level this map supports.
      */
     public static final int MAX_ZOOM = 20;
+
     private final Map<Long, SoftReference<MapTile>>[] tiles = new HashMap[MAX_ZOOM];
 
     private int nearestZoom;
 
     private final DoubleProperty zoomProperty = new SimpleDoubleProperty();
-	
-    private double lat;
-    private double lon;
-    private boolean abortedTileLoad;
-	
+
+    /**
+     * User requested lat.
+     */
+    private double userRequestedLat
+;
+    /**
+     * User requested lat.
+     */
+    private double userRequestedLon;
+
     private boolean debug = false;
+
     private final Rectangle area;
+
     private DoubleProperty centerLon = new SimpleDoubleProperty();
+
     private DoubleProperty centerLat = new SimpleDoubleProperty();
-    
+
     private final ObjectProperty<MapTileType> tileType = new SimpleObjectProperty<>();
     
-    private InvalidationListener sceneListener;
+    @Getter
+    private Region viewPort;
     
+    private Timeline repaintTimeLine = new Timeline();
+
     public MapArea(ObjectProperty<MapTileType> tileType) {
         this.tileType.bind(tileType);
-        
+
         for (int i = 0; i < tiles.length; i++) {
             tiles[i] = new HashMap<>();
         }
         area = new Rectangle(-10, -10, 810, 610);
         area.setVisible(false);
         
-//        area.translateXProperty().bind(translateXProperty().multiply(-1));
-//        area.translateYProperty().bind(translateYProperty().multiply(-1));
-//        this.sceneProperty().addListener(i -> {
-//            if (getScene() != null) {
-//                area.widthProperty().bind(getScene().widthProperty().add(20));
-//                area.heightProperty().bind(getScene().heightProperty().add(20));
-//                if (abortedTileLoad) {
-//                    abortedTileLoad = false;
-//                    setCenter(lat, lon);
-//                }
-//            }
-//        });
+        repaintTimeLine.getKeyFrames().add(new KeyFrame(new Duration(200), this::repaint));
+
         zoomProperty.addListener((ov, t, t1)
-                -> nearestZoom = (Math.min((int) floor(t1.doubleValue() + TIPPING), MAX_ZOOM - 1)));
-        
+                -> nearestZoom = (Math.min((int)floor(t1.doubleValue() + TIPPING), MAX_ZOOM - 1)));
+
         this.tileType.addListener((ObservableValue<? extends MapTileType> obs, MapTileType o, MapTileType n) -> {
-            System.out.println("TileType was changed: " + n);
             if (n != null) {
+                clearTiles();
                 reloadTiles();
             } else {
                 clearTiles();
             }
         });
 
+
+    }
+    
+    private void triggerRepaint() {
+        repaintTimeLine.stop();
+        repaintTimeLine.playFromStart();
+    }
+    
+    private void repaint(ActionEvent ae) {
+        loadTiles();
+        setCenter(userRequestedLat, userRequestedLon);
     }
     
     public ObjectProperty<MapTileType> tileTypeProperty() {
         return tileType;
     }
-    
+
     public void setCenter(double lat, double lon) {
-        this.lat = lat;
-        this.lon = lon;
-        if (getScene() == null) {
-            abortedTileLoad = true;
+        this.userRequestedLat = lat;
+        this.userRequestedLon = lon;
+        if (getScene() == null || getViewPort() == null || tileType.get() == null) {
             if (debug) {
-                System.out.println("Ignore setting center since scene is null.");
+                System.out.println("Ignore setting center . scene = " + getScene() + " viewPort=" + viewPort);
             }
             return;
         }
@@ -135,14 +148,19 @@ public class MapArea extends Group implements BaseMap {
         double lat_rad = Math.PI * lat / 180;
         double id = n / 360. * (180 + lon);
         double jd = n * (1 - (Math.log(Math.tan(lat_rad) + 1 / Math.cos(lat_rad)) / Math.PI)) / 2;
-        double mex = (double) id * 256;
-        double mey = (double) jd * 256;
-        double ttx = mex - this.getScene().getWidth() / 2;
-        double tty = mey - this.getScene().getHeight() / 2;
+        double mex = (double)id * 256;
+        double mey = (double)jd * 256;
+        double viewPortWidth = viewPort.getWidth();
+        double viewPortHeight = viewPort.getHeight();
+        System.out.println("viewPortWidth = " + viewPortWidth);
+        System.out.println("viewPortHeight = " + viewPortHeight);
+        double ttx = mex - viewPort.getWidth() / 2;
+        double tty = mey - viewPort.getHeight() / 2;
         setTranslateX(-1 * ttx);
         setTranslateY(-1 * tty);
         if (debug) {
-            System.out.println("setCenter, tx = " + this.getTranslateX() + ", with = " + this.getScene().getWidth() / 2 + ", mex = " + mex);
+            System.out.println(
+                    "setCenter, tx = " + this.getTranslateX() + ", width = " + viewPort.getWidth() / 2 + ", mex = " + mex);
         }
         loadTiles();
     }
@@ -155,7 +173,8 @@ public class MapArea extends Group implements BaseMap {
      */
     public void moveX(double dx) {
         setTranslateX(getTranslateX() - dx);
-        loadTiles();
+        loadTiles();        
+        updateUserRequestedLatLong();
     }
 
     /**
@@ -166,7 +185,7 @@ public class MapArea extends Group implements BaseMap {
      */
     public void moveY(double dy) {
         double zoom = zoomProperty.get();
-        double maxty = 256 * Math.pow(2, zoom) - this.getScene().getHeight();
+        double maxty = 256 * Math.pow(2, zoom) - this.getViewPort().getHeight();
         if (debug) {
             System.out.println("ty = " + getTranslateY() + " and dy = " + dy);
         }
@@ -179,7 +198,8 @@ public class MapArea extends Group implements BaseMap {
         } else {
             setTranslateY(0);
         }
-        loadTiles();
+        loadTiles();        
+        updateUserRequestedLatLong();
     }
 
     public void setZoom(double z) {
@@ -194,7 +214,8 @@ public class MapArea extends Group implements BaseMap {
         double dz = delta > 0 ? .1 : -.1;
         double zp = zoomProperty.get();
         if (debug) {
-            System.out.println("Zoom called, zp = " + zp + ", delta = " + delta + ", px = " + pivotX + ", py = " + pivotY);
+            System.out.println(
+                    "Zoom called, zp = " + zp + ", delta = " + delta + ", px = " + pivotX + ", py = " + pivotY);
         }
         double txold = getTranslateX();
         double t1x = pivotX - getTranslateX();
@@ -205,7 +226,8 @@ public class MapArea extends Group implements BaseMap {
         double t2y = 1. - Math.pow(2, dz);
         double totY = t1y * t2y;
         if (debug) {
-            System.out.println("zp = " + zp + ", txold = " + txold + ", totx = " + totX + ", tyold = " + tyold + ", toty = " + totY);
+            System.out.println(
+                    "zp = " + zp + ", txold = " + txold + ", totx = " + totX + ", tyold = " + tyold + ", toty = " + totY);
         }
         if ((delta > 0)) {
             if (zp < MAX_ZOOM) {
@@ -217,7 +239,7 @@ public class MapArea extends Group implements BaseMap {
         } else {
             if (zp > 1) {
                 double nz = zp - .1;
-                if (Math.pow(2, nz) * 256 > this.getScene().getHeight()) {
+                if (Math.pow(2, nz) * 256 > this.getViewPort().getHeight()) {
                     // also, we need to fit on the current screen
                     setTranslateX(txold + totX);
                     setTranslateY(tyold + totY);
@@ -231,53 +253,72 @@ public class MapArea extends Group implements BaseMap {
         if (debug) {
             System.out.println("after, zp = " + zoomProperty.get());
         }
+        calculateCenterCoords();        
+        updateUserRequestedLatLong();
+    }
+    
+    private void updateUserRequestedLatLong() {
+        this.userRequestedLat = centerLat.get();
+        this.userRequestedLon = centerLon.get();
     }
 
     public DoubleProperty zoomProperty() {
         return zoomProperty;
     }
-    
-    public Point2D getMapPoint (double lat, double lon) {
-        return getMapPoint (zoomProperty.get(), lat, lon);
+
+    public Point2D getMapPoint(double lat, double lon) {
+        return getMapPoint(zoomProperty.get(), lat, lon);
     }
-    
+
     private Point2D getMapPoint(double zoom, double lat, double lon) {
-        if (this.getScene() == null) return null;
-        double n = Math.pow(2,zoom);
+        if (this.getScene() == null) {
+            return null;
+        }
+        double n = Math.pow(2, zoom);
         double lat_rad = Math.PI * lat / 180;
         double id = n / 360. * (180 + lon);
         double jd = n * (1 - (Math.log(Math.tan(lat_rad) + 1 / Math.cos(lat_rad)) / Math.PI)) / 2;
-        double mex = (double) id * 256;
-        double mey = (double) jd * 256;
-        double ttx = mex -this.getScene().getWidth()/2;
-        double tty = mey - this.getScene().getHeight()/2;
+        double mex = (double)id * 256;
+        double mey = (double)jd * 256;
+        double ttx = mex - this.getViewPort().getWidth() / 2;
+        double tty = mey - this.getViewPort().getHeight() / 2;
         double x = this.getTranslateX() + mex;
         double y = this.getTranslateY() + mey;
-        Point2D answer = new  Point2D(x,y);
+        Point2D answer = new Point2D(x, y);
         return answer;
     }
-    
+
     private void calculateCenterCoords() {
-        double x = this.getScene().getWidth()/2-this.getTranslateX();
-        double y = this.getScene().getHeight()/2 - this.getTranslateY();
+        double x = getViewPort().getWidth() / 2 - this.getTranslateX();
+        double y = getViewPort().getHeight() / 2 - this.getTranslateY();
         double zoom = zoomProperty.get();
-        double latrad = Math.PI - (2.0 * Math.PI * y) / (Math.pow(2, zoom)*256.);
+        double latrad = Math.PI - (2.0 * Math.PI * y) / (Math.pow(2, zoom) * 256.);
         double mlat = Math.toDegrees(Math.atan(Math.sinh(latrad)));
-        double mlon = x / (256*Math.pow(2, zoom)) * 360 - 180;
+        double mlon = x / (256 * Math.pow(2, zoom)) * 360 - 180;
+        if (debug) {
+            System.out.println("previous center coords");
+            debugCenter();
+        }
         centerLon.set(mlon);
         centerLat.set(mlat);
+        System.out.println("new center coords");
+        debugCenter();
     }
     
+    private void debugCenter() {
+        System.out.println("center lat = " + centerLat.get() + " centerLon=" + centerLon.get());
+    }
+
     public DoubleProperty centerLon() {
         return centerLon;
     }
-    
+
     public DoubleProperty centerLat() {
         return centerLat;
     }
-    
+
     private final void loadTiles() {
-        if (getScene() == null) {
+        if (getScene() == null || getViewPort() == null || tileType.get() == null) {
             return;
         }
         double activeZoom = zoomProperty.get();
@@ -285,15 +326,18 @@ public class MapArea extends Group implements BaseMap {
         long i_max = 1 << nearestZoom;
         long j_max = 1 << nearestZoom;
         double tx = getTranslateX();
-        double ty = getTranslateY();
-        double width = getScene().getWidth();
-        double height = getScene().getHeight();
-        long imin = Math.max(0, (long) (-tx * Math.pow(2, deltaZ) / 256) - 1);
-        long jmin = Math.max(0, (long) (-ty * Math.pow(2, deltaZ) / 256));
-        long imax = Math.min(i_max, imin + (long) (width * Math.pow(2, deltaZ) / 256) + 3);
-        long jmax = Math.min(j_max, jmin + (long) (height * Math.pow(2, deltaZ) / 256) + 3);
+        double ty = getTranslateY();        
+        double width = getViewPort().getWidth();
+        double height = getViewPort().getHeight();
+        System.out.println("viewPortWidth = " + width);
+        System.out.println("viewPortHeight = " + height);
+        long imin = Math.max(0, (long)(-tx * Math.pow(2, deltaZ) / 256) - 1);
+        long jmin = Math.max(0, (long)(-ty * Math.pow(2, deltaZ) / 256));
+        long imax = Math.min(i_max, imin + (long)(width * Math.pow(2, deltaZ) / 256) + 3);
+        long jmax = Math.min(j_max, jmin + (long)(height * Math.pow(2, deltaZ) / 256) + 3);
         if (debug) {
-            System.out.println("zoom = " + nearestZoom + ", active = " + activeZoom + ", loadtiles, check i-range: " + imin + ", " + imax + " and j-range: " + jmin + ", " + jmax);
+            System.out.println(
+                    "zoom = " + nearestZoom + ", active = " + activeZoom + ", loadtiles, check i-range: " + imin + ", " + imax + " and j-range: " + jmin + ", " + jmax);
         }
         for (long i = imin; i < imax; i++) {
             for (long j = jmin; j < jmax; j++) {
@@ -324,6 +368,7 @@ public class MapArea extends Group implements BaseMap {
         }
         calculateCenterCoords();
         cleanupTiles();
+        System.out.println("children " + getChildren().size() ) ;
     }
 
     /**
@@ -353,8 +398,8 @@ public class MapArea extends Group implements BaseMap {
      * Return a specific tile
      *
      * @param zoom the zoomlevel
-     * @param i the x-index
-     * @param j the y-index
+     * @param i    the x-index
+     * @param j    the y-index
      * @return the tile, only if it is still in the cache
      */
     private MapTile findTile(int zoom, long i, long j) {
@@ -373,23 +418,29 @@ public class MapArea extends Group implements BaseMap {
         ObservableList<Node> children = this.getChildren();
         for (Node child : children) {
             if (child instanceof MapTile) {
-                MapTile tile = (MapTile) child;
+                MapTile tile = (MapTile)child;
                 boolean intersects = tile.getBoundsInParent().intersects(area.getBoundsInParent());
                 if (debug) {
-                    System.out.println("evaluate tile " + tile + ", is = " + intersects + ", tzoom = " + tile.getZoomLevel());
+                    //System.out.println("evaluate tile " + tile + ", is = " + intersects + ", tzoom = " + tile.getZoomLevel());
                 }
                 if (!intersects) {
-                    if (debug) System.out.println("not shown");
+                    if (debug) {
+                        //System.out.println("not shown");
+                    }
                     boolean loading = tile.loading();
                     //    System.out.println("Reap "+tile+" loading? "+loading);
                     if (!loading) {
                         toRemove.add(tile);
                     }
                 } else if (tile.getZoomLevel() > ceil(zp)) {
-                    if (debug) System.out.println("too detailed");
+                    if (debug) {
+                        //System.out.println("too detailed");
+                    }
                     toRemove.add(tile);
                 } else if ((tile.getZoomLevel() < floor(zp + TIPPING)) && (!tile.isCovering()) && (!(ceil(zp) >= MAX_ZOOM))) {
-                    if (debug) System.out.println("not enough detailed");
+                    if (debug) {
+                        //System.out.println("not enough detailed");
+                    }
                     toRemove.add(tile);
                 }
             }
@@ -402,22 +453,22 @@ public class MapArea extends Group implements BaseMap {
         }
     }
 
-    
-    /** Reload all tiles on a change in provider. There could be a more 
+    /** Reload all tiles on a change in provider. There could be a more
      * efficient way?
      */
     private void reloadTiles() {
-        
-        System.out.println("TileType was changed, reloading tiles.");
+
+        System.out.println("reloadTiles begin");
+
         
         clearTiles();
+        this.loadTiles();
         
-        loadTiles();
-        
+
     }
-    
+
     private void clearTiles() {
-        
+
         List<Node> toRemove = new ArrayList<>();
         ObservableList<Node> children = this.getChildren();
         for (Node child : children) {
@@ -426,11 +477,11 @@ public class MapArea extends Group implements BaseMap {
             }
         }
         getChildren().removeAll(children);
-        
+
         for (int i = 0; i < tiles.length; i++) {
             tiles[i].clear();
         }
-        
+
     }
 
     @Override
@@ -438,37 +489,60 @@ public class MapArea extends Group implements BaseMap {
         return this;
     }
     
-    public void install() {
-        
-        area.translateXProperty().bind(translateXProperty().multiply(-1));
-        area.translateYProperty().bind(translateYProperty().multiply(-1));
-        if (sceneListener == null) {
-            sceneListener = new InvalidationListener() {
-                @Override
-                public void invalidated(Observable observable) {
-                    if (getScene() != null) {
-                        area.widthProperty().bind(getScene().widthProperty().add(20));
-                        area.heightProperty().bind(getScene().heightProperty().add(20));
-                    }
-                    if (abortedTileLoad) {
-                        abortedTileLoad = false;
-                        setCenter(lat, lon);
-                    }
-                }
-            };
-        }
-        this.sceneProperty().addListener(sceneListener);
-        
-    }
+    
     
     @Override
+    public void install(Region vp) {
+        this.viewPort = vp;
+        area.translateXProperty().bind(translateXProperty().multiply(-1));
+        area.translateYProperty().bind(translateYProperty().multiply(-1));
+        if (vp != null) {
+            vp.widthProperty().addListener(new InvalidationListener() {
+                @Override
+                public void invalidated(javafx.beans.Observable observable) {
+                    triggerRepaint();
+                }
+            });
+            
+            vp.heightProperty().addListener(new InvalidationListener() {
+                @Override
+                public void invalidated(javafx.beans.Observable observable) {
+                    System.out.println("viewPort height changed, reloading tiles");
+                    triggerRepaint();
+                }
+            });
+            
+            area.widthProperty().bind(vp.widthProperty().add(20));
+            area.heightProperty().bind(vp.heightProperty().add(20));
+            triggerRepaint();
+        }
+//        if (sceneListener == null) {
+//            sceneListener = new InvalidationListener() {
+//                @Override
+//                public void invalidated(Observable observable) {
+//                    if (getScene() != null) {
+//                        area.widthProperty().bind(getScene().widthProperty().add(20));
+//                        area.heightProperty().bind(getScene().heightProperty().add(20));
+//                    }
+//                    if (abortedTileLoad) {
+//                        abortedTileLoad = false;
+//                        setCenter(lat, lon);
+//                    }
+//                }
+//            };
+//        }
+//        this.sceneProperty().addListener(sceneListener);
+
+    }
+
+    @Override
     public void uninstall() {
-        this.sceneProperty().removeListener(sceneListener);
+        //this.sceneProperty().removeListener(sceneListener);
         area.translateXProperty().unbind();
         area.translateYProperty().unbind();
         area.widthProperty().unbind();
         area.heightProperty().unbind();
         clearTiles();
     }
-    
+
 }

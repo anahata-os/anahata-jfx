@@ -35,38 +35,42 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  * @author johan
  */
+@Slf4j
 public class LayeredMap extends Region {
 
     private BaseMap mapArea;
-    private double x0,y0;
+
+    private double x0, y0;
+
     private final ObservableList<MapLayer> layers = FXCollections.observableArrayList();
+
     private ObjectProperty<BaseMapProvider> provider = new SimpleObjectProperty<>();
-    
+
     public LayeredMap(BaseMapProvider provider) {
         this.provider.set(provider);
         this.mapArea = provider.getBaseMap();
-        this.mapArea.install();
         
         this.getChildren().add(mapArea.getView());
-        this.layers.addListener(new ListChangeListener<MapLayer>(){
+        this.layers.addListener(new ListChangeListener<MapLayer>() {
 
             @Override
             public void onChanged(ListChangeListener.Change<? extends MapLayer> c) {
-               while (c.next()) {
-                   for (MapLayer candidate : c.getAddedSubList()) {
-                       Node view = candidate.getView();
-                       getChildren().add(view);
-                       candidate.gotLayeredMap(LayeredMap.this);
-                   }
-                   for (MapLayer target : c.getRemoved()){
-                       getChildren().remove(target.getView());
-                   }
-               }
+                while (c.next()) {
+                    for (MapLayer candidate : c.getAddedSubList()) {
+                        Node view = candidate.getView();
+                        getChildren().add(view);
+                        candidate.gotLayeredMap(LayeredMap.this);
+                    }
+                    for (MapLayer target : c.getRemoved()) {
+                        getChildren().remove(target.getView());
+                    }
+                }
             }
         });
         setOnMousePressed(t -> {
@@ -74,120 +78,137 @@ public class LayeredMap extends Region {
             y0 = t.getSceneY();
         });
         setOnMouseDragged(t -> {
-            mapArea.moveX(x0-t.getSceneX());
-            mapArea.moveY(y0-t.getSceneY());
+            mapArea.moveX(x0 - t.getSceneX());
+            mapArea.moveY(y0 - t.getSceneY());
             x0 = t.getSceneX();
             y0 = t.getSceneY();
         });
-        setOnZoom(t -> mapArea.zoom(t.getZoomFactor()> 1? .1: -.1, (x0 + t.getSceneX()) / 2.0, (y0 + t.getSceneY()) / 2.0));
-        setOnScroll(t -> mapArea.zoom(t.getDeltaY(), t.getSceneX(), t.getSceneY()));
+        setOnZoom(t -> mapArea.zoom(t.getZoomFactor() > 1 ? .1 : -.1, (x0 + t.getX()) / 2.0, (y0 + t.getY()) / 2.0));
+        setOnScroll(t -> mapArea.zoom(t.getDeltaY(), t.getX(), t.getY()));
+//        parentProperty().addListener(new InvalidationListener() {
+//            @Override
+//            public void invalidated(Observable observable) {
+//                installOrUninstall();
+//            }
+//        });
+    }
+    
+    public void install(Region viewPort) {
+        mapArea.install(viewPort);
     }
 
     public void setBaseMapProvider(BaseMapProvider provider) {
         this.provider.set(provider);
         resetBaseMap();
     }
-    
+
     private void resetBaseMap() {
-        
+
         double zm = zoomProperty().get();
         double lat = centerLatitudeProperty().get();
         double lng = centerLongitudeProperty().get();
-        
+
         mapArea.uninstall();
         this.getChildren().remove(mapArea.getView());
         this.mapArea = provider.get().getBaseMap();
         this.getChildren().add(0, mapArea.getView());
-        this.mapArea.install();
+        mapArea.install(mapArea.getViewPort());
         
         this.mapArea.setZoom(zm);
         this.mapArea.setCenter(lat, lng);
-        
-        synchronized(layers) {
+
+        synchronized (layers) {
             for (MapLayer ml : layers) {
                 ml.gotLayeredMap(this);
             }
         }
-        
+
 //        this.mapArea.minHeightProperty().bind(map.heightProperty());
 //		this.mapArea.minWidthProperty().bind(map.widthProperty());
-        
     }
-    
+
     /**
      * Explicitly set the zoom level for this map.
+     *
      * @param z the zoom level
      */
-    public void setZoom (double z) {
+    public void setZoom(double z) {
         this.mapArea.setZoom(z);
     }
-    
+
     /**
      * Explicitly center the map around this location
+     *
      * @param lat latitude
      * @param lon longitude
      */
-    public void setCenter (double lat, double lon) {
+    public void setCenter(double lat, double lon) {
         this.mapArea.setCenter(lat, lon);
     }
-    
+
     /**
-     * Return the MapArea that is backing this map 
+     * Return the MapArea that is backing this map
+     *
      * @return the MapArea used as the geomap for this layeredmap
      */
-    public BaseMap getMapArea () {
+    public BaseMap getMapArea() {
         return this.mapArea;
     }
-    
+
     /**
      * Return a mutable list of all layers that are handled by this LayeredMap
      * The MapArea backing the map is not part of this list
+     *
      * @return the list containing all layers
      */
     public ObservableList<MapLayer> getLayers() {
         return layers;
     }
-    
-    /** 
+
+    /**
      * Return the (x,y) coordinates for the provides (lat, lon) point as it
      * would appear on the current map, talking into account the zoom and
      * translate properties
+     *
      * @param lat
      * @param lon
-     * @return 
+     * @return
      */
-    public Point2D getMapPoint (double lat, double lon) {
+    public Point2D getMapPoint(double lat, double lon) {
         return this.mapArea.getMapPoint(lat, lon);
     }
-    
+
     /**
      * Return the zoom property for the backing map
+     *
      * @return the zoom property for the backing map
      */
     public DoubleProperty zoomProperty() {
         return this.mapArea.zoomProperty();
     }
-    
+
     /**
      * Return the horizontal translation of the backing map
+     *
      * @return the horizontal translation of the backing map
      */
-    public DoubleProperty xShiftProperty () {
+    public DoubleProperty xShiftProperty() {
         return this.mapArea.getView().translateXProperty();
     }
-    
+
     /**
      * Return the vertical translation of the backing map
+     *
      * @return the vertical translation of the backing map
      */
-    public DoubleProperty yShiftProperty () {
+    public DoubleProperty yShiftProperty() {
         return this.mapArea.getView().translateYProperty();
     }
-    
+
     public DoubleProperty centerLongitudeProperty() {
         return this.mapArea.centerLon();
     }
-    
+
     public DoubleProperty centerLatitudeProperty() {
         return this.mapArea.centerLat();
     }

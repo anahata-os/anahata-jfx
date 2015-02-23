@@ -27,7 +27,7 @@
 
 package org.lodgon.openmapfx.core;
 
-import java.util.List;
+import javafx.collections.ObservableList;
 
 /** 
  * 
@@ -48,7 +48,7 @@ public interface TileProvider {
      * 
      * @return 
      */
-    public List<? extends MapTileType> getTileTypes();
+    public ObservableList<? extends MapTileType> getTileTypes();
     
     /** Gets the default tile type for this provider, typically the map tile.
      * 
