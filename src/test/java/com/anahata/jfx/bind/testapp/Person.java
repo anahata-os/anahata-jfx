@@ -1,6 +1,7 @@
 package com.anahata.jfx.bind.testapp;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
@@ -33,6 +34,8 @@ public class Person {
     private List<Pet> pets;
     
     private Money amount = Money.zero();
+    
+    private Date dateOfBirth;
     
     public Money getPercent() {
         if(amount == null) {

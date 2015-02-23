@@ -111,11 +111,11 @@ public class TableController {
         pets1.add(new Pet("pet2"));
         List<Pet> pets2 = new ArrayList();
         pets2.add(new Pet("pet3"));
-        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222", 45, pets1, Money.zero()));
-        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444", 55, pets2, Money.zero()));
-        people.get().getPeople().add(new Person("Jane1", "Doe", "08 9333 4444", 55, pets2, Money.zero()));
-        people.get().getPeople().add(new Person("Jane2", null, "08 9333 4444", 55, pets2, Money.zero()));
-        people.get().getPeople().add(new Person(null, null, "08 9333 4444", 55, pets2, Money.zero()));
+        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222", 45, pets1, Money.zero(), null));
+        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444", 55, pets2, Money.zero(), null));
+        people.get().getPeople().add(new Person("Jane1", "Doe", "08 9333 4444", 55, pets2, Money.zero(), null));
+        people.get().getPeople().add(new Person("Jane2", null, "08 9333 4444", 55, pets2, Money.zero(), null));
+        people.get().getPeople().add(new Person(null, null, "08 9333 4444", 55, pets2, Money.zero(), null));
 
         binder.init(this);
         person.bind(personTable.getSelectionModel().selectedItemProperty());

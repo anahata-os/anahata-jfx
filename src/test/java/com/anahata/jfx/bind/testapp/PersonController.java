@@ -1,7 +1,9 @@
 package com.anahata.jfx.bind.testapp;
 
 import com.anahata.jfx.bind.*;
+import com.anahata.jfx.bind.converter.DateCalendarConverter;
 import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+import com.anahata.jfx.scene.control.CalendarTextField;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -67,6 +69,9 @@ public class PersonController {
 
     @Bind(property = Person_mm.firstName.class)
     private TextField firstName;
+    
+    @Bind(property = Person_mm.dateOfBirth.class, converter = DateCalendarConverter.class)
+    private CalendarTextField dateOfBirth;
 
     private Label lastNameLabel;
 
@@ -109,7 +114,7 @@ public class PersonController {
         firstGridPane.setVgap(8);
         firstGridPane.setPadding(new Insets(0, 0, 0, 50));
         ColumnConstraints col1 = new ColumnConstraints(100);
-        ColumnConstraints col2 = new ColumnConstraints(100, 100, Double.MAX_VALUE);
+        ColumnConstraints col2 = new ColumnConstraints(200, 200, Double.MAX_VALUE);
         firstGridPane.getColumnConstraints().addAll(col1, col2);
 
         firstNameLabel = new Label("First Name");
@@ -120,7 +125,7 @@ public class PersonController {
 
         lastNameLabel = new Label("Last Name");
         firstGridPane.add(lastNameLabel, 0, 1);
-
+        
         lastName = AutoCompleteComboBox.withTextArea();
         lastName.setItems(FXCollections.observableArrayList(items));
         lastName.setPrefHeight(90);
@@ -130,9 +135,12 @@ public class PersonController {
 
         age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
         firstGridPane.add(age, 1, 2);
+        
+        dateOfBirth = new CalendarTextField();
+        firstGridPane.add(dateOfBirth, 1, 3);
 
         Button reset = new Button("Reset Age to null");
-        firstGridPane.add(reset, 0, 3);
+        firstGridPane.add(reset, 0, 4);
 
         reset.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -143,13 +151,24 @@ public class PersonController {
         });
 
         Button setTo22 = new Button("Set Age to 22");
-        firstGridPane.add(setTo22, 1, 3);
+        firstGridPane.add(setTo22, 1, 4);
 
         setTo22.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent t) {
                 model.get().setAge(22);
                 binder.bindFromModel();
+            }
+        });
+        
+        Button newModel = new Button("New Model");
+        firstGridPane.add(newModel, 0, 5);
+
+        newModel.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent t) {
+                model.set(new Person());
+                //binder.bindFromModel();
             }
         });
 

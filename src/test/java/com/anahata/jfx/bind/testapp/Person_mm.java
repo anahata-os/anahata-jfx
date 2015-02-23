@@ -2,6 +2,7 @@ package com.anahata.jfx.bind.testapp;
 
 import com.anahata.util.metamodel.MetaModel;
 import com.anahata.util.metamodel.MetaModelProperty;
+import java.util.Date;
 import java.util.List;
 
 public class Person_mm extends MetaModel {
@@ -63,6 +64,16 @@ public class Person_mm extends MetaModel {
 
         public amount() {
             super(Person.class, Money.class, "amount");
+        }
+
+    }
+    
+    public static class dateOfBirth extends MetaModelProperty {
+
+        public final static Person_mm.amount INSTANCE = new Person_mm.amount();
+
+        public dateOfBirth() {
+            super(Person.class, Date.class, "dateOfBirth");
         }
 
     }

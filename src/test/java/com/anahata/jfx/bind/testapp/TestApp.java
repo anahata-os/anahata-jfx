@@ -61,7 +61,6 @@ public class TestApp extends Application {
 
         Scene scene = new Scene(tabPane);
         String externalForm = TestApp.class.getResource("/css/TestApp.css").toExternalForm();
-        //System.out.println("loading css " + externalForm);
         scene.getStylesheets().add(externalForm);
         stage.setScene(scene);
         stage.show();
