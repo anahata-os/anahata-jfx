@@ -72,14 +72,13 @@ public class MapArea extends Group implements BaseMap {
     /**
      * User requested lat.
      */
-    private double userRequestedLat
-;
+    private double userRequestedLat;
     /**
      * User requested lat.
      */
     private double userRequestedLon;
 
-    private boolean debug = false;
+    private boolean debug = true;
 
     private final Rectangle area;
 
@@ -139,7 +138,7 @@ public class MapArea extends Group implements BaseMap {
         this.userRequestedLon = lon;
         if (getScene() == null || getViewPort() == null || tileType.get() == null) {
             if (debug) {
-                System.out.println("Ignore setting center . scene = " + getScene() + " viewPort=" + viewPort);
+                System.out.println("Ignore setting center . scene = " + getScene() + " viewPort=" + viewPort + " tileType=" + tileType.get());
             }
             return;
         }

@@ -42,10 +42,11 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
                 });
         tileType = new ComboBox<>();
         getChildren().addAll(cmbProviders, tileType);
+        
 
         //cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
         provider.tileProviderProperty().bind(cmbProviders.getSelectionModel().selectedItemProperty());
-        provider.tileTypeProperty().bind(tileType.getSelectionModel().selectedItemProperty());
+        provider.tileTypeProperty().bind(tileType.valueProperty());
 
     }
 
@@ -57,8 +58,8 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
         cmbProviders.setValue(tp);
         tileType.getItems().removeListener(this);
         log.debug("provider changed " + tp + " tileTypes=" + tp.getTileTypes());
-        tileType.setItems((ObservableList)tp.getTileTypes());
         tileType.getItems().addListener(this);
+        tileType.setItems((ObservableList)tp.getTileTypes());
         onChanged(null);
 
     }
@@ -69,10 +70,10 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
 
     @Override
     public void onChanged(Change c) {
-        System.out.println("onChanged");
+        System.out.println("onChanged------------- " + c);
         
         if (!tileType.getItems().isEmpty()) {
-            tileType.getSelectionModel().select(0);
+            tileType.setValue(tileType.getItems().get(0));
         }
     }
 
