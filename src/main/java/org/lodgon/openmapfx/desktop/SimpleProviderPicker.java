@@ -44,7 +44,7 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
         getChildren().addAll(cmbProviders, tileType);
         
 
-        //cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
+        cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
         provider.tileProviderProperty().bind(cmbProviders.getSelectionModel().selectedItemProperty());
         provider.tileTypeProperty().bind(tileType.valueProperty());
 
