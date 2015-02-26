@@ -7,28 +7,8 @@
 */
 
 .rectangle-overlay{
-    -fx-fill: #FF0000;
-    -fx-opacity:.2;
-}
-.rectangle-overlay > .label{
-    -fx-text-fill:#000000;
-    -fx-fill:#000000;
-}
-.rectangle-layer:hover > .label, .rectangle-layer-select > .label{
-    -fx-text-fill:#FFFFFF;
-    -fx-fill:#FFFFFF;
+     -fx-opacity:.6;
 }
 .rectangle-layer:hover > .rectangle-overlay{
-    -fx-fill: #FF0000;
-    -fx-opacity:.4;
-}
-
-.rectangle-layer-select > .rectangle-overlay{
-    -fx-fill: #0000FF !important;
-    -fx-opacity:.4 !important;
-}
-
-.rectangle-layer-select:hover > .rectangle-overlay{
-    -fx-fill: #2A7FFF !important;
-    -fx-opacity:.4 !important;
+    -fx-opacity:.75;
 }

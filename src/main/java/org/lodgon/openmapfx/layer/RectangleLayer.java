@@ -5,9 +5,12 @@
  */
 package org.lodgon.openmapfx.layer;
 
+import java.util.Optional;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -45,9 +48,9 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
 
     private LayeredMap layeredMap;
 
-    @Getter
-    @Setter
     private SimpleBooleanProperty selected = new SimpleBooleanProperty();
+
+    private StringProperty overlayColor = new SimpleStringProperty();
 
     @Getter
     @Setter
@@ -56,6 +59,8 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
     @Getter
     @Setter
     private Callback<String, Void> onOverlayDeselect;
+
+    private boolean flag = false;
 
     /**
      * Create a PositionLayer with a specific Node that serves as the icon for
@@ -74,6 +79,7 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
 
         getChildren().add(rectangle);
         label.setText(text);
+        label.setStyle("-fx-fill:#000000;-fx-text-fill:#000000;");
         getChildren().add(label);
 
         label.translateXProperty().bind(rectangle.widthProperty().subtract(
@@ -82,7 +88,7 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
                 label.heightProperty()).divide(2));
         label.visibleProperty().bind(label.widthProperty().lessThan(rectangle.widthProperty()).and(
                 label.heightProperty().lessThan(rectangle.heightProperty())));
-
+        rectangle.setStyle("-fx-fill:" + getOverlayColor() + ";");
         configureEvents();
     }
 
@@ -91,16 +97,21 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
             selected.set(!selected.get());
         });
 
+        overlayColor.addListener((e) -> {
+            rectangle.setStyle("-fx-fill:" + getOverlayColor() + ";");
+        });
         selected.addListener((o, v, sel) -> {
-            if (sel) {
-                selectOverlay();
-                if (onOverlaySelect != null) {
-                    onOverlaySelect.call(label.getText());
-                }
-            } else {
-                deselectOverlay();
-                if (onOverlayDeselect != null) {
-                    onOverlayDeselect.call(label.getText());
+            if (!flag) {
+                if (sel) {
+                    selectOverlay();
+                    if (onOverlaySelect != null) {
+                        onOverlaySelect.call(label.getText());
+                    }
+                } else {
+                    deselectOverlay();
+                    if (onOverlayDeselect != null) {
+                        onOverlayDeselect.call(label.getText());
+                    }
                 }
             }
         });
@@ -164,4 +175,16 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
     public void deselectOverlay() {
         getStyleClass().removeAll("rectangle-layer-select");
     }
+
+    public String getOverlayColor() {
+        return Optional.ofNullable(overlayColor.get()).orElse("#F95F5D");
+    }
+
+    public void setOverlayColor(String overlayColor) {
+        flag = true;
+        selected.set(overlayColor != null);
+        this.overlayColor.set(overlayColor);
+        flag = false;
+    }
+
 }

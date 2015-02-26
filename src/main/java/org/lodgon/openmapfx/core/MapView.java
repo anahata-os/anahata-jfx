@@ -139,15 +139,14 @@ public class MapView extends BorderPane {
      * Adds an overlay rectangle with the provided number on it at the provided coordinates.
      *
      * @param number String to display on the overlay.
-     * @param nw     NorthWest coordinates.
-     * @param se     SouthEast coordinates.
+     * @param color  Color code for the selection.
      */
-    public void selectOverlay(String number) {
+    public void selectOverlay(String number, String color) {
         String id = "overlay-" + number;
         for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
             MapLayer next = iterator.next();
             if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
-                ((RectangleLayer)next).getSelected().set(true);
+                ((RectangleLayer)next).setOverlayColor(color);
                 break;
             }
         }
@@ -159,7 +158,7 @@ public class MapView extends BorderPane {
     public void deselectAllOverlays() {
          for (MapLayer layer : map.getLayers()) {
             if (layer instanceof RectangleLayer) {
-                ((RectangleLayer)layer).getSelected().set(false);
+                ((RectangleLayer)layer).setOverlayColor(null);
             }
         }
     }
@@ -172,9 +171,9 @@ public class MapView extends BorderPane {
     public void deselectOverlay(String number) {
         String id = "overlay-" + number;
         for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
-            MapLayer next = iterator.next();
-            if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
-               ((RectangleLayer)next).getSelected().set(false);
+            MapLayer layer = iterator.next();
+            if (layer instanceof RectangleLayer && id.equals(((RectangleLayer)layer).getId())) {
+               ((RectangleLayer)layer).setOverlayColor(null);
                 break;
             }
         }
