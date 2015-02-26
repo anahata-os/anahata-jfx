@@ -252,7 +252,7 @@ public class BindingTableView implements BindForm {
         for (BindingTableRow row : tableRows) {
             if (ObjectUtils.equals(model, row.getModel())) {
                 if (row.isHasValue()) {
-                    log.info("Found row for model and set value: {}", row);
+                    log.debug("Found row for model and set value: {}", row);
                     row.bindFromModel();
                     found = true;
                 }
