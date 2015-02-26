@@ -48,6 +48,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import static com.anahata.util.lang.Nvl.*;
 
 /**
  * AutoCompleteTextField control behavior.
@@ -262,7 +263,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
                 if (t.getCode() == KeyCode.DOWN) {
                     if (!skin.isPopupShowing()) {
-                        String refText = skin.getTextField().getText().trim().toLowerCase();
+                        String refText = nvl(skin.getTextField().getText()).trim().toLowerCase();
 
                         if (refText.isEmpty() && autoCompleteList.isEmpty()) {
                             List<T> toAdd = getControl().getItems();
