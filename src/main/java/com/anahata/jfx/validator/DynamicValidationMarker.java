@@ -2,22 +2,19 @@ package com.anahata.jfx.validator;
 
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessage.Severity;
-import com.anahata.jfx.message.JfxMessageClearContext;
 import com.anahata.jfx.message.JfxMessageContext;
-import com.anahata.jfx.message.JfxMessages;
 import java.util.Map;
 import java.util.WeakHashMap;
 import javafx.scene.Node;
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Observes;
+import javax.enterprise.context.Dependent;
 
 /**
  * Markup validated fields with errors dynamically.
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-@ApplicationScoped
-class DynamicValidationMarker {
+@Dependent
+public class DynamicValidationMarker {
     private static final String STYLE_NONE = "-fx-border-color: null; -fx-border-radius: null;";
     
     private static final String STYLE_WARN = "-fx-border-color: orange; -fx-border-radius: 2;";
@@ -31,7 +28,7 @@ class DynamicValidationMarker {
      * 
      * @param messageEvent The message event.
      */
-    void processAddMessageEvent(@Observes JfxMessageContext messageEvent) {
+    public void addMessage(JfxMessageContext messageEvent) {
         final Node node = messageEvent.getNode();
         
         if (node == null) {
@@ -55,8 +52,7 @@ class DynamicValidationMarker {
         setStyleClass(node, message.getSeverity());
     }
     
-    void processClearMessageEvent(@Observes JfxMessageClearContext context) {
-        final Node node = context.getNode();
+    public void clearMessages(Node node) {
         ValidationBubble bubble = bubbles.get(node);
         
         if (bubble != null) {
@@ -66,7 +62,7 @@ class DynamicValidationMarker {
         removeStyleClasses(node);
     }
     
-    void processClearAllMessagesEvent(@Observes JfxMessages messages) {
+    public void clearAllMessages() {
         
         System.out.println("clear all messages");
         

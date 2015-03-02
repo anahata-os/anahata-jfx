@@ -1,11 +1,11 @@
 package com.anahata.jfx.bind;
 
+import com.anahata.jfx.message.Growl;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.layout.Pane;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * A view defines a base screen of information.
@@ -16,13 +16,21 @@ import lombok.Setter;
 public class View {
     /** The base pane for the view. */
     @Getter
-    @Setter
     private Pane pane;
     
     private BooleanProperty valid = new SimpleBooleanProperty();
     
+    private Growl growl;
+    
     public View(Pane pane) {
         this.pane = pane;
+    }
+    
+    public Growl getGrowl() {
+        if (growl == null) {
+            growl = new Growl(pane);
+        }
+        return growl;
     }
     
     public BooleanProperty validProperty() {

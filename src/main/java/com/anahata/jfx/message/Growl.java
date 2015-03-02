@@ -2,6 +2,7 @@ package com.anahata.jfx.message;
 
 import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.jfx.message.JfxMessage.Severity;
+import com.anahata.util.cdi.Cdi;
 import java.util.HashSet;
 import java.util.Set;
 import javafx.animation.FadeTransition;
@@ -17,9 +18,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.image.ImageViewBuilder;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Observes;
+import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
@@ -32,8 +31,8 @@ import javafx.scene.layout.*;
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-@ApplicationScoped
 @Slf4j
+@Dependent
 public class Growl {
     private static final double WIDTH = 350;
     
@@ -52,7 +51,6 @@ public class Growl {
     @Inject
     private JavaFXConfig config;
     
-    @Inject @GrowlParent
     private Pane parent;
     
     private Group group;
@@ -68,9 +66,24 @@ public class Growl {
     private FadeTransition fadeOut;
     
     private PauseTransition pause;
-    
-    @PostConstruct
-    public void postConstruct() {
+
+    public Growl(Pane parent) {
+        
+        while (parent.getParent() instanceof Pane) {
+            parent = (Pane) parent.getParent();
+            if (parent instanceof AnchorPane || parent instanceof StackPane) {
+                this.parent = parent;
+                break;
+            }
+        }
+        
+        if (this.parent == null) {
+            log.warn("Growl parent is not a stack or anchor pane. It is going to look funny.");
+            this.parent = parent;
+        }
+        
+        this.config = Cdi.get(JavaFXConfig.class);
+        
         final ImageView closeButton = ImageViewBuilder.create()
                 .image(CLOSE)
                 .cache(true)
@@ -143,13 +156,13 @@ public class Growl {
         fadeOut.setOnFinished(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent t) {
-                parent.getChildren().remove(group);
+                Growl.this.parent.getChildren().remove(group);
                 status = Status.HIDDEN;
             }
         });
     }
     
-    void processAddMessageEvent(@Observes JfxMessageContext messageContext) {
+    void addMessage(JfxMessageContext messageContext) {
         log.debug("Got a new message");
         
         if (messageContext.getNode() != null) {
@@ -180,7 +193,7 @@ public class Growl {
         addToParent();
     }
     
-    public void processClearAllMessagesEvent(@Observes JfxMessages jfxContext) {
+    public void clearAllMessages() {
         log.debug("Clearing messages");
         
         messages.clear();
