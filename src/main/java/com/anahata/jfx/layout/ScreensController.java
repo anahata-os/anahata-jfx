@@ -7,8 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -364,7 +364,13 @@ public class ScreensController extends StackPane {
 
             //Scene scene = new Scene((Parent)screenInfo.node);
             SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
-            Scene scene = sceneFactory.newScene((Parent)screenInfo.node);
+            AnchorPane ap = new AnchorPane();
+            ap.getChildren().add(screenInfo.node);
+            AnchorPane.setBottomAnchor(screenInfo.node, 0d);
+            AnchorPane.setTopAnchor(screenInfo.node, 0d);
+            AnchorPane.setLeftAnchor(screenInfo.node, 0d);
+            AnchorPane.setRightAnchor(screenInfo.node, 0d);
+            Scene scene = sceneFactory.newScene(ap);
             stage.setScene(scene);
         }
 
