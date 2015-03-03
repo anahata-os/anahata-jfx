@@ -71,7 +71,7 @@ public class Growl {
         
         while (parent.getParent() instanceof Pane) {
             parent = (Pane) parent.getParent();
-            if (parent instanceof AnchorPane || parent instanceof StackPane) {
+            if (parent instanceof AnchorPane) {
                 this.parent = parent;
                 break;
             }
