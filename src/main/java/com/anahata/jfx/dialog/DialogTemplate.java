@@ -1,9 +1,9 @@
 package com.anahata.jfx.dialog;
 
-import com.anahata.util.error.ErrorDetail;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.validator.Validator;
+import com.anahata.util.error.ErrorDetail;
 import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
@@ -133,7 +133,7 @@ class DialogTemplate<T> {
         this.dialog = new FXDialog(title, owner, true);
 
         this.contentPane = new VBox();
-        this.dialog.setContentPane(contentPane);
+        this.dialog.setContentPane(new AnchorPane(contentPane));
 
         this.mastheadString = masthead;
         this.options = options;
