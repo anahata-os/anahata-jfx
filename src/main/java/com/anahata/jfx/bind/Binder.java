@@ -779,21 +779,21 @@ public class Binder implements BindForm {
     //== package methods ==============================================================================================
     
     void setValid(String propertyName) {
-        log.debug("setValid propertyName= {}", propertyName);        
+        log.trace("setValid propertyName= {}", propertyName);        
         invalidProperties.remove(propertyName);
-        log.debug("invalidProperties= {}", invalidProperties);
+        log.trace("invalidProperties= {}", invalidProperties);
     }
 
     void setInvalid(String propertyName) {
-        log.debug("setInvalid propertyName= {}", propertyName);
+        log.trace("setInvalid propertyName= {}", propertyName);
         invalidProperties.add(propertyName);
-        log.debug("invalidProperties= {}", invalidProperties);
+        log.trace("invalidProperties= {}", invalidProperties);
     }
 
     void setGlobalValid() {
         globalValid.set(true);
     }
-
+    
     void setGlobalInvalid() {
         globalValid.set(false);
     }
