@@ -20,6 +20,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import static com.anahata.jfx.message.JfxMessage.Severity.*;
@@ -67,7 +68,7 @@ public class Growl {
     
     private PauseTransition pause;
 
-    public Growl(Pane parent) {
+    public Growl(@NonNull Pane parent) {
         
         while (parent.getParent() instanceof Pane) {
             parent = (Pane) parent.getParent();
@@ -78,7 +79,7 @@ public class Growl {
         }
         
         if (this.parent == null) {
-            log.warn("Growl parent is not a stack or anchor pane. It is going to look funny.");
+            log.warn("Growl parent is not an anchor pane. It is going to look funny.");
             this.parent = parent;
         }
         

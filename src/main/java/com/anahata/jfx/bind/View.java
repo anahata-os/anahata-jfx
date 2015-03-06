@@ -6,6 +6,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.layout.Pane;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 /**
  * A view defines a base screen of information.
@@ -22,7 +23,7 @@ public class View {
     
     private Growl growl;
     
-    public View(Pane pane) {
+    public View(@NonNull Pane pane) {
         this.pane = pane;
     }
     
