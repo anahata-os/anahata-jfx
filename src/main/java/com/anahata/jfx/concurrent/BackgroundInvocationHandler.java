@@ -87,6 +87,13 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 }
 
                 @Override
+                protected void cancelled() {
+                    super.cancelled();
+                    //cales Thread.currentThread.interrup();
+                    Toolkit.getToolkit().exitNestedEventLoop(key, new BackgroundTaskCancelledException());
+                }
+
+                @Override
                 protected void failed() {
                     super.failed();
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getException());

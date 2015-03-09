@@ -107,8 +107,15 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
                 log.error(getTitle() + " failed", throwable);
             }
         });
-
+        
     }
+
+    @Override
+    protected void cancelled() {
+        log.debug("Applicaiton Task {} calling interrupt on {}", getTitle(), Thread.currentThread().getName());
+        Thread.currentThread().interrupt();
+    }
+    
 
     /**
      * Event Handler implementation that simply invokes {@link launch{}}.
