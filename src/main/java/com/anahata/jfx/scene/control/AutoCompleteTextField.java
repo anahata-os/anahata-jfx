@@ -501,7 +501,7 @@ public class AutoCompleteTextField<T> extends Control {
      * @return The stylesheet.
      */
     @Override
-    protected String getUserAgentStylesheet() {
+    public String getUserAgentStylesheet() {
         return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
 

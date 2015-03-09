@@ -85,7 +85,7 @@ public class CalendarTextField extends Control implements NodeModel<CalendarText
     /**
      * Return the path to the CSS file so things are setup right
      */
-    @Override protected String getUserAgentStylesheet() {
+    @Override public String getUserAgentStylesheet() {
         return this.getClass().getResource(
                 "/com/anahata/jfx/internal/scene/control/" + CalendarTextField.class.getSimpleName() + ".css").toExternalForm();
     }

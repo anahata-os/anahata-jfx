@@ -251,7 +251,7 @@ public class AutoCompleteComboBox<T> extends ComboBoxBase<T> implements NodeMode
 
     //== protected methods ============================================================================================
     @Override
-    protected String getUserAgentStylesheet() {
+    public String getUserAgentStylesheet() {
         return "/com/anahata/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
 
