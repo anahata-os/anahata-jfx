@@ -409,7 +409,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
             @Override
             public void onChanged(Change<? extends T> c) {
-                if (autoCompleteList.size() == 1 && control.isSingleMatchSelection() && dataProviderTask.isDone()) {
+                if (autoCompleteList.size() == 1 && control.isSingleMatchSelection() && dataProviderTask!=null && dataProviderTask.isDone()) {
                     selectSingleMatchingItem();
                 }
             }
@@ -478,7 +478,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     if (getControl().getLimit() > 0 && itemsCount == getControl().getLimit()) {
                         break;
                     }
-                    String str = dataToString.toListViewString(item).toLowerCase();
+                    String str = dataToString.toFilterString(item).toLowerCase();
                     if (str.startsWith(text)) {
                         autoCompleteList.add(item);
                         itemsCount++;

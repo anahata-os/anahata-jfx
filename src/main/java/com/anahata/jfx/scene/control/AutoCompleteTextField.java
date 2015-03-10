@@ -538,6 +538,16 @@ public class AutoCompleteTextField<T> extends Control {
         String toListViewString(T item);
 
         /**
+         * Returns a string representation for filtering of the specified object.
+         *
+         * @param item the object.
+         * @return the specified object string representation.
+         */
+        default String toFilterString(T item) {
+            return toListViewString(item);
+        }
+
+        /**
          * Returns a string representation of the specified object.
          *
          * @param item the object.
