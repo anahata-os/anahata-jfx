@@ -62,7 +62,6 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
                         title = method.getAnnotation(ProgressMessage.class).value();
                     }                    
-                    updateTitle(title);
                     
                     String message = method.getDeclaringClass().getSimpleName() + " " + method.getName();
                     if (args != null && args.length > 0) {
@@ -76,8 +75,9 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                         }
                     }
                     
+                    updateTitle(title);
                     updateMessage(message);
-
+                    
                     return method.invoke(delegate, args);
                 }
 
