@@ -550,7 +550,7 @@ public class AutoCompleteTextField<T> extends Control {
         /**
          * Returns a string representation of the specified object.
          *
-         * @param item the object.
+         * @param item the object. 
          * @return the specified object string representation.
          */
         String toTextFieldString(T item);
