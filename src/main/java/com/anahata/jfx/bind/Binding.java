@@ -136,6 +136,8 @@ public class Binding {
     private BooleanProperty inContext = new SimpleBooleanProperty();
 
     private String modelId;
+    
+    private boolean bindFromModelOnChange;
     //</editor-fold>
 
     //== init =========================================================================================================
@@ -157,7 +159,7 @@ public class Binding {
     @SuppressWarnings("unchecked")
     Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, TargetBean targetBean,
             MetaModelProperty[] properties, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
-            boolean readOnly, String modelId) {
+            boolean readOnly, String modelId, boolean bindFromModelOnChange) {
         Validate.notNull(binder);
         Validate.notNull(validator);
         Validate.notNull(node,
@@ -171,6 +173,7 @@ public class Binding {
         Validate.notNull(modelId);
 
         this.modelId = modelId;
+        this.bindFromModelOnChange = bindFromModelOnChange;
         this.binder = binder;
         this.validator = validator;
         this.node = node;
@@ -783,7 +786,13 @@ public class Binding {
             //---------------------------------------------------//
             //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
             //---------------------------------------------------//
-            bindFromModel();
+            if (bindFromModelOnChange) {
+                System.out.println("1111111");
+                bindFromModel();
+            } else {
+                System.out.println("2222");
+            }
+            
             //---------------------------------------------------//
 //            System.out.println("-------------------------");
 

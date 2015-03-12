@@ -246,7 +246,8 @@ public class Binder implements BindForm {
                     final Binding binding = new Binding(this, validator, node, args == null ? null : args[0],
                                                         targetBean, mmFields, converter, filter, jfxMessages,
                                                         bind.readOnly(),
-                                                        bind.id());
+                                                        bind.id(),
+                                                        bind.bindFromModelOnChange());
                     bindings.add(binding);
                     List<Binding> idBindings = bindingsById.get(bind.id());
 
@@ -289,7 +290,7 @@ public class Binder implements BindForm {
                 bindingTableView.setParentBindForm(this);
                 bindForms.add(bindingTableView);
                 final Binding binding = new Binding(this, validator, tableView, null, targetBean,
-                                                    mmFields, null, null, jfxMessages, true, bindTable.id());
+                                                    mmFields, null, null, jfxMessages, true, bindTable.id(), true);
                 bindingTableView.setParentBinding(binding);
                 bindingTableView.setRootBinder(rootBinder);
                 bindings.add(binding);

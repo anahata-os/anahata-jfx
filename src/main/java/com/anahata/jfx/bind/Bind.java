@@ -41,4 +41,6 @@ public @interface Bind {
      * @return true if this is to be read only. Defaults to false.
      */
     boolean readOnly() default false;
+    
+    boolean bindFromModelOnChange() default true;
 }
