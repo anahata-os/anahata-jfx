@@ -400,6 +400,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         dataProviderTaskLauncher.getKeyFrames().add(new KeyFrame(new Duration(500), new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
+                if (dataProviderTask != null) {
+                    dataProviderTask.cancel();
+                }
                 dataProviderTask = new DataProviderTask(skin.getTextField().getText(), getControl().getDataProvider());
                 dataProviderTask.launch();
                 getControl().dataProcessingProperty().bind(dataProviderTask.runningProperty());
