@@ -786,12 +786,9 @@ public class Binding {
             //---------------------------------------------------//
             //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
             //---------------------------------------------------//
-            if (bindFromModelOnChange) {
-                System.out.println("1111111");
+            if (bindFromModelOnChange) {                
                 bindFromModel();
-            } else {
-                System.out.println("2222");
-            }
+            } 
             
             //---------------------------------------------------//
 //            System.out.println("-------------------------");
