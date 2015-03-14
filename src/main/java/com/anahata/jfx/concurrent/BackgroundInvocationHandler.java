@@ -56,7 +56,7 @@ public class BackgroundInvocationHandler implements InvocationHandler {
 
                 @Override
                 protected Object call() throws Exception {
-                    log.debug("JavaFXRemoteServiceProxy invoking {} ", method);
+                    log.debug("ApplicationTask cal() starts {} ", method);
                     String title = "Processing";
                     
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
@@ -78,11 +78,14 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                     updateTitle(title);
                     updateMessage(message);
                     
-                    return method.invoke(delegate, args);
+                    Object ret = method.invoke(delegate, args);
+                    log.debug("ApplicationTask cal() finished {} ", method);
+                    return ret;
                 }
 
                 @Override
                 protected void succeeded() {
+                    log.debug("ApplicationTask suceeded(). exitingNestedEventLoop {} ", method);
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getValue());
                 }
 
@@ -90,12 +93,14 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 protected void cancelled() {
                     super.cancelled();
                     //cales Thread.currentThread.interrup();
+                    log.debug("ApplicationTask cancelled() exitingNestedEventLoop {} ", method);
                     Toolkit.getToolkit().exitNestedEventLoop(key, new BackgroundTaskCancelledException());
                 }
 
                 @Override
                 protected void failed() {
                     super.failed();
+                    log.debug("ApplicationTask failed() exitingNestedEventLoop {}", method);
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getException());
                 }
 
@@ -111,7 +116,12 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
             }
             
+            long ts = System.currentTimeMillis();            
+            log.debug("Calling ApplicationTask.launch() {} ", method);
             applicationTask.launch();
+            ts = System.currentTimeMillis() - ts;
+            log.debug("Calling ApplicationTask.launch() returned in {} {} ", ts, method);
+            
             Object returnObj;
             try {
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
