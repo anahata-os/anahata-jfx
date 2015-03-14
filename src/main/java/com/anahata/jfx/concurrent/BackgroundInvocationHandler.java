@@ -122,7 +122,7 @@ public class BackgroundInvocationHandler implements InvocationHandler {
             
             Object returnObj;
             try {
-                log.trace("Calling ApplicationTask.launch() {} ", method);
+                log.trace("entering nested event loop() {} ", method);
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
                 String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
