@@ -56,7 +56,7 @@ public class BackgroundInvocationHandler implements InvocationHandler {
 
                 @Override
                 protected Object call() throws Exception {
-                    log.debug("ApplicationTask cal() starts {} ", method);
+                    log.trace("ApplicationTask cal() starts {} ", method);
                     String title = "Processing";
                     
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
@@ -79,13 +79,13 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                     updateMessage(message);
                     
                     Object ret = method.invoke(delegate, args);
-                    log.debug("ApplicationTask cal() finished {} ", method);
+                    log.trace("ApplicationTask cal() finished {} ", method);
                     return ret;
                 }
 
                 @Override
                 protected void succeeded() {
-                    log.debug("ApplicationTask suceeded(). exitingNestedEventLoop {} ", method);
+                    log.trace("ApplicationTask suceeded(). exitingNestedEventLoop {} ", method);
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getValue());
                 }
 
@@ -117,13 +117,12 @@ public class BackgroundInvocationHandler implements InvocationHandler {
             }
             
             long ts = System.currentTimeMillis();            
-            log.debug("Calling ApplicationTask.launch() {} ", method);
+            log.trace("Calling ApplicationTask.launch() {} ", method);
             applicationTask.launch();
-            ts = System.currentTimeMillis() - ts;
-            log.debug("Calling ApplicationTask.launch() returned in {} {} ", ts, method);
             
             Object returnObj;
             try {
+                log.trace("Calling ApplicationTask.launch() {} ", method);
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
                 String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
@@ -135,6 +134,9 @@ public class BackgroundInvocationHandler implements InvocationHandler {
 //                )};
 //                t.start();
                 throw new RuntimeException(msg,e);
+            } finally {
+                ts = System.currentTimeMillis() - ts;
+                log.trace("ApplicationTask exited nestedEventLoop in {} {} ", ts, method);
             }
             
             if (returnObj instanceof Throwable) {
