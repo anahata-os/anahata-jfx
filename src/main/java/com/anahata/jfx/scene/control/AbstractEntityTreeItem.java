@@ -504,4 +504,13 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      * @return
      */
     protected abstract AbstractEntityTreeItem wrapChildEntity(Object entity);
+    
+    public void expandAll() {
+        setExpanded(true);
+        for (TreeItem ti: getChildren()) {
+            if (ti instanceof AbstractEntityTreeItem) {
+                ((AbstractEntityTreeItem)ti).expandAll();
+            }
+        }
+    }
 }
