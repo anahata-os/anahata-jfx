@@ -197,7 +197,7 @@ public class ScreensController extends StackPane {
             requested.getNode().setVisible(true);            
             current = requested;
             requested.getController().onArrival();
-            ts = System.currentTimeMillis();
+            ts = System.currentTimeMillis() - ts;
             log.trace("Navigating from {} to: {}, took {} ms.", currentName, currentName, ts);
         } else {
             throw new IllegalArgumentException("Could not navigate to screen " + name);
