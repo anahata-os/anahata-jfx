@@ -513,4 +513,22 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
             }
         }
     }
+    
+    /**
+     * Gets all the child tree items recursively.
+     * 
+     * @return 
+     */
+    public List<AbstractEntityTreeItem> getAllChildAbstractEntityTreeItems() {
+        List<AbstractEntityTreeItem> all = new ArrayList();
+        for (TreeItem ti : getChildren()) {
+            if (ti instanceof AbstractEntityTreeItem) {
+                AbstractEntityTreeItem aeti = (AbstractEntityTreeItem) ti;
+                all.add(aeti);
+                all.addAll(aeti.getAllChildAbstractEntityTreeItems());
+            }
+        }
+        return all;
+    }
+    
 }
