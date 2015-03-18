@@ -505,11 +505,11 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      */
     protected abstract AbstractEntityTreeItem wrapChildEntity(Object entity);
     
-    public void expandAll() {
-        setExpanded(true);
+    public void setExpandedAll(boolean expanded) {
+        setExpanded(expanded);
         for (TreeItem ti: getChildren()) {
             if (ti instanceof AbstractEntityTreeItem) {
-                ((AbstractEntityTreeItem)ti).expandAll();
+                ((AbstractEntityTreeItem)ti).setExpandedAll(expanded);
             }
         }
     }
