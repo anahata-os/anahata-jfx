@@ -23,6 +23,9 @@ import com.sun.javafx.scene.control.skin.BehaviorSkinBase;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.IntegerBinding;
+import javafx.beans.binding.NumberBinding;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
@@ -166,7 +169,7 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
         popupContent.getChildren().add(listView);
         popupContent.getChildren().add(image);
         popup.getContent().add(popupContent);
-        popupContent.prefHeightProperty().bind(listView.prefHeightProperty());
+        popupContent.prefHeightProperty().bind(listView.prefHeightProperty().add(15));
 
         //Adding textbox in this control Children
         getChildren().addAll(textField);
@@ -195,19 +198,15 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
         if (itemsCount == 0) {
             return;
         }
-
+        
+        IntegerBinding itemsCountProperty = Bindings.size(listView.getItems());
         GraphicDataFormatter gdf = getSkinnable().getGraphicDataFormatter();
-
         final int cellHeight = gdf != null ? gdf.getCellHeight() : 24; // TODO: retreive cell height
-        int popupSize = getSkinnable().getPopupSize();
-        int itemsToShow = itemsCount > popupSize ? popupSize : itemsCount;
-        int prefHeight = (itemsToShow * cellHeight);//15 for the scrollbar
-        if (prefHeight > 0) {
-            int listPadding = 2; // TODO: retreive value
-            prefHeight += listPadding;
-        }
-
-        listView.setPrefHeight(prefHeight + 10);
+        
+        NumberBinding itemsToShow = Bindings.min(itemsCountProperty, getSkinnable().popupSize());
+        
+        listView.prefHeightProperty().bind(itemsToShow.multiply(cellHeight).add(15));
+        listView.scrollTo(0);
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
         Scene scene = getSkinnable().getScene();
