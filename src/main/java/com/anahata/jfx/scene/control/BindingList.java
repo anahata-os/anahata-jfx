@@ -166,24 +166,28 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     
     @Override
     public void bindFromModelExcludingNode(Object excludeNode) {
+        log.debug("public void bindFromModelExcludingNode(Object {}) {", excludeNode);
         if (parentBindForm != null && parentBindForm != excludeNode) {
             log.debug("BindingList {} bindFromModelExcludingNode {} on bindForm {}", this, excludeNode, parentBindForm);
             parentBindForm.bindFromModelExcludingNode(this);
         }
+        //ignoring the exclude Node
+        parentBindForm.getAllNodeBindings().get(this).bindFromModel();
         
-        Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
         
-        log.debug("BindingList done with parent parentBindForm {} excludeNode = {} parentBindForm {} all excluded nodes {}", this, excludeNode, parentBindForm, excluded);
-        
-        for (C control : getChildItems()) {            
-            Set<Object> allControllers = BindUtils.getAllControllers(control);
-            log.debug("Processing control {}, all controllers={} ", control, allControllers);
-            
-            if (!CollectionUtils.containsAny(excluded, allControllers)) {
-                log.debug("not excluding, so calling control.bindFromModelExcludingNode(excludeNode); on {}", allControllers);
-                control.bindFromModelExcludingNode(this);
-            }
-        }
+//        Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
+//        
+//        log.debug("BindingList done with parent parentBindForm {} excludeNode = {} parentBindForm {} all excluded nodes {}", this, excludeNode, parentBindForm, excluded);
+//        
+//        for (C control : getChildItems()) {            
+//            Set<Object> allControllers = BindUtils.getAllControllers(control);
+//            log.debug("Processing control {}, all controllers={} ", control, allControllers);
+//            
+//            if (!CollectionUtils.containsAny(excluded, allControllers)) {
+//                log.debug("not excluding, so calling control.bindFromModelExcludingNode(excludeNode); on {}", allControllers);
+//                control.bindFromModelExcludingNode(this);
+//            }
+//        }
     }
     
     @Override
@@ -329,6 +333,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     @Override
     @SuppressWarnings("unchecked")
     public void setValue(BindingList node, Object value) {
+        log.debug("Got value {}", value);
         List list = node.getItems();
         ListUtils.setAll(list, (List)value);
         node.bindFromModel();
