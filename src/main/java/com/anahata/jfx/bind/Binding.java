@@ -316,7 +316,7 @@ public class Binding {
      * @param excludeNodes The nodes to exclude from binding.
      */
     @SuppressWarnings("unchecked")
-    void bindFromModel(Object... excludeNodes) {
+    public void bindFromModel(Object... excludeNodes) {
         if (targetBean.getBean().getValue() == null || block) {
             return;
         }
@@ -505,10 +505,16 @@ public class Binding {
         groupsArray = groups.toArray(groupsArray);
 
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
+        
+        //Pablo: this call to targetBean.validate is bad
+        //it is passing a groupsArray that may or may not be used if the validations were cached
+        //moreover it should be done at the Binder or BindForm level, rather than on a binding per binding basis
+        
         final Set<ConstraintViolation<Object>> classViolations = targetBean.validate(groupsArray);
         long ts2 = System.currentTimeMillis();
         tlog.trace("initial validation = {} ms", ts2 - ts1);
 
+        //Pablo: I don't get this
         if (binder.getParentBinding() != null) {
             final Object parentTargetBean = binder.getParentBinding().getTargetBean().getBean().get();
 
@@ -539,11 +545,17 @@ public class Binding {
             // Only validate active entries.
 
             if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                String firstProp = StringUtils.substringBefore(valPropName, ".");
-
-                if (Objects.equals(propertyName, valPropName) || Objects.equals(propertyName, firstProp)) {
-                    cvs.add(cv);
+                //String valPropName = ValidationUtils.getValidationPropertyName(cv);
+                String valPropName = cv.getPropertyPath().toString();
+                log.debug("valPropName={}", valPropName);
+                if (valPropName.startsWith(propertyName)) {
+                    String suffix = valPropName. substring(propertyName.length());
+                    log.debug("suffix={} bindForm={} collection{}", valPropName, nodeIsBindForm, collection);
+                    if (suffix.startsWith("[") && nodeIsBindForm && collection) {
+                        targetBean.validationConstraintIgnored(cv);
+                    } else {
+                        cvs.add(cv);
+                    }
                 }
             }
         }
@@ -572,6 +584,7 @@ public class Binding {
             boolean hasError = false;
 
             for (ConstraintViolation<Object> cv : cvs) {
+                
                 Set<Class<?>> cvGroups = cv.getConstraintDescriptor().getGroups();
 
                 if (vlog.isDebugEnabled()) {
@@ -585,12 +598,19 @@ public class Binding {
                             cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
                             cv.getPropertyPath(), sb.toString(), cv.getMessage());
                 }
-
+                
+                //Pablo: If this binding represents a collection and one of the elements in the collection 
+                //is not active, and the bindForm backing this collection binding 
+                //has showContainerErrors set to false
+                //the binder gets marked as invalid, yet the validation error is not published.
+                
                 Set<Class<?>> tgroups = new HashSet<>(groups);
 
                 for (Class<?> group : tgroups) {
+                    log.debug("Group {}" , group);
                     if (cvGroups.contains(group)) {
-                        if (Default.class.equals(group)) {
+                        log.debug("Group {} contains " , group);
+                        if (Default.class.equals(group)) {                            
                             binder.setInvalid(propertyName);
                             valid.set(false);
                         } else {
@@ -609,9 +629,13 @@ public class Binding {
                 final Node valNode = node instanceof Node ? (Node)node : null;
 
                 for (ConstraintViolation cv : cvs) {
+                    log.debug("adding message {} to node {}", valNode, cv.getMessage());
                     jfxMessages.addMessage(binder.getView(this), valNode, JfxMessage.error(cv.getMessage()));
                     valNodes.add(valNode);
+                    targetBean.validationContraintPublished(cv);
                 }
+            } else {
+                log.debug("Not adding message hasError={} publish={} {} {}", hasError, publishError, targetBean.getBean().get(), cvs);
             }
 
             tlog.trace("publishing of error = {} ms", System.currentTimeMillis() - ts3);
