@@ -547,11 +547,14 @@ public class Binding {
             if (ActivatableUtils.isActive(cv.getLeafBean())) {
                 //String valPropName = ValidationUtils.getValidationPropertyName(cv);
                 String valPropName = cv.getPropertyPath().toString();
-                log.debug("valPropName={}", valPropName);
+                if (valPropName.contains(".#")) {
+                    valPropName = StringUtils.substringAfter(valPropName, ".#");
+                }
+                log.debug("valPropName={} propertyName=" + propertyName, valPropName);
                 if (valPropName.startsWith(propertyName)) {
-                    String suffix = valPropName. substring(propertyName.length());
+                    String suffix = valPropName.substring(propertyName.length());
                     log.debug("suffix={} bindForm={} collection{}", valPropName, nodeIsBindForm, collection);
-                    if (suffix.startsWith("[") && nodeIsBindForm && collection) {
+                    if (suffix.startsWith("[") && nodeIsBindForm && collection) {                        
                         targetBean.validationConstraintIgnored(cv);
                     } else {
                         cvs.add(cv);
@@ -560,7 +563,7 @@ public class Binding {
             }
         }
 
-        vlog.trace("cvs= {}", cvs);
+        vlog.debug("cvs= {}", cvs);
         vlog.trace("classViolations= {}", classViolations);
         vlog.trace("bean= {}", targetBean.getBean());
         // Loop through violations, set invalid status for groups encountered.
@@ -802,6 +805,7 @@ public class Binding {
             blog.debug("UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName,
                     value != null && value instanceof byte[] ? "byte[].length=" + ((byte[])value).length : value);
 
+            System.out.println("setPropertyNull " + propertyName + " value");
             if (!AnahataPropertyUtils.setPropertyNulls(targetBean.getBean().getValue(), propertyName, value)) {
                 blog.info("Nested null encountered for {}.{}", beanClass.getSimpleName(), propertyName);
             }
