@@ -42,7 +42,7 @@ public class Money implements Serializable, Comparable<Money>, Displayable {
     private static RoundingMode defaultRoundingMode = RoundingMode.HALF_EVEN;
 
     @DecimalMax("9999999.99")
-    @DecimalMin("0")
+    @DecimalMin("-999999.99")
     @Column(name = "AMOUNT")
     @NotNull
     @Setter
