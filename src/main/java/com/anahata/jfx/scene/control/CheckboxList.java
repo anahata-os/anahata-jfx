@@ -39,10 +39,14 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
     }
     //</editor-fold>
 
-    private final SetProperty<T> value = new SimpleSetProperty<>();
+    private final SetProperty<T> value = new SimpleSetProperty<>(FXCollections.observableSet(new HashSet<T>()));
 
     public void init(T[] values) {
         init(Arrays.asList(values));
+    }
+    
+    public void setRawValue(Set s) {
+        value.setValue(FXCollections.observableSet(s));
     }
 
     public void init(Collection<T> values) {
@@ -51,7 +55,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
         super.setMinHeight(USE_PREF_SIZE);
         super.setSpacing(8);
         getChildren().clear();
-        value.set(FXCollections.observableSet(new HashSet<T>()));
+        value.get().clear();
 
         for (T currValue : values) {
             String description;
