@@ -50,6 +50,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
         super.setPrefHeight(USE_COMPUTED_SIZE);
         super.setMinHeight(USE_PREF_SIZE);
         super.setSpacing(8);
+        getChildren().clear();
         value.set(FXCollections.observableSet(new HashSet<T>()));
 
         for (T currValue : values) {
