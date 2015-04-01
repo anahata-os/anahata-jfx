@@ -67,6 +67,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
             }
 
             final CheckBox cb = new CheckBox(description);
+            cb.setWrapText(true);
             cb.setUserData(currValue);
             getChildren().add(cb);
 
@@ -92,7 +93,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
                     CheckBox cb = (CheckBox)node;
                     @SuppressWarnings("unchecked")
                     T currValue = (T)cb.getUserData();
-                    cb.setSelected(newValue != null && newValue.contains(currValue));
+                    cb.setSelected(newValue != null && newValue.contains(currValue));                    
                 }
             }
         });
