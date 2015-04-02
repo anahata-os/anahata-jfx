@@ -545,13 +545,12 @@ public class Binding {
             // Only validate active entries.
 
             if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                //String valPropName = ValidationUtils.getValidationPropertyName(cv);
-                String valPropName = cv.getPropertyPath().toString();
-                log.debug("valPropName={}", valPropName);
-                if (valPropName.startsWith(propertyName)) {
-                    String suffix = valPropName. substring(propertyName.length());
-                    log.debug("suffix={} bindForm={} collection{}", valPropName, nodeIsBindForm, collection);
-                    if (suffix.startsWith("[") && nodeIsBindForm && collection) {
+                String valPropNameCleaned = ValidationUtils.getValidationPropertyName(cv);                                
+                log.debug("valPropNameCleaned={}", valPropNameCleaned);
+                if (valPropNameCleaned.startsWith(propertyName)) {
+                    String valPropNameRaw = cv.getPropertyPath().toString();
+                    log.debug("valPropName={}", valPropNameRaw);
+                    if (valPropNameRaw.contains("[") && nodeIsBindForm && collection) {
                         targetBean.validationConstraintIgnored(cv);
                     } else {
                         cvs.add(cv);
