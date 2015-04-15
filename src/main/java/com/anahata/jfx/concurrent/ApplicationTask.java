@@ -171,7 +171,7 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
 
             Label titleLabel = new Label();
             ProgressBar pb = new ProgressBar();
-            Button cancelButton = new Button(null, new ImageView(new Image("/img/action/stop.png")));
+            Button cancelButton = new Button(null, new ImageView(new Image("/img/action/delete.png")));
             cancelButton.setOnAction(new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent t) {
