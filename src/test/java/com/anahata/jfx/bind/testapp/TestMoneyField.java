@@ -25,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Slf4j
-public class MoneyField extends HBox implements BindForm, NodeModel<MoneyField, ObjectProperty> {
+public class TestMoneyField extends HBox implements BindForm, NodeModel<TestMoneyField, ObjectProperty> {
     //== attributes ===================================================================================================
 
     @Bind(property = Money_mm.currency.class)
@@ -52,24 +52,24 @@ public class MoneyField extends HBox implements BindForm, NodeModel<MoneyField, 
     private final ObservableBooleanValue controlsFocused;
 
     //<editor-fold defaultstate="collapsed" desc="@FXProperty">
-    public Money getValue() {
+    public TestMoney getValue() {
         return value.getValue();
     }
 
-    public void setValue(Money value) {
+    public void setValue(TestMoney value) {
         this.value.setValue(value);
     }
 
-    public ObjectProperty<Money> valueProperty() {
+    public ObjectProperty<TestMoney> valueProperty() {
         return value;
     }
     //</editor-fold>
 
     @BindModel
-    private final ObjectProperty<Money> value = new SimpleObjectProperty<>(new Money(BigDecimal.ZERO));
+    private final ObjectProperty<TestMoney> value = new SimpleObjectProperty<>(new TestMoney(BigDecimal.ZERO));
 
     //== init =========================================================================================================
-    public MoneyField() {
+    public TestMoneyField() {
         super();
 
         amount = new TextField();
@@ -164,7 +164,7 @@ public class MoneyField extends HBox implements BindForm, NodeModel<MoneyField, 
 
     //== NodeModel ====================================================================================================
     @Override
-    public ObjectProperty getNodeModelValueProperty(MoneyField node) {
+    public ObjectProperty getNodeModelValueProperty(TestMoneyField node) {
         return node.valueProperty();
     }
 

@@ -18,8 +18,8 @@ public class People {
 
     private final List<Person> people = new ArrayList<>();
 
-    public Money getTotal() {
-        Money totalMoney = new Money(BigDecimal.ZERO);
+    public TestMoney getTotal() {
+        TestMoney totalMoney = new TestMoney(BigDecimal.ZERO);
         for (Person p : people) {
             
             if (p != null) {
@@ -32,11 +32,11 @@ public class People {
         return totalMoney;
     }
     
-    private Money first = Money.zero();
+    private TestMoney first = TestMoney.zero();
     
-    public Money getSecond() {
+    public TestMoney getSecond() {
         if(first == null) {
-            return Money.zero();
+            return TestMoney.zero();
         }
         return first.add(BigDecimal.valueOf(50.0));
     }

@@ -63,7 +63,7 @@ public class Person_mm extends MetaModel {
         public final static Person_mm.amount INSTANCE = new Person_mm.amount();
 
         public amount() {
-            super(Person.class, Money.class, "amount");
+            super(Person.class, TestMoney.class, "amount");
         }
 
     }
@@ -83,7 +83,7 @@ public class Person_mm extends MetaModel {
         public final static Person_mm.percent INSTANCE = new Person_mm.percent();
 
         public percent() {
-            super(Person.class, Money.class, "percent");
+            super(Person.class, TestMoney.class, "percent");
         }
 
     }

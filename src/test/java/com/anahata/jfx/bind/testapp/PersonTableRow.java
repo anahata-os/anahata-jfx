@@ -26,11 +26,11 @@ public class PersonTableRow extends BindingTableRow<Person> {
 
     @BindTableColumn(id = "amount")
     @Bind(property = Person_mm.amount.class)
-    private final MoneyField money = new MoneyField();
+    private final TestMoneyField money = new TestMoneyField();
 
     @BindTableColumn(id = "percent")
     @Bind(property = Person_mm.percent.class)
-    private final MoneyField percent = new MoneyField();
+    private final TestMoneyField percent = new TestMoneyField();
 
     @BindTableColumn(id = "phone")
     @Bind(property = Person_mm.phoneNumber.class)

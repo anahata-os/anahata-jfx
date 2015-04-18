@@ -33,13 +33,13 @@ public class Person {
     @Valid
     private List<Pet> pets;
     
-    private Money amount = Money.zero();
+    private TestMoney amount = TestMoney.zero();
     
     private Date dateOfBirth;
     
-    public Money getPercent() {
+    public TestMoney getPercent() {
         if(amount == null) {
-            return Money.zero();
+            return TestMoney.zero();
         }
         return amount.add(BigDecimal.valueOf(15.0));
     }

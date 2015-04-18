@@ -13,7 +13,7 @@ public class Money_mm
     public final static Money_mm INSTANCE = new Money_mm();
 
     public Money_mm() {
-        super(Money.class);
+        super(TestMoney.class);
     }
 
     public static class amount
@@ -23,7 +23,7 @@ public class Money_mm
         public final static Money_mm.amount INSTANCE = new Money_mm.amount();
 
         public amount() {
-            super(Money.class, BigDecimal.class, "amount");
+            super(TestMoney.class, BigDecimal.class, "amount");
         }
 
     }
@@ -35,7 +35,7 @@ public class Money_mm
         public final static Money_mm.currency INSTANCE = new Money_mm.currency();
 
         public currency() {
-            super(Money.class, Currency.class, "currency");
+            super(TestMoney.class, Currency.class, "currency");
         }
 
     }
@@ -47,7 +47,7 @@ public class Money_mm
         public final static Money_mm.displayValue INSTANCE = new Money_mm.displayValue();
 
         public displayValue() {
-            super(Money.class, String.class, "displayValue");
+            super(TestMoney.class, String.class, "displayValue");
         }
 
     }
@@ -59,7 +59,7 @@ public class Money_mm
         public final static Money_mm.zero INSTANCE = new Money_mm.zero();
 
         public zero() {
-            super(Money.class, Boolean.class, "zero");
+            super(TestMoney.class, Boolean.class, "zero");
         }
 
     }

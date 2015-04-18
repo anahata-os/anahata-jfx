@@ -48,18 +48,18 @@ public class TableController {
     private final Label total = new Label();
     
     @Bind(property = People_mm.first.class)
-    private final MoneyField firstmf = new MoneyField();
+    private final TestMoneyField firstmf = new TestMoneyField();
     
     @Bind(property = People_mm.second.class)
-    private final MoneyField secondmf = new MoneyField();
+    private final TestMoneyField secondmf = new TestMoneyField();
 
     private TableColumn<Person, String> firstName;
 
     private TableColumn<Person, String> lastName;
 
-    private TableColumn<Person, Money> amount;
+    private TableColumn<Person, TestMoney> amount;
 
-    private TableColumn<Person, Money> percent;
+    private TableColumn<Person, TestMoney> percent;
 
     private TableColumn<Person, String> phone;
 
@@ -111,11 +111,11 @@ public class TableController {
         pets1.add(new Pet("pet2"));
         List<Pet> pets2 = new ArrayList();
         pets2.add(new Pet("pet3"));
-        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222", 45, pets1, Money.zero(), null));
-        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444", 55, pets2, Money.zero(), null));
-        people.get().getPeople().add(new Person("Jane1", "Doe", "08 9333 4444", 55, pets2, Money.zero(), null));
-        people.get().getPeople().add(new Person("Jane2", null, "08 9333 4444", 55, pets2, Money.zero(), null));
-        people.get().getPeople().add(new Person(null, null, "08 9333 4444", 55, pets2, Money.zero(), null));
+        people.get().getPeople().add(new Person("Joe", "Bloggs", "08 9111 2222", 45, pets1, TestMoney.zero(), null));
+        people.get().getPeople().add(new Person("Jane", "Doe", "08 9333 4444", 55, pets2, TestMoney.zero(), null));
+        people.get().getPeople().add(new Person("Jane1", "Doe", "08 9333 4444", 55, pets2, TestMoney.zero(), null));
+        people.get().getPeople().add(new Person("Jane2", null, "08 9333 4444", 55, pets2, TestMoney.zero(), null));
+        people.get().getPeople().add(new Person(null, null, "08 9333 4444", 55, pets2, TestMoney.zero(), null));
 
         binder.init(this);
         person.bind(personTable.getSelectionModel().selectedItemProperty());

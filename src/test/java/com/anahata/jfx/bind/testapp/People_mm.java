@@ -27,7 +27,7 @@ public class People_mm extends MetaModel {
         public final static People_mm.total INSTANCE = new People_mm.total();
 
         public total() {
-            super(People.class, Money.class, "total");
+            super(People.class, TestMoney.class, "total");
         }
 
     }
@@ -38,7 +38,7 @@ public class People_mm extends MetaModel {
         public final static People_mm.first INSTANCE = new People_mm.first();
 
         public first() {
-            super(People.class, Money.class, "first");
+            super(People.class, TestMoney.class, "first");
         }
 
     }
@@ -49,7 +49,7 @@ public class People_mm extends MetaModel {
         public final static People_mm.second INSTANCE = new People_mm.second();
 
         public second() {
-            super(People.class, Money.class, "second");
+            super(People.class, TestMoney.class, "second");
         }
 
     }
