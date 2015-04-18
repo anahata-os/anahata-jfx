@@ -299,7 +299,7 @@ public class BindingTableView implements BindForm {
     }
 
     @Override
-    public void validate(boolean publishError, Object... excludeNodes) {
+    public void validate(boolean publishError, Object... excludeNodes) {        
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
 
         for (BindingTableRow tableRow : tableRows) {
@@ -523,4 +523,11 @@ public class BindingTableView implements BindForm {
             }
         }
     }
+
+    @Override
+    public String toString() {
+        return "BindingTableView{" + "parentBinding=" + tableRowClass.getSimpleName() + '}';
+    }
+    
+    
 }
