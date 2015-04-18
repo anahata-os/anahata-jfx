@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
-    <version>1.5.13-SNAPSHOT</version>
+    <version>1.5.14-SNAPSHOT</version>
 
     <description>Anahata JavaFX library.</description>
 
