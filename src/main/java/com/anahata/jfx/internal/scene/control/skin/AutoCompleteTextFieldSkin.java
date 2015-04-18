@@ -108,7 +108,8 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
         textField.alignmentProperty().bind(control.alignmentProperty());
         //textField.onActionProperty().bind(control.onActionProperty());
         textField.prefColumnCountProperty().bind(control.prefColumnCountProperty());
-
+        textField.focusTraversableProperty().bind(control.focusTraversableProperty());
+        
         getBehavior().initialize(this);
 
         //This cell factory helps to know which cell has been selected so that

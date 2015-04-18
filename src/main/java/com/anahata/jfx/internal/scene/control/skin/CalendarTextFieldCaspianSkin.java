@@ -134,6 +134,7 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
     private void createNodes() {
         // the main textField
         textField = new TextField();
+        textField.focusTraversableProperty().bind(getSkinnable().focusTraversableProperty());
         textField.setPrefColumnCount(20);
         textField.focusedProperty().addListener((Observable arg0) -> {
             if (textField.isFocused() == false) {

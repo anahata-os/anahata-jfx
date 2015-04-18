@@ -79,7 +79,7 @@ public class CalendarTextField extends Control implements NodeModel<CalendarText
         this.getStyleClass().add(this.getClass().getSimpleName());
 
         // this is apparently needed for good focus behavior
-        setFocusTraversable(false);
+//        setFocusTraversable(false);
     }
 
     /**

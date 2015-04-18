@@ -352,14 +352,14 @@ public class Binder implements BindForm {
                         //RoomPrivateSession.room. Changed the model LapDancePrivateSession and 
                         //invalidProperties= SetProperty [value: [room]] was still displayed, 
                         //Goran please review
-                        
+
                         //Pablo 16/3 changing to bindFromModel as it is calling invalidProperties.clear();
                         //and the list of invalidProperties is shared across all targetBeans.
                         System.out.println("Clearing validations");
                         validations.clear();
                         System.out.println("validations cleared");
                         bindFromModel();
-                        
+
 //                        targetBean.setRequiresValidation(true);
 //                        final List<Binding> bindingsList = bindingsById.get(targetBean.getId());
 //
@@ -586,22 +586,20 @@ public class Binder implements BindForm {
                 log.debug("not {} validating bindForm = {} parentB {} inContext ={} excluded = {} publishErrors={}", controller.getClass().getSimpleName(), bindForm, pb, pb.inContextProperty(), excluded.contains(bindForm), publishError);
             }
         }
-        
+
         if (publishError) {
-            for (TargetBean tb: getTargetBeans().values()) {
-                for (ConstraintViolation cv: tb.getUnpublishedValidations()) {                    
+            for (TargetBean tb : getTargetBeans().values()) {
+                for (ConstraintViolation cv : tb.getUnpublishedValidations()) {
                     log.info("Unpublished constraint violation {} ", cv.getPropertyPath());
                     if (view != null) {
                         //jfxMessages.addMessage(view, null, JfxMessage.error(cv.getMessage()));
                     } else {
-                        
+
                     }
                 }
             }
         }
-        
-        System.out.println("Invalid properties " + invalidProperties.get());
-        
+
     }
 
     @Override
@@ -747,6 +745,10 @@ public class Binder implements BindForm {
         for (BindForm bindForm : bindForms) {
             bindForm.resetFormModified();
         }
+    }
+
+    public boolean isThisFormValid() {
+        return thisFormValid.get();
     }
 
     public boolean isThisFormModified() {
