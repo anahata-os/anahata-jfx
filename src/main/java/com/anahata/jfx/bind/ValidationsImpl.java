@@ -145,14 +145,14 @@ public class ValidationsImpl implements Validations {
     public void clear() {
         for (ValidationStatus status : validations.values()) {
             log.debug("Clearing invalid properties for {}, invalidProps = {}", status, status.getInvalidProperties().get());
-            status.clear();
+            status.clearInvalidProperties();
             log.debug("After clearing invalid properties for {}, invalidProps = {}", status, status.getInvalidProperties().get());
         }
         
         for (BindForm bf: bindForms) {
             for (Class s: new ArrayList<>(bf.getValidations())) {
                 log.debug("clearing bindForm ={} for group {}", bf, s);
-                //effectively like a clear but saves having to put a clear() method in Validation.java
+                //effectively like a clearInvalidProperties but saves having to put a clearInvalidProperties() method in Validation.java
                 //and its 20 implementations
                 bf.removeValidationGroup(s);
                 bf.addValidationGroup(s);
