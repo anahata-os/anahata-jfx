@@ -1,12 +1,10 @@
 package com.anahata.jfx.bind;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -14,6 +12,7 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public class ValidationsImpl implements Validations {
     private Collection<? extends BindForm> bindForms;
     
@@ -87,6 +86,9 @@ public class ValidationsImpl implements Validations {
         Validate.notNull(validationGroup);
         ValidationStatus status = validations.get(validationGroup);
         Validate.isTrue(status != null, "The validation group %s was not defined", validationGroup.getSimpleName());
+        if (!status.isValid()) {
+            log.debug("form not valid for group {} invalid properties = {} ", validationGroup.getSimpleName(), status.getInvalidProperties().get());
+        }
         return status.validProperty();
     }
     
@@ -105,6 +107,7 @@ public class ValidationsImpl implements Validations {
         Validate.validState(status != null,
                 "Could not set invalid status for property %s in validation group %s as the validation group is missing",
                 propertyName, validationGroup.getSimpleName());
+        log.debug("invalidProperty {} group {}", propertyName, validationGroup);
         status.setInvalid(propertyName);
     }
     
@@ -136,6 +139,36 @@ public class ValidationsImpl implements Validations {
         
         for (ValidationStatus status : validations.values()) {
             status.setRootBinder(rootBinder);
+        }
+    }
+    
+    public void clear() {
+        for (ValidationStatus status : validations.values()) {
+            log.debug("Clearing invalid properties for {}, invalidProps = {}", status, status.getInvalidProperties().get());
+            status.clear();
+            log.debug("After clearing invalid properties for {}, invalidProps = {}", status, status.getInvalidProperties().get());
+        }
+        
+        for (BindForm bf: bindForms) {
+            for (Class s: new ArrayList<>(bf.getValidations())) {
+                log.debug("clearing bindForm ={} for group {}", bf, s);
+                //effectively like a clear but saves having to put a clear() method in Validation.java
+                //and its 20 implementations
+                bf.removeValidationGroup(s);
+                bf.addValidationGroup(s);
+                
+                log.debug("after clearing bindForm ={} for group {} valid={}", bf, s, bf.getFormValidProperty(s));
+                
+            }
+        }
+        
+        debugStatus();
+    }
+    
+    public void debugStatus() {
+        for (ValidationStatus vs: validations.values()) {
+            log.debug("status:: group {} invalidProps {}= props valid={} invalidForms {} validForms {} forms Valid ={} formsValid={} valid={} active={}", 
+                    vs.getValidationGroup(), vs.getInvalidProperties().get(), vs.isPropertiesValid(), vs.getInvalidForms(), vs.getValidForms(), vs.isFormsValid(), vs.isValid(), vs.activeProperty().get());
         }
     }
 }
