@@ -354,10 +354,8 @@ public class Binder implements BindForm {
                         //Goran please review
 
                         //Pablo 16/3 changing to bindFromModel as it is calling invalidProperties.clear();
-                        //and the list of invalidProperties is shared across all targetBeans.
-                        System.out.println("Clearing validations");
-                        validations.clear();
-                        System.out.println("validations cleared");
+                        //and the list of invalidProperties is shared across all targetBeans.                        
+                        validations.clear();                        
                         bindFromModel();
 
 //                        targetBean.setRequiresValidation(true);
