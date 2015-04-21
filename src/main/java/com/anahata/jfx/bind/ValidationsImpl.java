@@ -154,8 +154,10 @@ public class ValidationsImpl implements Validations {
                 log.debug("clearing bindForm ={} for group {}", bf, s);
                 //effectively like a clearInvalidProperties but saves having to put a clearInvalidProperties() method in Validation.java
                 //and its 20 implementations
+                BooleanProperty bp = bf.getValidationActive(s);
                 bf.removeValidationGroup(s);
                 bf.addValidationGroup(s);
+                bf.getValidationActive(s).bind(bp);
                 
                 log.debug("after clearing bindForm ={} for group {} valid={}", bf, s, bf.getFormValidProperty(s));
                 
