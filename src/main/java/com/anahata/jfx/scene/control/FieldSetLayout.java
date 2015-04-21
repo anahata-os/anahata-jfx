@@ -10,11 +10,13 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.css.*;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 
 /**
@@ -30,6 +32,8 @@ public class FieldSetLayout extends StackPane {
     private static final String CSS_PROPERTY_TITLE_POSITION = "-fx-title-position";
 
     private static final String CSS_PROPERTY_EDGE_DISTANCE = "-fx-edge-distance";
+
+    private static final String PADDING_8 = "padding-8";
 
     //== attributes ===================================================================================================
     private Label titleLabel = new Label();
@@ -81,8 +85,8 @@ public class FieldSetLayout extends StackPane {
     private DoubleProperty edgeDistance;
 
     /**
-     * Edge distance property, settable via css -fx-edge-distance.
-     * Title distance from left/right edge, ignored if titlePosition set to CENTER.
+     * Edge distance property, settable via css -fx-edge-distance. Title
+     * distance from left/right edge, ignored if titlePosition set to CENTER.
      * Default value 10.0d
      *
      * @return edge distance property.
@@ -180,6 +184,22 @@ public class FieldSetLayout extends StackPane {
         titleLabel.getStyleClass().add("title-area");
 
         getChildren().addAll(leftCorner, rightCorner, border, titleLabel);
+
+        // == NOTE: this is just a hack so we dont have to put padding on every container inside field set
+        getChildren().addListener(new ListChangeListener<Node>() {
+
+            @Override
+            public void onChanged(ListChangeListener.Change<? extends Node> c) {
+                while (c.next()) {
+                    List<? extends Node> added = c.getAddedSubList();
+                    for (Node n : added) {
+                        if (n instanceof Pane && !n.getStyleClass().contains("grid")) {
+                            n.getStyleClass().add(PADDING_8);
+                        }
+                    }
+                }
+            }
+        });
     }
 
     private double computeLeftWidth(double width, double titleWidth) {
@@ -234,44 +254,44 @@ public class FieldSetLayout extends StackPane {
 
         leftCorner.resize(leftWidth, leftHeight);
         positionInArea(leftCorner,
-                       0.0,
-                       top + titleHalfHeight + leftCorner.getInsets().getTop(), // add inset cuz border
-                       leftWidth,
-                       leftHeight,
-                       0.0d,
-                       HPos.CENTER, VPos.CENTER);
+                0.0,
+                top + titleHalfHeight + leftCorner.getInsets().getTop(), // add inset cuz border
+                leftWidth,
+                leftHeight,
+                0.0d,
+                HPos.CENTER, VPos.CENTER);
 
         // layout title
         titleLabel.resize(titlePW, titlePH);
         positionInArea(titleLabel,
-                       left + leftWidth,
-                       top,
-                       titlePW,
-                       titlePH,
-                       0.0d,
-                       HPos.CENTER, VPos.CENTER);
+                left + leftWidth,
+                top,
+                titlePW,
+                titlePH,
+                0.0d,
+                HPos.CENTER, VPos.CENTER);
         // layout right corener
         rightCorner.resize(rightWidth, rightHeight);
         positionInArea(rightCorner,
-                       left + leftWidth + titlePW + right,
-                       //                top,
-                       top + titleHalfHeight + rightCorner.getInsets().getTop(), // add insets also cuz border
-                       rightWidth,
-                       rightHeight,
-                       0.0d,
-                       HPos.CENTER, VPos.CENTER);
+                left + leftWidth + titlePW + right,
+                //                top,
+                top + titleHalfHeight + rightCorner.getInsets().getTop(), // add insets also cuz border
+                rightWidth,
+                rightHeight,
+                0.0d,
+                HPos.CENTER, VPos.CENTER);
         // layout border - NOTE: ignores left/right padding.
         border.resize(getWidth(), height - titleHalfHeight);
         positionInArea(border, 0.0d, top + titlePH, getWidth(), height - titleHalfHeight, 0.0, HPos.CENTER, VPos.CENTER);
         // layout rest of children
         for (Node child : managed) {
             layoutInArea(child,
-                         left,
-                         top + titlePH + titleHalfHeight,
-                         width,
-                         height - titlePH - titleHalfHeight,
-                         0.0d,
-                         HPos.CENTER, VPos.CENTER);
+                    left,
+                    top + titlePH + titleHalfHeight,
+                    width,
+                    height - titlePH - titleHalfHeight,
+                    0.0d,
+                    HPos.CENTER, VPos.CENTER);
         }
 
 //        super.layoutChildren(); //To change body of generated methods, choose Tools | Templates.
@@ -292,7 +312,7 @@ public class FieldSetLayout extends StackPane {
 
                     @Override
                     public StyleableProperty<HPos> getStyleableProperty(FieldSetLayout fsl) {
-                        return (StyleableObjectProperty<HPos>)fsl.titlePositionProperty();
+                        return (StyleableObjectProperty<HPos>) fsl.titlePositionProperty();
                     }
 
                 };
@@ -310,7 +330,7 @@ public class FieldSetLayout extends StackPane {
 
                     @Override
                     public StyleableProperty<Number> getStyleableProperty(FieldSetLayout styleable) {
-                        return (StyleableDoubleProperty)styleable.edgeDistanceProperty();
+                        return (StyleableDoubleProperty) styleable.edgeDistanceProperty();
                     }
 
                 };
@@ -320,8 +340,8 @@ public class FieldSetLayout extends StackPane {
         static {
             final List<CssMetaData< ? extends Styleable, ?>> list = new ArrayList<>(StackPane.getClassCssMetaData());
             Collections.addAll(list,
-                               TITLE_POSITION,
-                               EDGE_DISTANCE
+                    TITLE_POSITION,
+                    EDGE_DISTANCE
             );
             STYLEABLE_PROPERTY_LIST = Collections.unmodifiableList(list);
         }
