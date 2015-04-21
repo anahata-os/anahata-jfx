@@ -125,15 +125,13 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 log.trace("entering nested event loop() {} ", method);
                 returnObj = Toolkit.getToolkit().enterNestedEventLoop(key);
             } catch (IllegalStateException e) {
-                String msg = "Exceptiong attempting to enter the nested event loop to process the call in background.";
-//                Thread t = new Thread(new Runnable() {
-//                    @Override
-//                    public void run() {
-//                        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-//                    }
-//                )};
-//                t.start();
-                throw new RuntimeException(msg,e);
+                String msg = "Exceptiong attempting to enter the nested event loop to process the call in @Background. Talk to Pablo or Goran to figure out why this is happening. "
+                        + "Known reasons are that the background annotation is called from within a TimeLine or triggered by a value change in CalendarTextField. The call will be "
+                        + "ran in the JavaFX thread but please look into the problem. A known workaround is to do Platform.runLater.";
+                log.error(msg, e);
+
+                returnObj = method.invoke(delegate, args);
+                
             } finally {
                 ts = System.currentTimeMillis() - ts;
                 log.trace("ApplicationTask exited nestedEventLoop in {} {} ", ts, method);
