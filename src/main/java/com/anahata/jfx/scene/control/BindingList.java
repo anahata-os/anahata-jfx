@@ -7,6 +7,7 @@ import com.anahata.jfx.binding.BooleanArrayBinding;
 import com.anahata.jfx.binding.BooleanArrayBinding.BindingMode;
 import com.anahata.jfx.collections.DeltaListChangeListener;
 import com.anahata.util.collections.ListUtils;
+import com.anahata.util.model.ActivePredicate;
 import java.util.*;
 import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.BooleanProperty;
@@ -159,35 +160,54 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         for (Node node : getChildren()) {
             @SuppressWarnings("unchecked")
             final C control = (C)node;
-            log.debug("calling bindFromModel on control= {}", control);
+            log.info("calling bindFromModel on control= {}", control);            
+            System.out.println("Before bindFromModel: " + control.formValidProperty().get());
             control.bindFromModel();
         }
     }
     
     @Override
-    public void bindFromModelExcludingNode(Object excludeNode) {
+    public void bindFromModelExcludingNode(Object excludeNode) {        
         log.debug("public void bindFromModelExcludingNode(Object {}) {", excludeNode);
-        if (parentBindForm != null && parentBindForm != excludeNode) {
+        if (parentBindForm != null && parentBindForm != excludeNode) {            
             log.debug("BindingList {} bindFromModelExcludingNode {} on bindForm {}", this, excludeNode, parentBindForm);
             parentBindForm.bindFromModelExcludingNode(this);
         }
         //ignoring the exclude Node
-        parentBindForm.getAllNodeBindings().get(this).bindFromModel();
+        //Pablo, this was my idea to detect changes to activatable objects that implied removing the control
+        //parentBindForm.getAllNodeBindings().get(this).bindFromModel();
+        //but it blew up validation status for a long story reason,
+        //so reverting back to the previous way (calling control.bindFromModelExcluding node
+        //but adding somethign here itself to detect that a node has been removed
         
+        List<M> newItems = new ArrayList<>();
+        if (parentBinding != null) {
+            //parentBinding.bindFromModel(excludeNodes);
+            newItems = parentBinding.getModelValue();
+            newItems = showDeleted.get() ? newItems : ActivePredicate.list((List)newItems);
+        }
         
-//        Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
-//        
-//        log.debug("BindingList done with parent parentBindForm {} excludeNode = {} parentBindForm {} all excluded nodes {}", this, excludeNode, parentBindForm, excluded);
-//        
-//        for (C control : getChildItems()) {            
-//            Set<Object> allControllers = BindUtils.getAllControllers(control);
-//            log.debug("Processing control {}, all controllers={} ", control, allControllers);
-//            
-//            if (!CollectionUtils.containsAny(excluded, allControllers)) {
-//                log.debug("not excluding, so calling control.bindFromModelExcludingNode(excludeNode); on {}", allControllers);
-//                control.bindFromModelExcludingNode(this);
-//            }
-//        }
+        Set<Object> excluded = BindUtils.getAllControllers(excludeNode);
+        
+        log.debug("BindingList done with parent parentBindForm {} excludeNode = {} parentBindForm {} all excluded nodes {}", this, excludeNode, parentBindForm, excluded);
+        
+        for (C control : new ArrayList<>(getChildItems())) {
+            
+            M value = getModelValue(control);
+            if (!newItems.contains(value)) {
+                removeChild(value);
+                continue;
+            }
+            Set<Object> allControllers = BindUtils.getAllControllers(control);
+            log.debug("Processing control {}, all controllers={} ", control, allControllers);
+            
+            if (!CollectionUtils.containsAny(excluded, allControllers)) {
+                log.debug("not excluding, so calling control.bindFromModelExcludingNode(excludeNode); on {}", allControllers);
+                control.bindFromModelExcludingNode(this);
+            }
+            
+        }
+        
     }
     
     @Override
@@ -400,6 +420,9 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
     
     private void rebind() {
+        
+        System.out.println("rebind() with child items " + getChildren());
+        
         final ObservableList<Node> children = getChildren();
         final int arraySize = children.size();
         final BooleanExpression[] validArray = new BooleanExpression[arraySize];
