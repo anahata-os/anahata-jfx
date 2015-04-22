@@ -33,7 +33,7 @@ public class BooleanArrayBinding extends BooleanBinding {
             this.booleans = new ArrayList<>(Arrays.asList(booleans));
         }
         
-        super.bind(booleans);
+        super.bind(booleans);        
     }
 
     /**
@@ -43,7 +43,7 @@ public class BooleanArrayBinding extends BooleanBinding {
      * @param booleans The booleans.
      * @throws NullPointerException If bindingMode is null.
      */
-    public BooleanArrayBinding(BindingMode bindingMode, Collection<? extends BooleanExpression> booleans) {
+    public BooleanArrayBinding(BindingMode bindingMode, Collection<? extends BooleanExpression> booleans) {        
         Validate.notNull(bindingMode);
         this.bindingMode = bindingMode;
         
@@ -52,7 +52,7 @@ public class BooleanArrayBinding extends BooleanBinding {
             super.bind(booleans.toArray(new BooleanExpression[booleans.size()]));
         } else {
             super.bind(new BooleanExpression[0]);
-        }
+        }        
     }
 
     @Override
@@ -64,8 +64,8 @@ public class BooleanArrayBinding extends BooleanBinding {
         return computeOr();
     }
     
-    private boolean computeAnd() {
-        for (BooleanExpression bool : booleans) {
+    private boolean computeAnd() {        
+        for (BooleanExpression bool : booleans) {            
             if (!bool.get()) {
                 return false;
             }
@@ -90,5 +90,13 @@ public class BooleanArrayBinding extends BooleanBinding {
     public static enum BindingMode {
         AND,
         OR;
+    }
+    
+    public String toString() {
+        String s = "BooleanArrayBinding(mode=" + this.bindingMode +", booleans=";
+        for (BooleanExpression aBoolean : booleans) {
+            s+= aBoolean + ",";
+        }
+        return s;
     }
 }
