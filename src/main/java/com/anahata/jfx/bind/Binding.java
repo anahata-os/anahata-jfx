@@ -340,7 +340,7 @@ public class Binding {
             log.debug("node is bind form bindFromModel call on= {}", node);
             BindUtils.getBindForm(node).bindFromModel();
         }
-
+        
         if (observableList) {
             if (nodeModel instanceof ManualNodeModel) {
                 Collection coll = (Collection)modelValue;
@@ -667,7 +667,7 @@ public class Binding {
      * @return The model value.
      */
     @SuppressWarnings("unchecked")
-    private <T> T getModelValue() {
+    public <T> T getModelValue() {
         Object value;
 
         try {
