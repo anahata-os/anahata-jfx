@@ -355,7 +355,7 @@ public class Binder implements BindForm {
 
                         //Pablo 16/3 changing to bindFromModel as it is calling invalidProperties.clear();
                         //and the list of invalidProperties is shared across all targetBeans.                        
-                        validations.clear();                        
+                        validations.clear();
                         bindFromModel();
 
 //                        targetBean.setRequiresValidation(true);
@@ -561,27 +561,33 @@ public class Binder implements BindForm {
     @Override
     public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
-        
+
         log.debug("{} validating publishErrors={}", controller.getClass().getSimpleName(), publishError);
         //log.debug("excluding= {}", Arrays.asList(excludeNodes));
-        
+
         for (Binding binding : bindings) {
-            
+
             if (!excluded.contains(binding.getNode())) {
-                log.debug(" {} validating binding {} prop {} publishErrors={}", controller.getClass().getSimpleName(), binding, binding.getPropertyName(), publishError);
+                log.debug(" {} validating binding {} prop {} publishErrors={}", controller.getClass().getSimpleName(),
+                        binding, binding.getPropertyName(), publishError);
                 binding.validate(publishError);
             } else {
-                log.debug("{} not validating binding {} prop publishErrors={}", controller.getClass().getSimpleName(), binding, binding.getPropertyName(), publishError);
+                log.debug("{} not validating binding {} prop publishErrors={}", controller.getClass().getSimpleName(),
+                        binding, binding.getPropertyName(), publishError);
             }
         }
 
-        for (BindForm bindForm : bindForms) {  
+        for (BindForm bindForm : bindForms) {
             Binding pb = bindForm.getParentBinding();
-            if (pb.isInContext() && !excluded.contains(bindForm)) {
-                log.debug("{} validating bindForm = {} parentB {} publishErrors={}", controller.getClass().getSimpleName(), bindForm, pb, publishError);
+            if ((pb == null || pb.isInContext()) && !excluded.contains(bindForm)) {
+                log.debug("{} validating bindForm = {} parentB {} publishErrors={}",
+                        controller.getClass().getSimpleName(), bindForm, pb, publishError);
                 bindForm.validate(publishError, excludeNodes);
             } else {
-                log.debug("not {} validating bindForm = {} parentB {} inContext ={} excluded = {} publishErrors={}", controller.getClass().getSimpleName(), bindForm, pb, pb.inContextProperty(), excluded.contains(bindForm), publishError);
+                log.debug("not {} validating bindForm = {} parentB {} inContext ={} excluded = {} publishErrors={}",
+                        controller.getClass().getSimpleName(), bindForm, pb, pb.inContextProperty(),
+                        excluded.contains(
+                                bindForm), publishError);
             }
         }
 
