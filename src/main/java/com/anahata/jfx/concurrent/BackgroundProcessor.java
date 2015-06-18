@@ -10,6 +10,7 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Replaces fields annotated as @Backgroun with a JavaFXRemoteService proxy, using the field annotated as @BackgroundDisable
@@ -17,13 +18,28 @@ import lombok.NonNull;
  * 
  * @author pablo
  */
+@Slf4j
 public class BackgroundProcessor {
     public static void process(@NonNull Object controller, Node node) {
-
+        log.info("Processing {} default node to disable = {}", controller, node);
         try {
+            
+            List<Field> fields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
+            
+            for (Field f : fields) {                
+                if (f.isAnnotationPresent(Background.class)) {
+                    f.setAccessible(true);
+                    Object o = f.get(controller);
+                    if (BackgroundInvocationHandler.isAsynchProxy(o)) {
+                        log.warn("Controller {} controller is already an asynch proxy", f);
+                        return;
+                    } 
+                }
+            }
+            
             Node n = node;
             BooleanProperty runningProperty = null;
-            List<Field> fields = ReflectionUtils.getAllDeclaredFields(controller.getClass());
+            
             for (Field f : fields) {
                 f.setAccessible(true);
                 if (f.isAnnotationPresent(BackgroundRunning.class)) {
@@ -51,8 +67,17 @@ public class BackgroundProcessor {
             for (Field f : fields) {
                 if (f.isAnnotationPresent(Background.class)) {
                     Object o = f.get(controller);
+                    log.info("Creating asynx proxy for {}.{} ", controller,f.getName());
                     o = BackgroundInvocationHandler.newAsynchProxy(o, n, runningProperty);
                     f.set(controller, o);
+                } else if (f.getName().endsWith("Controller")) {
+                    f.setAccessible(true);
+                    Object nestedController = f.get(controller);
+                    if (nestedController != null) {
+                        log.info("Processing child controller {}.{} = {}", controller,f.getName(),nestedController);
+                        //TODO check whether we would be better of passing the same node to disable or to let the child controller decide
+                        BackgroundProcessor.process(nestedController, node);
+                    }
                 }
             }
         } catch (IllegalAccessException e) {

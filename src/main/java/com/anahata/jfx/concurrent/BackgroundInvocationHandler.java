@@ -148,6 +148,16 @@ public class BackgroundInvocationHandler implements InvocationHandler {
         }
 
     }
+    
+    /**
+     * Checks if a given object is already an instance of a dynamic proxy using this invocation handler.
+     *
+     * @param delegate an instance of an object such as a remote service proxy
+     * @return true if it is a proxy, false otherwise
+     */
+    public static boolean isAsynchProxy(Object delegate) {
+        return Proxy.isProxyClass(delegate.getClass()) && Proxy.getInvocationHandler(delegate) instanceof BackgroundInvocationHandler;
+    }
 
     /**
      * Creates the proxy for the given delegate disabling the node specified while running.
