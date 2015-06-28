@@ -390,8 +390,13 @@ public class JfxUtils {
         Validate.notNull(nodes);
         Validate.notEmpty(nodes);
 
-        for (Node node : nodes) {
-            node.disableProperty().bind(ov);
+        for (int i=0; i < nodes.length; i++) {
+            Node n = nodes[i];
+            if (nodes[i] == null) {
+                throw new NullPointerException("Null value at position " + i);
+            }
+            n.disableProperty().bind(ov);
+            
         }
     }
 
