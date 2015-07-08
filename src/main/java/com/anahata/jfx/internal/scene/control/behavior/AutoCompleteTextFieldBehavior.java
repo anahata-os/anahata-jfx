@@ -327,6 +327,15 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         final AutoCompleteTextField control = getControl();
         // Gross, but how to bind otherwise while exposing a read only property?
         ((StringProperty)control.textProperty()).bind(text);
+        text.addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends String> observable, String oldValue, String newValue) {
+                if (!StringUtils.isBlank(newValue)) {
+                    ((StringProperty)control.lastTextProperty()).set(newValue);
+                }
+            }
+        });
 
         listComparator = new DataToStringComparator<>(control.getDataFormatter(), true);
         control.getItems().addListener(dataChangeListener);

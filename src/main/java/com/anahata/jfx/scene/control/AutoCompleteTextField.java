@@ -44,6 +44,11 @@ public class AutoCompleteTextField<T> extends Control {
 
     //== attributes ===================================================================================================
     private StringProperty text = new SimpleStringProperty();
+    
+    /**
+     * The last value of text (usefull when working on TYPED mode that it deletes the field on focus lost)
+     */
+    private StringProperty lastText = new SimpleStringProperty();
 
     /**
      * The available items for auto-complete.
@@ -489,8 +494,16 @@ public class AutoCompleteTextField<T> extends Control {
     public ReadOnlyStringProperty textProperty() {
         return text;
     }
+    
+    public ReadOnlyStringProperty lastTextProperty() {
+        return lastText;
+    }
 
     public String getText() {
+        return text.get();
+    }
+    
+    public String getLastText() {
         return text.get();
     }
 
