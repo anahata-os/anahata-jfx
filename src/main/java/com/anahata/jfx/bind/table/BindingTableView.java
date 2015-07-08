@@ -293,7 +293,7 @@ public class BindingTableView implements BindForm {
 
     @Override
     public void resetFormModified() {
-        for (BindingTableRow tableRow : tableRows) {
+        for (BindingTableRow tableRow : new ArrayList<>(tableRows)) {
             tableRow.resetFormModified();
         }
     }
@@ -302,7 +302,7 @@ public class BindingTableView implements BindForm {
     public void validate(boolean publishError, Object... excludeNodes) {        
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
 
-        for (BindingTableRow tableRow : tableRows) {
+        for (BindingTableRow tableRow : new ArrayList<>(tableRows)) {
             if (!excluded.contains(tableRow)) {
                 tableRow.validate(publishError, excludeNodes);
             }
@@ -313,7 +313,7 @@ public class BindingTableView implements BindForm {
     public Map<Node, Binding> getAllNodeBindings() {
         Map<Node, Binding> nodes = new HashMap<>();
 
-        for (BindingTableRow tableRow : tableRows) {
+        for (BindingTableRow tableRow : new ArrayList<>(tableRows)) {
             if (tableRow.isHasValue()) {
                 nodes.putAll(tableRow.getAllNodeBindings());
             }
