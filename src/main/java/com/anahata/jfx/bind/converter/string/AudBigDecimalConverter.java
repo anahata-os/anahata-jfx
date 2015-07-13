@@ -46,4 +46,7 @@ public class AudBigDecimalConverter implements Converter<BigDecimal, String> {
         return value;
     }
 
+    public static String format(BigDecimal value){
+        return FORMAT.format(value);
+    }
 }
