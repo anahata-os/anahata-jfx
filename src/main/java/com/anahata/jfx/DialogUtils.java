@@ -5,8 +5,10 @@ package com.anahata.jfx;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Optional;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.GridPane;
@@ -38,6 +40,16 @@ public class DialogUtils {
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
         alert.showAndWait();
+    }
+
+    public static Optional<ButtonType> showConfirmation(String title, String headerText, String contentText) {
+        Alert alert = new Alert(AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(headerText);
+        alert.setContentText(contentText);
+        alert.setWidth(600);
+        Optional<ButtonType> ret = alert.showAndWait();
+        return ret;
     }
 
     public static void showExceptionDialog(Exception ex, String title) {
