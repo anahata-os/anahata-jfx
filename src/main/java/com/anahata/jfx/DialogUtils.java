@@ -52,7 +52,7 @@ public class DialogUtils {
         return ret;
     }
 
-    public static void showExceptionDialog(Exception ex, String title) {
+    public static void showExceptionDialog(Throwable ex, String title) {
         Alert alert = new Alert(AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(ex.getMessage());
