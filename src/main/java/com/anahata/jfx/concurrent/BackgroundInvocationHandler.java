@@ -7,6 +7,7 @@ import com.anahata.util.formatting.Displayable;
 import com.anahata.util.progress.ProgressMessage;
 import com.sun.javafx.tk.Toolkit;
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import javafx.application.Platform;
@@ -23,10 +24,10 @@ import static org.apache.commons.lang3.ClassUtils.*;
  */
 @Slf4j
 public class BackgroundInvocationHandler implements InvocationHandler {
-    
+
     @Setter
     protected Node nodeToDisable;
-    
+
     @Setter
     protected BooleanProperty runningProperty = new SimpleBooleanProperty();
 
@@ -50,7 +51,6 @@ public class BackgroundInvocationHandler implements InvocationHandler {
 
         if (Platform.isFxApplicationThread()) {
 
-            
             final Object key = new Object();
             ApplicationTask applicationTask = new ApplicationTask() {
 
@@ -58,23 +58,23 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 protected Object call() throws Exception {
                     log.trace("ApplicationTask cal() starts {} ", method);
                     String title = "Processing";
-                    
+
                     if (method.isAnnotationPresent(ProgressMessage.class)) {
                         title = method.getAnnotation(ProgressMessage.class).value();
-                    }                    
-                    
+                    }
+
                     String message = method.getDeclaringClass().getSimpleName() + " " + method.getName();
                     if (args != null && args.length > 0) {
                         Object arg = args[0];
                         if (arg instanceof Displayable) {
                             try {
-                                message += " " + ((Displayable)arg).getDisplayValue();                            
+                                message += " " + ((Displayable)arg).getDisplayValue();
                             } catch (Exception e) {
                                 log.warn("Could not call getDisplayValue on parameter 0 of " + title + " " + message, e);
                             }
                         }
                     }
-                    
+
                     updateTitle(title);
                     updateMessage(message);
                     
@@ -100,7 +100,7 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 @Override
                 protected void failed() {
                     super.failed();
-                    log.debug("ApplicationTask failed() exitingNestedEventLoop {}", method);
+                    log.debug("ApplicationTask failed() exitingNestedEventLoop method = {}, exception = {}", method,super.getException());
                     Toolkit.getToolkit().exitNestedEventLoop(key, super.getException());
                 }
 
@@ -110,16 +110,16 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                 runningProperty.unbind();
                 runningProperty.bind(applicationTask.runningProperty());
             }
-            
+
             if (nodeToDisable != null) {
                 nodeToDisable.disableProperty().unbind();
                 nodeToDisable.disableProperty().bind(applicationTask.runningProperty());
             }
-            
-            long ts = System.currentTimeMillis();            
+
+            long ts = System.currentTimeMillis();
             log.trace("Calling ApplicationTask.launch() {} ", method);
             applicationTask.launch();
-            
+
             Object returnObj;
             try {
                 log.trace("entering nested event loop() {} ", method);
@@ -130,25 +130,47 @@ public class BackgroundInvocationHandler implements InvocationHandler {
                         + "ran in the JavaFX thread but please look into the problem. A known workaround is to do Platform.runLater.";
                 log.error(msg, e);
 
-                returnObj = method.invoke(delegate, args);
-                
+                return invokeSynchronously(method, delegate, args);
+
             } finally {
                 ts = System.currentTimeMillis() - ts;
                 log.trace("ApplicationTask exited nestedEventLoop in {} {} ", ts, method);
             }
-            
+
             if (returnObj instanceof Throwable) {
-                throw ((Throwable)returnObj);
+                Throwable t = ((Throwable)returnObj);
+                //method.invoke always wraps into InvocationTargetException
+                if (t instanceof InvocationTargetException) {
+                    t = t.getCause();
+                }
+                throw t;
             } else {
                 return returnObj;
             }
 
         } else {
-            return method.invoke(delegate, args);
+            return invokeSynchronously(method, delegate, args);
         }
 
     }
     
+    /**
+     * Invokes synchronously, unwrapping InvocationTargetException
+     * 
+     * @param method
+     * @param delegate
+     * @param args
+     * @return
+     * @throws Throwable 
+     */
+    private static Object invokeSynchronously(Method method, Object delegate, Object[] args) throws Throwable {
+        try {
+            return method.invoke(delegate, args);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        }
+    }
+
     /**
      * Checks if a given object is already an instance of a dynamic proxy using this invocation handler.
      *
@@ -172,7 +194,7 @@ public class BackgroundInvocationHandler implements InvocationHandler {
         proxy.setDelegate(delegate);
         proxy.setNodeToDisable(node);
         if (running != null) {
-            proxy.setRunningProperty(running);    
+            proxy.setRunningProperty(running);
         }
         return (T)Proxy.newProxyInstance(delegate.getClass().getClassLoader(),
                 getAllInterfaces(delegate.getClass()).toArray(new Class[0]), proxy);
