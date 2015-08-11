@@ -6,11 +6,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Objects;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SetProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.collections.ObservableSet;
 import javafx.scene.Node;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.FlowPane;
@@ -49,22 +47,16 @@ public class ToggleChoiceFlowPane<T> extends FlowPane implements NodeModel<Toggl
         setMinHeight(USE_PREF_SIZE);
         setHgap(8);
         setVgap(8);
-        setStyle("-fx-border: solid 2px red;");
-
+        
         value.addListener(new ChangeListener<T>() {
             @Override
             public void changed(ObservableValue<? extends T> ov, T oldValue, T newValue) {
-                if (block) {
-                    return;
-                }
-                block = true;
                 for (Node node : ToggleChoiceFlowPane.this.getChildren()) {
                     ToggleButton tb = (ToggleButton) node;
                     @SuppressWarnings("unchecked")
                     T currValue = (T) tb.getUserData();
                     tb.setSelected(Objects.equals(currValue, newValue));
                 }
-                block = false;
             }
         });
     }
@@ -91,7 +83,7 @@ public class ToggleChoiceFlowPane<T> extends FlowPane implements NodeModel<Toggl
             cb.setWrapText(true);
             cb.setUserData(currValue);
             getChildren().add(cb);
-
+            
             cb.selectedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
@@ -105,6 +97,7 @@ public class ToggleChoiceFlowPane<T> extends FlowPane implements NodeModel<Toggl
                     final T eValue = (T) cb.getUserData();
 
                     if (newValue) {
+                        System.out.println("Setting value to " + value);
                         value.set(eValue);
                     } else {
                         value.set(null);
