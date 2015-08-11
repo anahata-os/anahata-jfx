@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Narayan G. Maharjan &lt;narayan@anahata-it.com.au&gt;
  */
 @Slf4j
-public class LocalDateTimeDateConverter implements Converter< Date, LocalDateTime> {
+public class LocalDateTimeDateConverter implements Converter<Date, LocalDateTime> {
 
     private final DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM,
             FormatStyle.MEDIUM);
