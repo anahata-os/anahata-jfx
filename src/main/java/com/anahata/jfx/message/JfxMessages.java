@@ -1,5 +1,6 @@
 package com.anahata.jfx.message;
 
+import com.anahata.jfx.bind.Binder;
 import com.anahata.jfx.bind.View;
 import java.util.*;
 import javafx.scene.Node;
@@ -114,6 +115,11 @@ public class JfxMessages {
     public void clearAndAddMessage(View view, Node node, JfxMessage message) {
         clearMessages();
         addMessage(view, node, message);
+    }
+    
+    public void clearAndAddInfoMessage(Binder binder, String message) {
+        clearMessages();        
+        addMessage(binder.getView(null), null, JfxMessage.info(message));
     }
 
     public void clearIdMessages() {
