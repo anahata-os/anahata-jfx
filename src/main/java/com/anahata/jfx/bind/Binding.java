@@ -689,7 +689,7 @@ public class Binding {
             try {
                 value = converter.getAsNodeModelValue(node, value);
             } catch (Throwable e) {
-                throw new RuntimeException("Exception converting model value to node value for : " + propertyName, e);
+                throw new RuntimeException("Exception converting model value " + value + " to node value for property " + propertyName + " on Bean " + targetBean.getBean().getValue() + " node=" + node, e);
             }
         }
 
