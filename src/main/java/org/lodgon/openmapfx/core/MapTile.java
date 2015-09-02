@@ -296,7 +296,7 @@ public class MapTile extends Region {
 
     @Override
     public String toString() {
-        return "Tile[" + myZoom + "]" + " " + i + ", " + j;
+        return "Tile[" + myZoom + "]" + " " + i + ", " + j + " " + tileType.getTypeName();
     }
 
     private InvalidationListener recalculate() {
