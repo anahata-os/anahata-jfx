@@ -389,6 +389,7 @@ public class MapArea extends Group implements BaseMap {
                     } else {
                         System.out.println("Tile was cached " + key);
                         MapTile tile = ref.get();
+                        tile.loadNow();
                         if (!getChildren().contains(tile)) {
                             getChildren().add(tile);
                         }

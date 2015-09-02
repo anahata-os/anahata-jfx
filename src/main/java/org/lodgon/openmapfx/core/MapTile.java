@@ -28,10 +28,10 @@ package org.lodgon.openmapfx.core;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
@@ -46,7 +46,6 @@ import javafx.scene.transform.Scale;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.IOUtils;
-import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 import static java.lang.Math.*;
 
 /**
@@ -90,10 +89,77 @@ public class MapTile extends Region {
     private final MapTile parentTile;
 
     private Image image;
-    
+
     private ImageView imageView;
-    
-    private static ExecutorService es = Executors.newFixedThreadPool(4, new com.anahata.util.lang.BasicThreadFactory("MapTileLoader", true, Thread.NORM_PRIORITY));
+
+    //private static ExecutorService es = Executors.newFixedThreadPool(4, new com.anahata.util.lang.BasicThreadFactory("MapTileLoader", true, Thread.NORM_PRIORITY));
+    private static final List<MapTile> loadQueue = Collections.synchronizedList(new ArrayList<MapTile>());
+
+    static {
+        for (int i = 0; i < 6; i++) {
+            new LoadQueueConsumer(i).start();
+        }
+    }
+
+    void loadNow() {
+        if (image != null) {
+            //already loaded
+            return;
+        }
+        
+        synchronized(loadQueue) {
+            log.debug("requeing " + this);
+            if (loadQueue.contains(this)) {
+                loadQueue.remove(this);
+                loadQueue.add(0, this);
+            }
+        }
+        
+    }
+
+    private static class LoadQueueConsumer extends Thread {
+
+        public LoadQueueConsumer(int no) {
+            super("MaptTileLoadQueueConsumer-" + no);
+        }
+
+        @Override
+        public void run() {
+            setName("MaptTileLoadQueueConsumer");
+            while (true) {
+                MapTile mt = null;
+                synchronized (loadQueue) {
+                    if (loadQueue.isEmpty()) {
+                        try {
+                            loadQueue.wait();
+                        } catch (Exception e) {
+                            log.error("Exception in wait", e);
+                            continue;
+                        }
+                    }
+                    if (!loadQueue.isEmpty()) {                        
+                        mt = loadQueue.remove(0);
+                        log.debug("Got tile from queue {}, current size {}", mt, loadQueue.size());
+                    }
+
+                }
+
+                if (mt != null) {
+
+                    try {
+                        mt.download();
+                    } catch (Exception e) {
+                        log.warn("Exception downloading tile. Requeing", e);
+                        synchronized (loadQueue) {
+                            loadQueue.add(0, mt);
+                            loadQueue.notify();
+                        }
+                    }
+                }
+            }
+
+        }
+    }
 
     /**
      * Create a specific MapTile for a zoomlevel, x-index and y-index
@@ -106,7 +172,9 @@ public class MapTile extends Region {
      */
     public MapTile(final MapArea mapArea, MapTileType tileType, final int zoom, final long i, final long j) {
         int ig = createcnt.incrementAndGet();
-        if (debug) System.out.println("Create tile #" + ig);
+        if (debug) {
+            System.out.println("Create tile #" + ig);
+        }
         this.mapArea = mapArea;
         this.tileType = tileType;
         this.myZoom = zoom;
@@ -117,33 +185,26 @@ public class MapTile extends Region {
         getTransforms().add(scale);
         imageView = new ImageView();
         //String url = TILESERVER + zoom + "/" + i + "/" + j + ".png";
-        Runnable t = new Runnable() {
-            public void run() {
-                try {
-                    long ts = System.currentTimeMillis();
-                    InputStream is = tileType.getInputStream(zoom, i, j);                    
-                    
-                    log.debug("Got tile input stream in " + (System.currentTimeMillis() - ts) + " ms.");                    
-                    byte[] barr = IOUtils.toByteArray(is);                    
-                    log.info("Downloaded tile in " + (System.currentTimeMillis() - ts));
-                    Platform.runLater(() -> gotImage(barr));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        };
-        es.submit(t);
-        
+
+        synchronized (loadQueue) {
+            loadQueue.add(0, this);
+            loadQueue.notify();
+            log.debug("Added tile to queue, current size {}", loadQueue.size());
+        }
+
+        //es.submit(t);
         debugLabel.setText("Loading [z=" + zoom + " i=" + i + " j=" + j + "]");
         getChildren().addAll(imageView, debugLabel);
 
         parentTile = mapArea.findCovering(zoom, i, j);
         if (parentTile != null) {
-            if (debug) System.out.println("[JVDBG] ASK " + parentTile + " to cover for " + this);
+            if (debug) {
+                System.out.println("[JVDBG] ASK " + parentTile + " to cover for " + this);
+            }
 
             parentTile.addCovering(this);
         }
-        
+
         zl = recalculate();
 
         mapArea.zoomProperty().addListener(new WeakInvalidationListener(zl));
@@ -151,7 +212,17 @@ public class MapTile extends Region {
         mapArea.translateYProperty().addListener(new WeakInvalidationListener(zl));
         calculatePosition();
     }
-    
+
+    private void download() throws Exception {
+        long ts = System.currentTimeMillis();
+        InputStream is = tileType.getInputStream(myZoom, i, j);
+
+        log.debug("Got tile input stream in " + (System.currentTimeMillis() - ts) + " ms.");
+        byte[] barr = IOUtils.toByteArray(is);
+        log.info("Downloaded tile in " + (System.currentTimeMillis() - ts));
+        Platform.runLater(() -> gotImage(barr));
+    }
+
     private void gotImage(byte[] barr) {
         debugLabel.setText("");
         image = new Image(new ByteArrayInputStream(barr));
