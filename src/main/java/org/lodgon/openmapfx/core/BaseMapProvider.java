@@ -28,6 +28,7 @@ package org.lodgon.openmapfx.core;
 
 import java.util.List;
 import javafx.beans.property.ObjectProperty;
+import javafx.collections.ObservableList;
 
 /** 
  * A BaseMapProvider implementation can return a BaseMap implementation that 
@@ -58,24 +59,10 @@ public interface BaseMapProvider {
      */
     public List<? extends TileProvider> getTileProviders();
 
-    /**  Supported {@link MapTileType}s that can be shown by this type of map.
-     * 
-     * @return 
-     */
-    public List<? extends MapTileType> getTileTypes();
-
-    /** A property that can be bound to a UI control then used to switch the 
-     * base map in the {@link LayeredMap}
-     * 
-     * @return 
-     */
-    public ObjectProperty<TileProvider> tileProviderProperty();
-
     /** A property that can be bound to a UI control and then used to switch 
      * the tile type in the {@link LayeredMap}
      * 
      * @return 
-     */
-    public ObjectProperty<MapTileType> tileTypeProperty();
-
+     */    
+    public ObservableList<MapTileType> tileTypesProperty();
 }

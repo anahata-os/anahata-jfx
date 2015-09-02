@@ -26,9 +26,14 @@
  */
 package org.lodgon.openmapfx.core;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.beans.WeakInvalidationListener;
 import javafx.beans.property.BooleanProperty;
@@ -38,24 +43,36 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Region;
 import javafx.scene.transform.Scale;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.utils.IOUtils;
+import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 import static java.lang.Math.*;
 
 /**
  *
  * @author johan
  */
+@Slf4j
 public class MapTile extends Region {
 
     //static final String TILESERVER = "http://tile.openstreetmap.org/";//
     //static final String TILESERVER = "http://otile1.mqcdn.com/tiles/1.0.0/map/";
     private final MapArea mapArea;
+
+    @Getter
+    private final MapTileType tileType;
+
     private final int myZoom;
+
     private final long i, j;
+
     private final List<MapTile> covering = new LinkedList<>();
 
     private boolean debug = false;
 
     private Label debugLabel = new Label();
+
     static AtomicInteger createcnt = new AtomicInteger(0);
 
     /**
@@ -65,43 +82,60 @@ public class MapTile extends Region {
     final Scale scale = new Scale();
 
     private final InvalidationListener zl;
-    private final InvalidationListener ipl;
-    private final BooleanProperty loading = new SimpleBooleanProperty();
+
+    private InvalidationListener ipl;
+
+    private final BooleanProperty loading = new SimpleBooleanProperty(true);
+
     private final MapTile parentTile;
-    private final Image image;
+
+    private Image image;
+    
+    private ImageView imageView;
+    
+    private static ExecutorService es = Executors.newFixedThreadPool(4, new com.anahata.util.lang.BasicThreadFactory("MapTileLoader", true, Thread.NORM_PRIORITY));
 
     /**
      * Create a specific MapTile for a zoomlevel, x-index and y-index
      *
      * @param mapArea the mapArea that will hold this tile. We need a reference
-     * to the MapArea as it contains the active zoom property
-     * @param zoom the zoom level for this tile
-     * @param i the x-index (between 0 and 2^zoom)
-     * @param j the y-index (between 0 and 2^zoom)
+     *                to the MapArea as it contains the active zoom property
+     * @param zoom    the zoom level for this tile
+     * @param i       the x-index (between 0 and 2^zoom)
+     * @param j       the y-index (between 0 and 2^zoom)
      */
-    public MapTile(final MapArea mapArea, final int zoom, final long i, final long j) {
+    public MapTile(final MapArea mapArea, MapTileType tileType, final int zoom, final long i, final long j) {
         int ig = createcnt.incrementAndGet();
         if (debug) System.out.println("Create tile #" + ig);
         this.mapArea = mapArea;
+        this.tileType = tileType;
         this.myZoom = zoom;
         this.i = i;
         this.j = j;
         scale.setPivotX(0);
         scale.setPivotY(0);
         getTransforms().add(scale);
+        imageView = new ImageView();
         //String url = TILESERVER + zoom + "/" + i + "/" + j + ".png";
-        String url = mapArea.tileTypeProperty().get().getBaseURL(zoom, i, j);// + zoom + "/" + i + "/" + j + ".png";
-        if (debug) {
-            System.out.println("Creating maptile " + this + " with url = " + url);
-        }
-        image = new Image(url, true);
+        Runnable t = new Runnable() {
+            public void run() {
+                try {
+                    long ts = System.currentTimeMillis();
+                    InputStream is = tileType.getInputStream(zoom, i, j);                    
+                    
+                    log.debug("Got tile input stream in " + (System.currentTimeMillis() - ts) + " ms.");                    
+                    byte[] barr = IOUtils.toByteArray(is);                    
+                    log.info("Downloaded tile in " + (System.currentTimeMillis() - ts));
+                    Platform.runLater(() -> gotImage(barr));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        es.submit(t);
         
-        //image.widthProperty().addListener((o) -> {System.out.println("Image width: " + image.getWidth());});
-        
-        loading.bind(image.progressProperty().lessThan(1.));
-        ImageView iv = new ImageView(image);
-        if (debug) debugLabel.setText("[" + zoom + "-" + i + "-" + j + "]");
-        getChildren().addAll(iv, debugLabel);
+        debugLabel.setText("Loading [zoom=" + zoom + " i=" + i + " j=" + j + "]");
+        getChildren().addAll(imageView, debugLabel);
 
         parentTile = mapArea.findCovering(zoom, i, j);
         if (parentTile != null) {
@@ -109,20 +143,23 @@ public class MapTile extends Region {
 
             parentTile.addCovering(this);
         }
-
-        ipl = createImageProgressListener();
-        image.progressProperty().addListener(new WeakInvalidationListener(ipl));
-        if (image.getProgress() >= 1) {
-            if (debug) System.out.println("[JVDBG] ASK " + parentTile + " to NOWFORGET for " + this);
-
-            parentTile.removeCovering(this);
-        }
+        
         zl = recalculate();
 
         mapArea.zoomProperty().addListener(new WeakInvalidationListener(zl));
         mapArea.translateXProperty().addListener(new WeakInvalidationListener(zl));
         mapArea.translateYProperty().addListener(new WeakInvalidationListener(zl));
         calculatePosition();
+    }
+    
+    private void gotImage(byte[] barr) {
+        debugLabel.setText("");
+        image = new Image(new ByteArrayInputStream(barr));
+        imageView.setImage(image);
+        loading.bind(image.progressProperty().lessThan(1.));
+        ipl = createImageProgressListener();
+        image.progressProperty().addListener(new WeakInvalidationListener(ipl));
+        ipl.invalidated(loading);
     }
 
     /**
@@ -139,7 +176,7 @@ public class MapTile extends Region {
      * Check if the image in this tile is still loading
      *
      * @return true in case the image is still loading, false in case the image
-     * is loaded
+     *         is loaded
      */
     public boolean loading() {
         return loading.get();
@@ -201,7 +238,9 @@ public class MapTile extends Region {
 //            System.out.println("IPL, p = "+progress+" for "+this);
             if (progress >= 1.) {
                 if (parentTile != null) {
-                    if (debug) System.out.println("[JVDBG] ASK " + parentTile + " to FORGET cover for " + this);
+                    if (debug) {
+                        System.out.println("[JVDBG] ASK " + parentTile + " to FORGET cover for " + this);
+                    }
 
                     parentTile.removeCovering(MapTile.this);
                 }
@@ -212,7 +251,7 @@ public class MapTile extends Region {
 
     private void calculatePosition() {
         double currentZoom = mapArea.zoomProperty().get();
-        int visibleWindow = (int) floor(currentZoom + MapArea.TIPPING);
+        int visibleWindow = (int)floor(currentZoom + MapArea.TIPPING);
         if ((visibleWindow == myZoom) || isCovering() || ((visibleWindow >= MapArea.MAX_ZOOM) && (myZoom == MapArea.MAX_ZOOM - 1))) {
             this.setVisible(true);
 
@@ -220,7 +259,8 @@ public class MapTile extends Region {
             this.setVisible(false);
         }
         if (debug) {
-            System.out.println("visible tile " + this + "? " + this.isVisible() + (this.isVisible() ? " covering? " + isCovering() : ""));
+            System.out.println(
+                    "visible tile " + this + "? " + this.isVisible() + (this.isVisible() ? " covering? " + isCovering() : ""));
             if (this.isVisible() && this.isCovering()) {
                 System.out.println("covering for " + this.covering);
             }

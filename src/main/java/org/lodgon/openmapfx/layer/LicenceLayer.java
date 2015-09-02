@@ -31,7 +31,7 @@ public class LicenceLayer extends AnchorPane implements MapLayer {
 
     public LicenceLayer(BaseMapProvider provider) {
         this.provider = provider;
-        this.provider.tileProviderProperty().addListener(tileProviderListener);
+        //this.provider.tileProviderProperty().addListener(tileProviderListener);
 
         lblLicence = new Label();
         lblLicence.setText("");
@@ -43,19 +43,19 @@ public class LicenceLayer extends AnchorPane implements MapLayer {
 
         getChildren().add(lblLicence);
 
-        updateLicence(provider.tileProviderProperty().get());
+        //updateLicence(provider.tileProviderProperty().get());
     }
 
     public void setBaseMapProvider(BaseMapProvider provider) {
-        this.provider.tileProviderProperty().removeListener(tileProviderListener);
+        //this.provider.tileProviderProperty().removeListener(tileProviderListener);
         this.provider = provider;
-        this.provider.tileProviderProperty().addListener(tileProviderListener);
-        updateLicence(provider.tileProviderProperty().get());
+        //this.provider.tileProviderProperty().addListener(tileProviderListener);
+        //updateLicence(provider.tileProviderProperty().get());
     }
 
     private void updateLicence(TileProvider tileProvider) {
         if (tileProvider != null) {
-            lblLicence.setText(tileProvider.getAttributionNotice());
+            lblLicence.setText("");
         } else {
             lblLicence.setText("");
         }

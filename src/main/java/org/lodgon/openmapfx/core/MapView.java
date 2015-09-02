@@ -29,6 +29,9 @@ public class MapView extends BorderPane {
 
     @Getter
     private SimpleProviderPicker providerPicker;
+    
+    @Getter
+    private DefaultBaseMapProvider defaultBaseMapProvider;
 
     @Getter
     private LicenceLayer licenceLayer;
@@ -51,7 +54,7 @@ public class MapView extends BorderPane {
             log.error("Exception in initializing MapView ", ex);
         }
     }
-
+    
     /**
      * Initializes the map on the map view.
      *
@@ -59,10 +62,10 @@ public class MapView extends BorderPane {
      */
     protected void initialize() throws Exception {
         
-        DefaultBaseMapProvider provider = new DefaultBaseMapProvider();
+        defaultBaseMapProvider = new DefaultBaseMapProvider();
 
-        providerPicker = new SimpleProviderPicker(provider);
-        map = new LayeredMap(provider);
+        providerPicker = new SimpleProviderPicker(defaultBaseMapProvider);
+        map = new LayeredMap(defaultBaseMapProvider);
         BorderPane cbp = new BorderPane();
         cbp.setCenter(map);
         map.install(cbp);
@@ -79,7 +82,7 @@ public class MapView extends BorderPane {
         map.setZoom(8);
         setPerthAsCenter();
         
-        licenceLayer = new LicenceLayer(provider);
+        licenceLayer = new LicenceLayer(defaultBaseMapProvider);
         map.getLayers().add(licenceLayer);
     }
     

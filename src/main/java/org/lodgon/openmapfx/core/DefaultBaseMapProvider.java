@@ -30,6 +30,8 @@ import java.util.LinkedList;
 import java.util.List;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import org.lodgon.openmapfx.providers.FileProvider;
 import org.lodgon.openmapfx.providers.MapQuestTileProvider;
 import org.lodgon.openmapfx.providers.OSMTileProvider;
@@ -56,12 +58,14 @@ public class DefaultBaseMapProvider implements BaseMapProvider {
         }
     }
     
-    private final ObjectProperty<TileProvider> tileProvider = new SimpleObjectProperty<>();
-    private final ObjectProperty<MapTileType> selectedTileType = new SimpleObjectProperty<>();
+    private final ObjectProperty<TileProvider> selectedProvider = new SimpleObjectProperty<>();
+    private final ObjectProperty<MapTileType> tilesOfSelectedProvider = new SimpleObjectProperty<>();
+    
+    private final ObservableList<MapTileType> selectedTileTypes = FXCollections.observableArrayList();
     
     public DefaultBaseMapProvider() {
-        tileProvider.set(tileProviders.get(0));
-        selectedTileType.set(tileProvider.get().getDefaultType());
+        selectedProvider.set(tileProviders.get(0));
+        tilesOfSelectedProvider.set(selectedProvider.get().getDefaultType());
     }
     
     @Override
@@ -73,7 +77,7 @@ public class DefaultBaseMapProvider implements BaseMapProvider {
     @Override
     public BaseMap getBaseMap() {
         if (baseMap == null) {
-            baseMap = new MapArea(selectedTileType);
+            baseMap = new MapArea(selectedTileTypes);
         }
         
         return baseMap;
@@ -90,23 +94,16 @@ public class DefaultBaseMapProvider implements BaseMapProvider {
     }
     
     @Override
-    public ObjectProperty<MapTileType> tileTypeProperty() {
-        return selectedTileType;
+    public ObservableList<MapTileType> tileTypesProperty() {
+        return selectedTileTypes;
     }
 
-    @Override
-    public List<? extends MapTileType> getTileTypes() {
-        return tileProvider.get().getTileTypes();
-    }
     
     @Override
     public String toString() {
         return getMapName();
     }
 
-    @Override
-    public ObjectProperty<TileProvider> tileProviderProperty() {
-        return tileProvider;
-    }
+    
     
 }
