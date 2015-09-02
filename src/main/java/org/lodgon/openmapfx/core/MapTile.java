@@ -134,7 +134,7 @@ public class MapTile extends Region {
         };
         es.submit(t);
         
-        debugLabel.setText("Loading [zoom=" + zoom + " i=" + i + " j=" + j + "]");
+        debugLabel.setText("Loading [z=" + zoom + " i=" + i + " j=" + j + "]");
         getChildren().addAll(imageView, debugLabel);
 
         parentTile = mapArea.findCovering(zoom, i, j);
