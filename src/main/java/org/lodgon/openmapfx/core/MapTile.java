@@ -96,7 +96,7 @@ public class MapTile extends Region {
     private static final List<MapTile> loadQueue = Collections.synchronizedList(new ArrayList<MapTile>());
 
     static {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 10; i++) {
             new LoadQueueConsumer(i).start();
         }
     }
