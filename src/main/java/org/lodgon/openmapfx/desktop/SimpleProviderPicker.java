@@ -6,6 +6,7 @@
 package org.lodgon.openmapfx.desktop;
 
 import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
@@ -26,7 +27,7 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
     private final ComboBox<TileProvider> cmbProviders;
 
     private final ComboBox<MapTileType> tileType;
-
+    
     public SimpleProviderPicker(DefaultBaseMapProvider provider) {
         super(4);
         this.setStyle("-fx-padding:4px");
@@ -42,11 +43,20 @@ public class SimpleProviderPicker extends HBox implements ListChangeListener {
                 });
         tileType = new ComboBox<>();
         getChildren().addAll(cmbProviders, tileType);
-        
-
         cmbProviders.getSelectionModel().select(provider.getTileProviders().get(0));
-        provider.tileProviderProperty().bind(cmbProviders.getSelectionModel().selectedItemProperty());
-        provider.tileTypeProperty().bind(tileType.valueProperty());
+        tileType.valueProperty().addListener(new ChangeListener<MapTileType>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends MapTileType> observable, MapTileType oldValue, MapTileType newValue) {
+                provider.tileTypesProperty().clear();
+                if (tileType.getValue() != null) {
+                    provider.tileTypesProperty().add(tileType.getValue());
+                }
+            }
+            
+        });
+        //provider.tileProviderProperty().bind(cmbProviders.getSelectionModel().selectedItemProperty());
+        
 
     }
 

@@ -135,7 +135,7 @@ public class LayeredMap extends Region {
     public void setZoom(double z) {
         this.mapArea.setZoom(z);
     }
-
+    
     /**
      * Explicitly center the map around this location
      *

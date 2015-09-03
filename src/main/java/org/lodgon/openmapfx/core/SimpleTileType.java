@@ -27,6 +27,9 @@
 
 package org.lodgon.openmapfx.core;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 /** Describes a type of tile that can be returned from a {@link TileProvider}, 
  * for example, map, terrain or satellite. The base address is set here to be 
  * able to cope with potential variations to supply methods.
@@ -69,8 +72,13 @@ public class SimpleTileType implements MapTileType {
     public String getBaseURL(int zoom, long i, long j) {
         return baseURL + zoom + "/" + i + "/" + j + ".png";
     }
+
+    @Override
+    public InputStream getInputStream(int zoom, long i, long j) throws Exception{
+        return new URL(getBaseURL(zoom, i, j)).openStream();
+    }
     
-	@Override
+    @Override
     public String getAttributionNotice() {
         return attributionNotice;
     }

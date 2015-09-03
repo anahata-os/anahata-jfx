@@ -27,6 +27,7 @@
 
 package org.lodgon.openmapfx.core;
 
+import java.io.InputStream;
 /** Interface that describes a type of map tile.
  *
  * @author Geoff Capper
@@ -39,13 +40,15 @@ public interface MapTileType {
      */
     public String getTypeName();
     
-	/** Returns the base URL for obtaining this type of tile from the tile provider. 
+    /** Returns the base URL for obtaining this type of tile from the tile provider. 
      * For implementations that don't use a tile provider this can return null.
      * 
      * @return The base URL, ending in a forward slash so that zoom and location 
      * can be appended directly, or null.
      */
     public String getBaseURL(int zoom, long i, long j);
+    
+    public InputStream getInputStream(int zoom, long i, long j) throws Exception;
     
     /** An attribution for the tiles, to cover situations where copyright 
      * requires displaying a notice based on the type of tile displayed.

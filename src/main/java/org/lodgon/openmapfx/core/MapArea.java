@@ -45,6 +45,9 @@ import javafx.util.Duration;
 import lombok.Getter;
 import static java.lang.Math.*;
 import java.util.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ListChangeListener.Change;
 
 /**
  *
@@ -63,7 +66,7 @@ public class MapArea extends Group implements BaseMap {
      */
     public static final int MAX_ZOOM = 20;
 
-    private final Map<Long, SoftReference<MapTile>>[] tiles = new HashMap[MAX_ZOOM];
+    private final Map<String, SoftReference<MapTile>>[] tiles = new HashMap[MAX_ZOOM];
 
     private int nearestZoom;
 
@@ -73,6 +76,7 @@ public class MapArea extends Group implements BaseMap {
      * User requested lat.
      */
     private double userRequestedLat;
+
     /**
      * User requested lat.
      */
@@ -86,59 +90,73 @@ public class MapArea extends Group implements BaseMap {
 
     private DoubleProperty centerLat = new SimpleDoubleProperty();
 
-    private final ObjectProperty<MapTileType> tileType = new SimpleObjectProperty<>();
-    
+    private final ObservableList<MapTileType> tileTypes;
+
     @Getter
     private Region viewPort;
-    
+
     private Timeline repaintTimeLine = new Timeline();
 
-    public MapArea(ObjectProperty<MapTileType> tileType) {
-        this.tileType.bind(tileType);
+    public MapArea(ObservableList<MapTileType> tileTypes) {
+        this.tileTypes = tileTypes;
 
         for (int i = 0; i < tiles.length; i++) {
             tiles[i] = new HashMap<>();
         }
         area = new Rectangle(-10, -10, 810, 610);
         area.setVisible(false);
-        
+
         repaintTimeLine.getKeyFrames().add(new KeyFrame(new Duration(200), this::repaint));
 
         zoomProperty.addListener((ov, t, t1)
                 -> nearestZoom = (Math.min((int)floor(t1.doubleValue() + TIPPING), MAX_ZOOM - 1)));
 
-        this.tileType.addListener((ObservableValue<? extends MapTileType> obs, MapTileType o, MapTileType n) -> {
-            if (n != null) {
-                clearTiles();
-                reloadTiles();
-            } else {
-                clearTiles();
+        this.tileTypes.addListener(new ListChangeListener<MapTileType>() {
+            @Override
+            public void onChanged(
+                    Change<? extends MapTileType> c) {
+                //System.out.println("Tiles removed " + c.getRemoved() + " added:" + c.getAddedSubList());
+                while (c.next()) {
+                    if (c.wasRemoved()) {
+                        clearTiles((List)c.getRemoved());
+                    } else if (c.wasAdded()) {
+                        loadTiles((List)c.getAddedSubList());
+                    } else if (c.wasReplaced()) {
+                        System.out.println("!!!Replaced not implemented");
+                    } else if (c.wasPermutated()) {
+                        System.out.println("!!!Permutated not implemented");
+                    }
+                    
+                }
             }
         });
 
-
     }
-    
+
     private void triggerRepaint() {
+        //Thread.dumpStack();
         repaintTimeLine.stop();
         repaintTimeLine.playFromStart();
     }
-    
+
     private void repaint(ActionEvent ae) {
-        loadTiles();
+        //System.out.println("Repaint, userRequestedLat=" + userRequestedLat);
+        clearTiles(null);
         setCenter(userRequestedLat, userRequestedLon);
+        //loadTiles(tileTypes);        
     }
-    
-    public ObjectProperty<MapTileType> tileTypeProperty() {
-        return tileType;
+
+    public ObservableList<MapTileType> tileTypeProperty() {
+        return tileTypes;
     }
 
     public void setCenter(double lat, double lon) {
         this.userRequestedLat = lat;
         this.userRequestedLon = lon;
-        if (getScene() == null || getViewPort() == null || tileType.get() == null) {
+        if (getScene() == null || getViewPort() == null || tileTypes.isEmpty()) {
             if (debug) {
-                System.out.println("Ignore setting center . scene = " + getScene() + " viewPort=" + viewPort + " tileType=" + tileType.get());
+                System.out.println(
+                        "Ignore setting center . scene = " + getScene() + " viewPort=" + viewPort + " tileType=" + tileTypes);
             }
             return;
         }
@@ -172,7 +190,7 @@ public class MapArea extends Group implements BaseMap {
      */
     public void moveX(double dx) {
         setTranslateX(getTranslateX() - dx);
-        loadTiles();        
+        loadTiles();
         updateUserRequestedLatLong();
     }
 
@@ -197,13 +215,17 @@ public class MapArea extends Group implements BaseMap {
         } else {
             setTranslateY(0);
         }
-        loadTiles();        
+        loadTiles();
         updateUserRequestedLatLong();
+    }
+    
+    public void loadTiles() {
+        loadTiles(tileTypes);
     }
 
     public void setZoom(double z) {
         if (debug) {
-            System.out.println("setZoom called");
+            System.out.println("seting zoom to " + z);
         }
         zoomProperty.set(z);
         loadTiles();
@@ -252,10 +274,10 @@ public class MapArea extends Group implements BaseMap {
         if (debug) {
             System.out.println("after, zp = " + zoomProperty.get());
         }
-        calculateCenterCoords();        
+        calculateCenterCoords();
         updateUserRequestedLatLong();
     }
-    
+
     private void updateUserRequestedLatLong() {
         this.userRequestedLat = centerLat.get();
         this.userRequestedLon = centerLon.get();
@@ -303,7 +325,7 @@ public class MapArea extends Group implements BaseMap {
         System.out.println("new center coords");
         debugCenter();
     }
-    
+
     private void debugCenter() {
         System.out.println("center lat = " + centerLat.get() + " centerLon=" + centerLon.get());
     }
@@ -316,8 +338,10 @@ public class MapArea extends Group implements BaseMap {
         return centerLat;
     }
 
-    private final void loadTiles() {
-        if (getScene() == null || getViewPort() == null || tileType.get() == null) {
+    private void loadTiles(List<MapTileType> type) {
+        
+        
+        if (getScene() == null || getViewPort() == null || type == null) {
             return;
         }
         double activeZoom = zoomProperty.get();
@@ -325,11 +349,13 @@ public class MapArea extends Group implements BaseMap {
         long i_max = 1 << nearestZoom;
         long j_max = 1 << nearestZoom;
         double tx = getTranslateX();
-        double ty = getTranslateY();        
+        double ty = getTranslateY();
         double width = getViewPort().getWidth();
         double height = getViewPort().getHeight();
-        System.out.println("viewPortWidth = " + width);
-        System.out.println("viewPortHeight = " + height);
+        if (width == 0 || height == 0) {
+            System.out.println("Not loading tiles as width = " + width + " and height= " + height);
+            return;
+        }
         long imin = Math.max(0, (long)(-tx * Math.pow(2, deltaZ) / 256) - 1);
         long jmin = Math.max(0, (long)(-ty * Math.pow(2, deltaZ) / 256));
         long imax = Math.min(i_max, imin + (long)(width * Math.pow(2, deltaZ) / 256) + 3);
@@ -337,37 +363,43 @@ public class MapArea extends Group implements BaseMap {
         if (debug) {
             System.out.println(
                     "zoom = " + nearestZoom + ", active = " + activeZoom + ", loadtiles, check i-range: " + imin + ", " + imax + " and j-range: " + jmin + ", " + jmax);
+            //Thread.dumpStack();
         }
         for (long i = imin; i < imax; i++) {
             for (long j = jmin; j < jmax; j++) {
-                Long key = i * i_max + j;
-                // LongTuple it = new LongTuple(i,j);
-                SoftReference<MapTile> ref = tiles[nearestZoom].get(key);
-                if ((ref == null) || (ref.get() == null)) {
-                    if (ref != null) {
-                        System.out.println("RECLAIMED: z=" + nearestZoom + ",i=" + i + ",j=" + j);
-                    }
-                    MapTile tile = new MapTile(this, nearestZoom, i, j);
-                    tiles[nearestZoom].put(key, new SoftReference<>(tile));
-                    MapTile covering = tile.getCoveringTile();
-                    if (covering != null) {
-                        if (!getChildren().contains(covering)) {
-                            getChildren().add(covering);
+                for (MapTileType mtt : type) {
+                    String key = mtt.getTypeName() + "_" + i * i_max + j;
+                    // LongTuple it = new LongTuple(i,j);
+                    SoftReference<MapTile> ref = tiles[nearestZoom].get(key);
+                    System.out.println("Cache entry for zoom " + nearestZoom + ",i=" + i + ",j=" + j + " ref=" + ref);
+                    if ((ref == null) || (ref.get() == null)) {
+                        if (ref != null) {
+                            System.out.println("RECLAIMED: z=" + nearestZoom + ",i=" + i + ",j=" + j);
                         }
-                    }
+                        MapTile tile = new MapTile(this, mtt, nearestZoom, i, j);
+                        tiles[nearestZoom].put(key, new SoftReference<>(tile));
+                        MapTile covering = tile.getCoveringTile();
+                        if (covering != null) {
+                            if (!getChildren().contains(covering)) {
+                                getChildren().add(covering);
+                            }
+                        }
 
-                    getChildren().add(tile);
-                } else {
-                    MapTile tile = ref.get();
-                    if (!getChildren().contains(tile)) {
                         getChildren().add(tile);
+                    } else {
+                        System.out.println("Tile was cached " + key);
+                        MapTile tile = ref.get();
+                        tile.loadNow();
+                        if (!getChildren().contains(tile)) {
+                            getChildren().add(tile);
+                        }
                     }
                 }
             }
         }
         calculateCenterCoords();
         cleanupTiles();
-        System.out.println("children " + getChildren().size() ) ;
+        System.out.println("children " + getChildren().size());
     }
 
     /**
@@ -459,27 +491,33 @@ public class MapArea extends Group implements BaseMap {
 
         System.out.println("reloadTiles begin");
 
-        
-        clearTiles();
-        this.loadTiles();
-        
-
+        //clearTiles();
+        //this.loadTiles();
     }
 
-    private void clearTiles() {
+    private void clearTiles(List<MapTileType> mtt) {
 
         List<Node> toRemove = new ArrayList<>();
         ObservableList<Node> children = this.getChildren();
         for (Node child : children) {
             if (child instanceof MapTile) {
-                toRemove.add(child);
+                MapTile mt = (MapTile)child;
+                if (mtt == null || mtt.contains(mt.getTileType())) {
+                    toRemove.add(child);
+                }
             }
         }
-        getChildren().removeAll(children);
+        getChildren().removeAll(toRemove);
 
-        for (int i = 0; i < tiles.length; i++) {
-            tiles[i].clear();
-        }
+//        for (int i = 0; i < tiles.length; i++) {
+//            Map<String, SoftReference<MapTile>> m = tiles[i];
+//            for (SoftReference<MapTile> sr : m.values()) {
+//                MapTile mt = sr.get();
+//                if (toRemove.contains(mt)) {
+//                    sr.clear();
+//                }
+//            }
+//        }
 
     }
 
@@ -487,9 +525,7 @@ public class MapArea extends Group implements BaseMap {
     public Node getView() {
         return this;
     }
-    
-    
-    
+
     @Override
     public void install(Region vp) {
         this.viewPort = vp;
@@ -502,7 +538,7 @@ public class MapArea extends Group implements BaseMap {
                     triggerRepaint();
                 }
             });
-            
+
             vp.heightProperty().addListener(new InvalidationListener() {
                 @Override
                 public void invalidated(javafx.beans.Observable observable) {
@@ -510,7 +546,7 @@ public class MapArea extends Group implements BaseMap {
                     triggerRepaint();
                 }
             });
-            
+
             area.widthProperty().bind(vp.widthProperty().add(20));
             area.heightProperty().bind(vp.heightProperty().add(20));
             triggerRepaint();
@@ -541,7 +577,7 @@ public class MapArea extends Group implements BaseMap {
         area.translateYProperty().unbind();
         area.widthProperty().unbind();
         area.heightProperty().unbind();
-        clearTiles();
+        clearTiles(null);
     }
 
 }
