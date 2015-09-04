@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.stage.Modality;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ public class DialogUtils {
         alert.setTitle(title);
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
+        alert.initModality(Modality.WINDOW_MODAL);
         alert.showAndWait();
     }
 
@@ -39,6 +41,7 @@ public class DialogUtils {
         alert.setTitle(title);
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
+        alert.initModality(Modality.WINDOW_MODAL);
         alert.showAndWait();
     }
 
@@ -56,6 +59,7 @@ public class DialogUtils {
             alert.getButtonTypes().setAll(buttonTypes);
         }
         alert.setWidth(600);
+        alert.initModality(Modality.WINDOW_MODAL);
         Optional<ButtonType> ret = alert.showAndWait();
         return ret;
     }
