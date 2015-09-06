@@ -2,7 +2,8 @@ package com.anahata.jfx.bind.testapp;
 
 import com.anahata.jfx.bind.*;
 import com.anahata.jfx.bind.converter.DateCalendarConverter;
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+//import com.anahata.jfx.scene.control.AutoCompleteComboBox;
+import com.anahata.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.jfx.scene.control.CalendarTextField;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -76,10 +77,10 @@ public class PersonController {
     private Label lastNameLabel;
 
     @Bind(property = Person_mm.lastName.class)
-    private AutoCompleteComboBox<String> lastName;
+    private AutoCompleteTextField<String> lastName;
 
     @Bind(property = Person_mm.age.class)
-    private AutoCompleteComboBox<Integer> age;
+    private AutoCompleteTextField<Integer> age;
 
     //== second tab =============================================
     private Tab secondTab;
@@ -126,14 +127,14 @@ public class PersonController {
         lastNameLabel = new Label("Last Name");
         firstGridPane.add(lastNameLabel, 0, 1);
         
-        lastName = AutoCompleteComboBox.withTextArea();
+        //lastName = AutoCompleteComboBox.withTextArea();
         lastName.setItems(FXCollections.observableArrayList(items));
         lastName.setPrefHeight(90);
         firstGridPane.add(lastName, 1, 1);
 
         firstGridPane.add(new Label("Age"), 0, 2);
 
-        age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
+        //age = new AutoCompleteComboBox<>(FXCollections.observableArrayList(10, 11, 12, 22, 25, 27, 50, 51, 511));
         firstGridPane.add(age, 1, 2);
         
         dateOfBirth = new CalendarTextField();

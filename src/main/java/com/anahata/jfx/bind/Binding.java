@@ -9,7 +9,6 @@ import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.anahata.jfx.bind.nodemodel.NodeModelFactory;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessages;
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.jfx.scene.control.CalendarTextField;
 import com.anahata.jfx.validator.FieldValidator;
@@ -243,9 +242,6 @@ public class Binding {
                 } else if (node instanceof DatePicker) {
                     final DatePicker dp = (DatePicker)node;
                     dp.focusedProperty().addListener(new FocusListener());
-                } else if (node instanceof AutoCompleteComboBox) {
-                    AutoCompleteComboBox cb = (AutoCompleteComboBox)node;
-                    cb.getEditor().focusedProperty().addListener(new FocusListener());
                 } else if (node instanceof AutoCompleteTextField) {
                     // The AutoCompleteTextField requires access to the text component.
                     final AutoCompleteTextField n = (AutoCompleteTextField)node;

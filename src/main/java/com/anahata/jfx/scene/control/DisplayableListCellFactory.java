@@ -38,15 +38,15 @@ public class DisplayableListCellFactory<T extends Displayable> implements Callba
         comboBox.setButtonCell(cellFactory.call(null));
     }
     
-    /**
-     * Configure a ComboBox with elements implementing Displayable with a cell factory to render the display value.
-     * 
-     * @param comboBox The combo box. Required.
-     * @throws NullPointerException If comboBox is null.
-     */
-    public static void setComboBoxCellFactory(AutoCompleteComboBox<? extends Displayable> comboBox) {
-        Validate.notNull(comboBox);
-        DisplayableListCellFactory cellFactory = new DisplayableListCellFactory();
-        comboBox.setCellFactory(cellFactory);
-    }
+//    /**
+//     * Configure a ComboBox with elements implementing Displayable with a cell factory to render the display value.
+//     * 
+//     * @param comboBox The combo box. Required.
+//     * @throws NullPointerException If comboBox is null.
+//     */
+//    public static void setComboBoxCellFactory(AutoCompleteComboBox<? extends Displayable> comboBox) {
+//        Validate.notNull(comboBox);
+//        DisplayableListCellFactory cellFactory = new DisplayableListCellFactory();
+//        comboBox.setCellFactory(cellFactory);
+//    }
 }

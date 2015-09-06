@@ -4,7 +4,6 @@
 package com.anahata.jfx;
 
 import com.anahata.jfx.bind.table.BindingTableViewUtils;
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
 import com.anahata.jfx.scene.control.CalendarTextField;
 import com.anahata.util.lang.builder.HashMapBuilder;
 import java.util.List;
@@ -27,7 +26,6 @@ public class ReadOnlyUtils {
             .add(TextField.class, "read-only-text-input")
             .add(Label.class, "read-only-label")
             .add(ComboBox.class, "read-only-combo-box")
-            .add(AutoCompleteComboBox.class, "read-only-combo-box")
             .add(CheckBox.class, "read-only-check-box")
             .add(TableView.class, "read-only-table-view")
             .add(CalendarTextField.class, "read-only-calendar")

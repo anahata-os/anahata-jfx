@@ -1,8 +1,6 @@
 package com.anahata.jfx.bind.testapp;
 
 import com.anahata.jfx.JfxUtils;
-import com.anahata.jfx.scene.control.AutoCompleteComboBox;
-import com.anahata.jfx.scene.control.AutoCompleteComboBox.DataFilter;
 import com.anahata.jfx.test.TestProperties;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.formatting.Displayable;
@@ -175,6 +173,8 @@ public class TestApp extends Application {
             }
         };
         //
+        
+        /*
         final AutoCompleteComboBox<String> stringCombo = new AutoCompleteComboBox<>();
         stringCombo.setItems(FXCollections.<String>observableArrayList(items));
         stringCombo.setVisibleRowCount(10);
@@ -241,11 +241,12 @@ public class TestApp extends Application {
                 };
             }
         });
+        * */
 //        TextArea textArea = new TextArea();
 //        textArea.setWrapText(true);
 //        stringCombo.setEditor(textArea);
         //
-        final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
+        /*final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
         intCombo.setItems(FXCollections.observableArrayList(
                 1,
                 10,
@@ -283,21 +284,25 @@ public class TestApp extends Application {
 //            }
 //        });
         //
-        AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
-        modelCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
-        modelCombo.setCellFactory(ModelCellFactory.INSTANCE);
-        modelCombo.valueProperty().addListener(valueListener);
+        
+//        AutoCompleteComboBox<Model> modelCombo = new AutoCompleteComboBox<>();
+//        modelCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
+//        modelCombo.setCellFactory(ModelCellFactory.INSTANCE);
+//        modelCombo.valueProperty().addListener(valueListener);
+        
         //
-        AutoCompleteComboBox<Model> customFilterCombo = new AutoCompleteComboBox<>();
-        customFilterCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
-        customFilterCombo.setCellFactory(ModelCellFactory.INSTANCE);
-        customFilterCombo.setDataFilter(new DataFilter<Model>() {
-//
-            @Override
-            public boolean matches(Model item, String text) {
-                return StringUtils.endsWithIgnoreCase(item.title, text);
-            }
-        });
+        
+//        AutoCompleteComboBox<Model> customFilterCombo = new AutoCompleteComboBox<>();
+//        customFilterCombo.setItems(FXCollections.<Model>observableArrayList(modelItems));
+//        customFilterCombo.setCellFactory(ModelCellFactory.INSTANCE);
+        
+//        customFilterCombo.setDataFilter(new DataFilter<Model>() {
+////
+//            @Override
+//            public boolean matches(Model item, String text) {
+//                return StringUtils.endsWithIgnoreCase(item.title, text);
+//            }
+//        });
         //
         ComboBox<String> normalCombo = new ComboBox<>(FXCollections.observableArrayList(items));
         normalCombo.setEditable(true);
