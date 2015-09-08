@@ -240,34 +240,35 @@ public class TestApp extends Application {
 
                 };
             }
-        });
-        * */
+        })
+        */ ;
+        
 //        TextArea textArea = new TextArea();
 //        textArea.setWrapText(true);
 //        stringCombo.setEditor(textArea);
         //
-        /*final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
-        intCombo.setItems(FXCollections.observableArrayList(
-                1,
-                10,
-                111,
-                112,
-                1112,
-                1111,
-                1113,
-                2,
-                22,
-                29,
-                3,
-                30,
-                300,
-                3_000,
-                30_000
-        ));
-        intCombo.valueProperty().addListener(valueListener);
-        intCombo.setPromptText("type a number");
+//        final AutoCompleteComboBox<Integer> intCombo = new AutoCompleteComboBox<>();
+//        intCombo.setItems(FXCollections.observableArrayList(
+//                1,
+//                10,
+//                111,
+//                112,
+//                1112,
+//                1111,
+//                1113,
+//                2,
+//                22,
+//                29,
+//                3,
+//                30,
+//                300,
+//                3_000,
+//                30_000
+//        ));
+//        intCombo.valueProperty().addListener(valueListener);
+//        intCombo.setPromptText("type a number");
 //        intCombo.setValue(10);
-        //
+        
 //        intCombo.focusedProperty().addListener(new InvalidationListener() {
 //
 //            @Override
@@ -316,14 +317,14 @@ public class TestApp extends Application {
         vb.setAlignment(Pos.CENTER);
         vb.getChildren().addAll(
                 //                createLabeledCombo("String AutoCombo", stringCombo),
-                createLabeledCombo("Integer AutoCombo", intCombo)
+                //createLabeledCombo("Integer AutoCombo", intCombo)
         //                createLabeledCombo("Displayable Model AutoCombo", modelCombo),
         //                createLabeledCombo("Custom DataFilter-endsWith", customFilterCombo),
         //                createLabeledCombo("Normal JFX Combo", normalCombo)
         );
 
-        HBox box = createLabeledCombo("Test TextArea", stringCombo);
-        vb.getChildren().add(box);
+        //HBox box = createLabeledCombo("Test TextArea", stringCombo);
+        //vb.getChildren().add(box);
         //
         StackPane sp = new StackPane();
         sp.setAlignment(Pos.CENTER);
