@@ -7,7 +7,7 @@
 */
 
 .rectangle-overlay{
-     -fx-opacity:.6;
+     -fx-opacity:.3;
 }
 .rectangle-layer:hover > .rectangle-overlay{
     -fx-opacity:.75;
