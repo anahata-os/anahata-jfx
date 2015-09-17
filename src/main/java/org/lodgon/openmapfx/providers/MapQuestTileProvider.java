@@ -38,7 +38,7 @@ import org.lodgon.openmapfx.core.TileProvider;
  */
 public class MapQuestTileProvider implements TileProvider {
     
-    private static final String providerName = "MapQuest";
+    public static final String providerName = "MapQuest";
     
     private static ObservableList<SimpleTileType> tileTypes = FXCollections.observableArrayList();
     static {
