@@ -42,7 +42,8 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(DatePicker.class, DatePickerNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
         DEFAULT_MODELS.put(ListView.class, ListViewNodeModel.class);
-        DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);        
+        DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
+        DEFAULT_MODELS.put(Button.class, ButtonNodeModel.class);
         DEFAULT_MODELS.put(LocalDateTimeTextField.class, LocalDateTimeNodeModel.class);
     }
 
