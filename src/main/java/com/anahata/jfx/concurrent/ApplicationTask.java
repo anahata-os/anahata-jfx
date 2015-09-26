@@ -56,12 +56,14 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
 
         @Override
         public Thread newThread(Runnable r) {
+            threadCount++;
+            log.info("Creating thread " + threadCount);
             Thread t = new Thread(r);
             //For debugging purposes, it would probably be good to override update title
             //so when the application updates the task title, we update the
             //thread name too and when the task finishes and the thread goes back to the pool
             //we revert it to the old name
-            t.setName("ApplicationTask Thread " + (threadCount++));
+            t.setName("ApplicationTask Thread " + threadCount);
             t.setDaemon(true);
             return t;
         }
@@ -112,8 +114,7 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
 
     @Override
     protected void cancelled() {
-        log.debug("Applicaiton Task {} calling interrupt on {}", getTitle(), Thread.currentThread().getName());
-        Thread.currentThread().interrupt();
+        log.debug("Application Task {} cancelled {}");
     }
     
 
@@ -149,14 +150,18 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
                 } catch (InterruptedException e) {
                     
                 }
-                log.debug("launching with delay woke up after {} ms, launching {}", delay);
-                threadPool.submit(ApplicationTask.this);
+                if (!isCancelled()) {
+                    log.debug("launching with delay woke up after {} ms, launching {}", delay);
+                    threadPool.submit(ApplicationTask.this);
+                } else {
+                    log.debug("launching with delay woke up after {} ms will not launch as this application task has already being cancelled");
+                }
             }
         });
     }
 
     /**
-     * A JavaFX component associated to this task objet that renders taks name, description, progress bar and a stop
+     * A JavaFX component associated to this task object that renders taks name, description, progress bar and a stop
      * icon.
      *
      * @return the JavaFX component that renders taks name, description, progress bar and a stop icon.
