@@ -18,6 +18,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import lombok.Getter;
 
 /**
  * A fieldset layout pane.
@@ -36,6 +37,7 @@ public class FieldSetLayout extends StackPane {
     private static final String PADDING_8 = "padding-8";
 
     //== attributes ===================================================================================================
+    @Getter
     private Label titleLabel = new Label();
 
     private StackPane leftCorner;
