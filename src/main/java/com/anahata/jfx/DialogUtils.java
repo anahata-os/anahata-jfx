@@ -46,7 +46,7 @@ public class DialogUtils {
     }
 
     public static Optional<ButtonType> showConfirmation(String title, String headerText, String contentText) {
-        return showConfirmation(title, headerText, contentText, (ButtonType)null);
+        return showConfirmation(title, headerText, contentText, new ButtonType[0]);
     }
 
     public static Optional<ButtonType> showConfirmation(String title, String headerText, String contentText,
@@ -59,6 +59,7 @@ public class DialogUtils {
             alert.getButtonTypes().setAll(buttonTypes);
         }
         alert.setWidth(600);
+        alert.setHeight(500);
         alert.initModality(Modality.WINDOW_MODAL);
         Optional<ButtonType> ret = alert.showAndWait();
         return ret;
