@@ -66,9 +66,14 @@ public class DialogUtils {
     }
 
     public static void showExceptionDialog(Throwable ex, String title) {
+        showExceptionDialog(ex, title, title);
+    }
+
+    public static void showExceptionDialog(Throwable ex, String title, String headerText) {
         Alert alert = new Alert(AlertType.ERROR);
         alert.setTitle(title);
-        alert.setHeaderText(ex.getMessage());
+        alert.setHeaderText(headerText);
+        alert.setContentText(ex.getMessage());
 
         // Create expandable Exception.
         StringWriter sw = new StringWriter();
