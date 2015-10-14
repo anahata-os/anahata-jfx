@@ -500,7 +500,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     itemsCopy = itemsCopy.subList(0, getControl().getLimit());
                 }
                 List<T> resulting = itemsCopy.stream().map((e) -> e.item).collect(Collectors.toList());
-                
 
                 autoCompleteList.setAll(resulting);
 
