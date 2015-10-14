@@ -22,11 +22,12 @@ import com.anahata.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.jfx.scene.control.AutoCompleteTextField.Mode;
 import com.anahata.util.lang.Nvl;
+import com.anahata.yam.model.search.ExpandSearch;
+import com.anahata.yam.model.search.FullTextCriteria;
+import com.anahata.yam.service.search.PojoSearch;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.InvalidationListener;
@@ -46,6 +47,8 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Duration;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import static com.anahata.util.lang.Nvl.*;
@@ -200,7 +203,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             oldValue = oldValue != null ? oldValue : "";
             String refText = newValue != null ? newValue.trim().toLowerCase() : "";
 
-            if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
+            if (getControl().getDataProvider() != null && newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
                 DataFormatter<T> dataToString = getControl().getDataFormatter();
@@ -421,7 +424,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
             @Override
             public void onChanged(Change<? extends T> c) {
-                if (autoCompleteList.size() == 1 && control.isSingleMatchSelection() && dataProviderTask!=null && dataProviderTask.isDone()) {
+                if (autoCompleteList.size() == 1 && control.isSingleMatchSelection() && dataProviderTask != null && dataProviderTask.isDone()) {
                     selectSingleMatchingItem();
                 }
             }
@@ -485,22 +488,37 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
                 autoCompleteList.addAll(toAdd);
             } else {
+
                 DataFormatter<T> dataToString = getControl().getDataFormatter();
-                for (T item : items) {
-                    if (getControl().getLimit() > 0 && itemsCount == getControl().getLimit()) {
-                        break;
-                    }
-                    String str = dataToString.toFilterString(item).toLowerCase();
-                    if (str.startsWith(text)) {
-                        autoCompleteList.add(item);
-                        itemsCount++;
-                    }
+                FullTextCriteria ftc = new FullTextCriteria(text, false, false);
+                List<PojoSearchWrapper<T>> itemsCopy = items.stream().map((e) -> new PojoSearchWrapper<T>(e,
+                        dataToString.toFilterString(e))).collect(Collectors.toList());
+                
+                PojoSearch.processList(itemsCopy, ftc, null, true, null);
+                
+                if (getControl().getLimit() > 0 && itemsCopy.size() > getControl().getLimit()) {
+                    itemsCopy = itemsCopy.subList(0, getControl().getLimit());
                 }
+                List<T> resulting = itemsCopy.stream().map((e) -> e.item).collect(Collectors.toList());
+                
+
+                autoCompleteList.setAll(resulting);
+
             }
-            FXCollections.sort(autoCompleteList, listComparator);
+
+            //FXCollections.sort(autoCompleteList, listComparator);
         } else {
             autoCompleteList.setAll(items);
         }
+    }
+
+    @AllArgsConstructor
+    public static class PojoSearchWrapper<T> {
+        @ExpandSearch(false)
+        private T item;
+
+        @Getter
+        private String value;
     }
 
     /**
