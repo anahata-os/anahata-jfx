@@ -674,6 +674,38 @@ public class JfxUtils {
 
         return nodes;
     }
+    
+    /**
+     * Checks if a node is the same as the given parent or it is a descendant of it.
+     * 
+     * @param parent the parent
+     * @param node the node
+     * @return 
+     */
+    public static boolean isEqualsOrcontainedIn(Parent parent, Node node) {
+        return node == parent || isContainedIn(parent, node);
+    }
+    
+    /**
+     * Checks if a node is contained within another node.
+     * 
+     * @param parent the parent
+     * @param node the node
+     * @return 
+     */
+    public static boolean isContainedIn(Parent parent, Node node) {
+        if (node == null) {
+            return false;
+        }
+        Parent curr = node.getParent();
+        while (curr != null) {
+            if (curr == parent) {
+                return true;
+            }
+            curr = curr.getParent();
+        }
+        return false;
+    }
 
     /**
      * Binds the managed property of one or more javafx nodes to it's own visible property.
