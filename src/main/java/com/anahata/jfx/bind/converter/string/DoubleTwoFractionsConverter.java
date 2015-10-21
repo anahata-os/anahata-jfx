@@ -26,7 +26,7 @@ public class DoubleTwoFractionsConverter implements Converter<Double, String> {
     public Double getAsDomainModelValue(Object node, String string) {
         string = StringUtils.trim(string);
         if (!StringUtils.isBlank(string) && string.matches("^\\d*(\\.\\d{0,9})?$")) {
-             return Double.valueOf(string);
+            return (double) Math.round(Double.valueOf(string) * 100) / 100; // rounding to two decimals
         }
         return null;
     }
