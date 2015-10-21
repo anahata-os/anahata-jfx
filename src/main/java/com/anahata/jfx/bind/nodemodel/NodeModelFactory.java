@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import jfxtras.labs.scene.control.BigDecimalField;
 import jfxtras.labs.scene.control.BigDecimalLabel;
+import jfxtras.labs.scene.control.gauge.linear.SimpleMetroArcGauge;
 import jfxtras.scene.control.CalendarTimeTextField;
 import jfxtras.scene.control.LocalDateTimeTextField;
 import org.apache.commons.lang3.Validate;
@@ -27,6 +28,9 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(TextField.class, TextInputControlNodeModel.class);
         DEFAULT_MODELS.put(TextArea.class, TextInputControlNodeModel.class);
         DEFAULT_MODELS.put(BigDecimalField.class, BigDecimalFieldNodeModel.class);
+        DEFAULT_MODELS.put(SimpleMetroArcGauge.class, SimpleMetroArcGaugeNodeModel.class);
+        DEFAULT_MODELS.put(ProgressBar.class, ProgressBarNodeModel.class);
+        DEFAULT_MODELS.put(Slider.class, SliderNodeModel.class);
         DEFAULT_MODELS.put(BigDecimalLabel.class, BigDecimalLabelNodeModel.class);
         DEFAULT_MODELS.put(CheckBox.class, CheckBoxNodeModel.class);
         DEFAULT_MODELS.put(ToggleGroup.class, ToggleGroupNodeModel.class);
