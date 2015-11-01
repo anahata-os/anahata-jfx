@@ -675,6 +675,14 @@ public class JfxUtils {
         return nodes;
     }
     
+    public static <T extends Node> T findFirstParent(Node node, Class<T> type) {
+        while (node != null && !type.isAssignableFrom(node.getClass())) {
+            node = node.getParent();
+        }
+        return (T) node;
+        
+    }
+    
     /**
      * Checks if a node is the same as the given parent or it is a descendant of it.
      * 
