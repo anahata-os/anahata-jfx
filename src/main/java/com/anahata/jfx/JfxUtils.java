@@ -737,6 +737,21 @@ public class JfxUtils {
             node.visibleProperty().bind(ov);
         }
     }
+    
+    /**
+     * Adds a css class if the node doesn't already have it.
+     * 
+     * @param node the node 
+     * @param cssClass the cssClass
+     * @return true if the class was added, false if the node already contained cssClass
+     */
+    public static boolean addStyleClass(Node node, String cssClass) {
+        if (!node.getStyleClass().contains(cssClass)) {
+            node.getStyleClass().add(cssClass);
+            return true;
+        }
+        return false;
+    }
 
     //== private methods ==============================================================================================
     private static void focusNicelyImpl(Node node) {
