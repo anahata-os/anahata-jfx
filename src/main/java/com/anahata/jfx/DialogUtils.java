@@ -98,6 +98,7 @@ public class DialogUtils {
         expContent.add(textArea, 0, 1);
 
         // Set expandable Exception into the dialog pane.
+        alert.getDialogPane().setPrefWidth(700);
         alert.getDialogPane().setExpandableContent(expContent);
         alert.showAndWait();
     }
