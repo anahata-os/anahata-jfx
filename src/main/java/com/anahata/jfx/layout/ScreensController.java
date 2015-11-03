@@ -120,6 +120,18 @@ public class ScreensController extends StackPane {
         return info == null ? null : (T)info.getController();
     }
     
+    /**
+     * Get the controller of a given screen.
+     *
+     * @param <T>        The type of the controller.
+     * @param screenName The screen name.
+     * @return The controller, or null if the screen or controller weren't found.
+     */
+    @SuppressWarnings("unchecked")
+    public ScreenInfo getScreenInfo(final String screenName) {
+        return screens.get(screenName);
+    }
+    
     public boolean isScreenRegistered(String screenName) {
         return screens.get(screenName) != null;
     }
@@ -162,15 +174,14 @@ public class ScreensController extends StackPane {
     public Stage getCurrentStage() {
         return JfxUtils.getStage(getCurrent().getNode());
     }
-
+    
     /**
      * Navigate to a screen.
      *
      * @param name The screen name.
      * @throws IllegalArgumentException if there is no screen with such name
      */
-    public ScreenInfo navigate(final String name) {
-
+    public ScreenInfo navigate(final String name, boolean invokeOnDeparture, boolean invokeOnArrival) {
         long ts = System.currentTimeMillis();
         String currentName = current != null ? current.getScreenName() : " ";
 
@@ -184,19 +195,21 @@ public class ScreensController extends StackPane {
                 if (!canNavigate()) {
                     return null;
                 }
-                current.getController().onDeparture();
+                if (invokeOnDeparture) {
+                    current.getController().onDeparture();
+                }
                 current.getNode().setVisible(false);
             }
             
             if (!getChildren().contains(requested.getNode())) {
                 getChildren().add(requested.getNode());
             }
-
-            
             
             requested.getNode().setVisible(true);            
             current = requested;
-            requested.getController().onArrival();
+            if (invokeOnArrival) {
+                requested.getController().onArrival();
+            }
             ts = System.currentTimeMillis() - ts;
             log.trace("Navigating from {} to: {}, took {} ms.", currentName, currentName, ts);
         } else {
@@ -204,6 +217,16 @@ public class ScreensController extends StackPane {
         }
 
         return requested;
+    }
+
+    /**
+     * Navigate to a screen.
+     *
+     * @param name The screen name.
+     * @throws IllegalArgumentException if there is no screen with such name
+     */
+    public ScreenInfo navigate(final String name) {
+        return navigate(name, true, true);
     }
 
     /**
