@@ -40,12 +40,16 @@ public class StagePosition implements Serializable {
     }
     
     public void restore(Stage s) {
-        Validate.isTrue(isRestorable(), "Stage position " + this + " cannot be restored");
-        s.setX(x);
-        s.setY(y);
-        s.setWidth(width);
-        s.setHeight(height);
-        s.setMaximized(maximized);
+        Validate.isTrue(maximized || isRestorable(), "Stage position " + this + " cannot be restored");
+        if (maximized) {
+            s.setMaximized(true);
+        } else {
+            s.setX(x);
+            s.setY(y);
+            s.setWidth(width);
+            s.setHeight(height);
+        }
+        
     }
     
     public String toString() {
