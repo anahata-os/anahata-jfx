@@ -28,16 +28,19 @@ import lombok.extern.slf4j.Slf4j;
 public class DialogUtils {
 
     public static void showError(String title, String headerText, String contentText) {
-        Alert alert = new Alert(AlertType.ERROR);
-        alert.setTitle(title);
-        alert.setHeaderText(headerText);
-        alert.setContentText(contentText);
-        alert.initModality(Modality.WINDOW_MODAL);
-        alert.showAndWait();
+        showAlert(AlertType.ERROR, title, headerText, contentText);
     }
 
     public static void showInformation(String title, String headerText, String contentText) {
-        Alert alert = new Alert(AlertType.INFORMATION);
+        showAlert(AlertType.INFORMATION, title, headerText, contentText);
+    }
+
+    public static void showWarning(String title, String headerText, String contentText) {
+        showAlert(AlertType.WARNING, title, headerText, contentText);
+    }
+
+    public static void showAlert(AlertType alertType, String title, String headerText, String contentText) {
+        Alert alert = new Alert(alertType);
         alert.setTitle(title);
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
