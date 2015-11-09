@@ -498,6 +498,9 @@ public class Binder implements BindForm {
         return formValid;
     }
 
+    public boolean isFormValid(){
+        return formValid.get();
+    }
     /**
      * A property indicating if the form was modified.
      *
