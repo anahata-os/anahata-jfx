@@ -5,11 +5,11 @@
     <parent>
         <groupId>com.anahata</groupId>
         <artifactId>anahata-pom</artifactId>
-        <version>1.5.6-SNAPSHOT</version>
+        <version>1.5.7</version>
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
-    <version>1.5.18-SNAPSHOT</version>
+    <version>1.5.19-SNAPSHOT</version>
 
     <description>Anahata JavaFX library.</description>
 
