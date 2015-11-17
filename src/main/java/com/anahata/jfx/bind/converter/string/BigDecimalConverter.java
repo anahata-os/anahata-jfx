@@ -18,7 +18,14 @@ public class BigDecimalConverter implements Converter<BigDecimal, String> {
     
     @Override
     public BigDecimal getAsDomainModelValue(Object node, String nodeModelValue) {
-        return !StringUtils.isBlank(nodeModelValue) ? new BigDecimal(StringUtils.trim(nodeModelValue)) : null;
+        BigDecimal ret = null;
+        try {
+            ret = new BigDecimal(StringUtils.trim(nodeModelValue));
+        } catch (Exception e){
+            
+        }
+        return ret;
+        //return !StringUtils.isBlank(nodeModelValue) ?  : null;
     }
 
     @Override

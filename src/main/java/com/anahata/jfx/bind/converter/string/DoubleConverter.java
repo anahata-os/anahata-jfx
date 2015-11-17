@@ -13,7 +13,11 @@ public class DoubleConverter implements Converter<Double, String> {
     
     @Override
     public Double getAsDomainModelValue(Object node, String string) {
-        return !StringUtils.isBlank(string) ? Double.valueOf(StringUtils.trim(string)) : null;
+        try {
+            return Double.valueOf(StringUtils.trim(string));
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
