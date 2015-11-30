@@ -106,7 +106,7 @@ public abstract class ApplicationTask<T> extends Task<T> implements EventHandler
             @Override
             public void handle(Event t) {
                 Throwable throwable = ApplicationTask.this.getException();
-                log.error(getTitle() + " failed", throwable);
+                log.error("ApplicationTask title=" + getTitle() + " message= " + getMessage() + " failed", throwable);
             }
         });
         
