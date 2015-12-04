@@ -60,7 +60,7 @@ public class StagePosition implements Serializable {
         log.info("fromString {}", s);
         StagePosition sp = new StagePosition();
         String[] tokens = s.split("#");
-        System.out.println("tokens are " + Arrays.asList(tokens));
+        log.debug("tokens are " + Arrays.asList(tokens));
         sp.x = new Double(tokens[0]);
         sp.y = new Double(tokens[1]);
         sp.width = new Double(tokens[2]);
