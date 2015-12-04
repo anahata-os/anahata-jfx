@@ -160,8 +160,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
         for (Node node : getChildren()) {
             @SuppressWarnings("unchecked")
             final C control = (C)node;
-            log.info("calling bindFromModel on control= {}", control);            
-            System.out.println("Before bindFromModel: " + control.formValidProperty().get());
+            log.debug("calling bindFromModel on control= {}", control);            
             control.bindFromModel();
         }
     }
@@ -420,8 +419,6 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     }
     
     private void rebind() {
-        
-        System.out.println("rebind() with child items " + getChildren());
         
         final ObservableList<Node> children = getChildren();
         final int arraySize = children.size();
