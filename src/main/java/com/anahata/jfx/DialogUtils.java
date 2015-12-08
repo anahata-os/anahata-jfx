@@ -61,8 +61,8 @@ public class DialogUtils {
         if (buttonTypes != null && buttonTypes.length > 0) {
             alert.getButtonTypes().setAll(buttonTypes);
         }
-        alert.setWidth(600);
-        alert.setHeight(500);
+        alert.getDialogPane().setPrefWidth(700);
+        alert.getDialogPane().setPrefHeight(200);                
         alert.initModality(Modality.WINDOW_MODAL);
         Optional<ButtonType> ret = alert.showAndWait();
         return ret;
