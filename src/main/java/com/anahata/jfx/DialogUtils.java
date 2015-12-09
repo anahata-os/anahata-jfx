@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.stage.Modality;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -44,6 +45,9 @@ public class DialogUtils {
         alert.setTitle(title);
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
+        //http://stackoverflow.com/questions/28937392/javafx-alerts-and-their-size
+        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
+        alert.setResizable(true);
         alert.initModality(Modality.WINDOW_MODAL);
         alert.showAndWait();
     }
@@ -61,9 +65,10 @@ public class DialogUtils {
         if (buttonTypes != null && buttonTypes.length > 0) {
             alert.getButtonTypes().setAll(buttonTypes);
         }
-        alert.getDialogPane().setPrefWidth(700);
-        alert.getDialogPane().setPrefHeight(200);                
+        //http://stackoverflow.com/questions/28937392/javafx-alerts-and-their-size
+        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
         alert.initModality(Modality.WINDOW_MODAL);
+        alert.setResizable(true);
         Optional<ButtonType> ret = alert.showAndWait();
         return ret;
     }
