@@ -15,6 +15,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.stage.Modality;
+import javafx.stage.Window;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,19 +29,19 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DialogUtils {
 
-    public static void showError(String title, String headerText, String contentText) {
-        showAlert(AlertType.ERROR, title, headerText, contentText);
+    public static void showError(Window owner, String title, String headerText, String contentText) {
+        showAlert(owner, AlertType.ERROR, title, headerText, contentText);
     }
 
-    public static void showInformation(String title, String headerText, String contentText) {
-        showAlert(AlertType.INFORMATION, title, headerText, contentText);
+    public static void showInformation(Window owner, String title, String headerText, String contentText) {
+        showAlert(owner, AlertType.INFORMATION, title, headerText, contentText);
     }
 
-    public static void showWarning(String title, String headerText, String contentText) {
-        showAlert(AlertType.WARNING, title, headerText, contentText);
+    public static void showWarning(Window owner, String title, String headerText, String contentText) {
+        showAlert(owner, AlertType.WARNING, title, headerText, contentText);
     }
 
-    public static void showAlert(AlertType alertType, String title, String headerText, String contentText) {
+    public static void showAlert(Window owner, AlertType alertType, String title, String headerText, String contentText) {
         Alert alert = new Alert(alertType);
         alert.setTitle(title);
         alert.setHeaderText(headerText);
@@ -49,14 +50,15 @@ public class DialogUtils {
         alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
         alert.setResizable(true);
         alert.initModality(Modality.WINDOW_MODAL);
+        alert.initOwner(owner);
         alert.showAndWait();
     }
 
-    public static Optional<ButtonType> showConfirmation(String title, String headerText, String contentText) {
-        return showConfirmation(title, headerText, contentText, new ButtonType[0]);
+    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText, String contentText) {
+        return showConfirmation(owner, title, headerText, contentText, new ButtonType[0]);
     }
 
-    public static Optional<ButtonType> showConfirmation(String title, String headerText, String contentText,
+    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText, String contentText,
             ButtonType... buttonTypes) {
         Alert alert = new Alert(AlertType.CONFIRMATION);
         alert.setTitle(title);
@@ -68,16 +70,17 @@ public class DialogUtils {
         //http://stackoverflow.com/questions/28937392/javafx-alerts-and-their-size
         alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
         alert.initModality(Modality.WINDOW_MODAL);
+        alert.initOwner(owner);
         alert.setResizable(true);
         Optional<ButtonType> ret = alert.showAndWait();
         return ret;
     }
 
-    public static void showExceptionDialog(Throwable ex, String title) {
-        showExceptionDialog(ex, title, title);
+    public static void showExceptionDialog(Window owner, Throwable ex, String title) {
+        showExceptionDialog(owner, ex, title, title);
     }
-
-    public static void showExceptionDialog(Throwable ex, String title, String headerText) {
+    
+    public static void showExceptionDialog(Window owner, Throwable ex, String title, String headerText) {
         Alert alert = new Alert(AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(headerText);
@@ -108,6 +111,8 @@ public class DialogUtils {
         // Set expandable Exception into the dialog pane.
         alert.getDialogPane().setPrefWidth(700);
         alert.getDialogPane().setExpandableContent(expContent);
+        alert.initModality(Modality.WINDOW_MODAL);
+        alert.initOwner(owner);
         alert.showAndWait();
     }
 }
