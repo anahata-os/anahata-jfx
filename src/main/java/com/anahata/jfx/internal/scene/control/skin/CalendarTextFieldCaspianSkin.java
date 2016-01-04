@@ -352,7 +352,14 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
             popup.setHideOnEscape(true);
 
             BorderPane lBorderPane = new BorderPane();
-            lBorderPane.getStyleClass().add(this.getClass().getSimpleName() + "_popup");
+
+            String css = "-fx-background-color: -fx-shadow-highlight-color, -fx-outer-border, -fx-inner-border, -fx-body-color;"
+                    + "	-fx-background-insets: 0 0 -1 0,0,1,2;"
+                    + "	-fx-background-radius: 5,5,4,3;"
+                    + "	-fx-padding: 0.766667em 0.733333em 0.75em 0.733333em;"
+                    + "	-fx-text-fill: -fx-text-base-color;";
+            lBorderPane.setStyle(css);
+            //lBorderPane.getStyleClass().add(this.getClass().getSimpleName() + "_popup");
             lBorderPane.setCenter(calendarPicker);
             calendarPicker.showTimeProperty().set(isShowingTime());
 
@@ -374,7 +381,7 @@ public class CalendarTextFieldCaspianSkin extends BehaviorSkinBase<CalendarTextF
         // show it just below the textfield
         log.debug("showingPopup");
         popup.show(textField, NodeUtil.screenX(getSkinnable()),
-                   NodeUtil.screenY(getSkinnable()) + textField.getHeight());
+                NodeUtil.screenY(getSkinnable()) + textField.getHeight());
 
         // move the focus over
         // TODO: not working
