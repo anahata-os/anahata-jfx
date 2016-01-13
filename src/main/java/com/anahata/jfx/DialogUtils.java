@@ -6,11 +6,8 @@ package com.anahata.jfx;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Optional;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -47,18 +44,21 @@ public class DialogUtils {
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
         //http://stackoverflow.com/questions/28937392/javafx-alerts-and-their-size
-        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
+        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(
+                node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
         alert.setResizable(true);
         alert.initModality(Modality.WINDOW_MODAL);
         alert.initOwner(owner);
         alert.showAndWait();
     }
 
-    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText, String contentText) {
+    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText,
+            String contentText) {
         return showConfirmation(owner, title, headerText, contentText, new ButtonType[0]);
     }
 
-    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText, String contentText,
+    public static Optional<ButtonType> showConfirmation(Window owner, String title, String headerText,
+            String contentText,
             ButtonType... buttonTypes) {
         Alert alert = new Alert(AlertType.CONFIRMATION);
         alert.setTitle(title);
@@ -68,7 +68,8 @@ public class DialogUtils {
             alert.getButtonTypes().setAll(buttonTypes);
         }
         //http://stackoverflow.com/questions/28937392/javafx-alerts-and-their-size
-        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
+        alert.getDialogPane().getChildren().stream().filter(node -> node instanceof Label).forEach(
+                node -> ((Label)node).setMinHeight(Region.USE_PREF_SIZE));
         alert.initModality(Modality.WINDOW_MODAL);
         alert.initOwner(owner);
         alert.setResizable(true);
@@ -79,7 +80,7 @@ public class DialogUtils {
     public static void showExceptionDialog(Window owner, Throwable ex, String title) {
         showExceptionDialog(owner, ex, title, title);
     }
-    
+
     public static void showExceptionDialog(Window owner, Throwable ex, String title, String headerText) {
         Alert alert = new Alert(AlertType.ERROR);
         alert.setTitle(title);
@@ -115,4 +116,25 @@ public class DialogUtils {
         alert.initOwner(owner);
         alert.showAndWait();
     }
+
+    public static String showTextAreaDialog(Window owner, String title, String headerText, String contentLabel,
+            String content) {
+        TextAreaDialog dialog = new TextAreaDialog(content);
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+        dialog.setContentText(contentLabel);
+        Optional<String> result = dialog.showAndWait();
+        return result.isPresent() ? result.get() : null;
+    }
+
+    public static String showTextInputDialog(Window owner, String title, String headerText, String contentLabel,
+            String content) {
+        TextInputDialog dialog = new TextInputDialog(content);
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+        dialog.setContentText(contentLabel);
+        Optional<String> result = dialog.showAndWait();
+        return result.isPresent() ? result.get() : null;
+    }
+
 }
