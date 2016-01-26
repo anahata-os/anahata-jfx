@@ -104,6 +104,7 @@ public class AutoCompleteTextFieldSkin<T> extends BehaviorSkinBase<AutoCompleteT
 
         control.setAlignment(textField.getAlignment());
         control.textFieldFocusedProperty().bind((textField.focusedProperty()));
+        control.editorTextProperty().bindBidirectional(textField.textProperty());
         textField.promptTextProperty().bind(control.promptTextProperty());
         textField.alignmentProperty().bind(control.alignmentProperty());
         //textField.onActionProperty().bind(control.onActionProperty());

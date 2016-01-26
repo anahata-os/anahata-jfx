@@ -44,11 +44,13 @@ public class AutoCompleteTextField<T> extends Control {
 
     //== attributes ===================================================================================================
     private StringProperty text = new SimpleStringProperty();
-    
+
     /**
      * The last value of text (usefull when working on TYPED mode that it deletes the field on focus lost)
      */
     private StringProperty lastText = new SimpleStringProperty();
+
+    private StringProperty editorText = new SimpleStringProperty();
 
     /**
      * The available items for auto-complete.
@@ -342,6 +344,10 @@ public class AutoCompleteTextField<T> extends Control {
         this.dateFormatter.set(dataToString);
     }
 
+    public StringProperty editorTextProperty() {
+        return editorText;
+    }
+
     /**
      * The TextField's prompt text to display, or null if no prompt text is displayed.
      *
@@ -494,7 +500,7 @@ public class AutoCompleteTextField<T> extends Control {
     public ReadOnlyStringProperty textProperty() {
         return text;
     }
-    
+
     public ReadOnlyStringProperty lastTextProperty() {
         return lastText;
     }
@@ -502,7 +508,7 @@ public class AutoCompleteTextField<T> extends Control {
     public String getText() {
         return text.get();
     }
-    
+
     public String getLastText() {
         return text.get();
     }
@@ -563,7 +569,7 @@ public class AutoCompleteTextField<T> extends Control {
         /**
          * Returns a string representation of the specified object.
          *
-         * @param item the object. 
+         * @param item the object.
          * @return the specified object string representation.
          */
         String toTextFieldString(T item);
