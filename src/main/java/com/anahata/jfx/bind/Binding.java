@@ -36,6 +36,7 @@ import javafx.collections.*;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyEvent;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validator;
@@ -135,7 +136,7 @@ public class Binding {
     private BooleanProperty inContext = new SimpleBooleanProperty();
 
     private String modelId;
-    
+
     private boolean bindFromModelOnChange;
     //</editor-fold>
 
@@ -336,7 +337,7 @@ public class Binding {
             log.debug("node is bind form bindFromModel call on= {}", node);
             BindUtils.getBindForm(node).bindFromModel();
         }
-        
+
         if (observableList) {
             if (nodeModel instanceof ManualNodeModel) {
                 Collection coll = (Collection)modelValue;
@@ -356,12 +357,10 @@ public class Binding {
 
                 if (modelList == null) {
                     list.clear();
+                } else if (activeOnly.get()) {
+                    ListUtils.setAll(list, ActivePredicate.list(modelList));
                 } else {
-                    if (activeOnly.get()) {
-                        ListUtils.setAll(list, ActivePredicate.list(modelList));
-                    } else {
-                        ListUtils.setAll(list, modelList);
-                    }
+                    ListUtils.setAll(list, modelList);
                 }
             }
         } else if (collection) {
@@ -382,12 +381,10 @@ public class Binding {
 
                 if (modelList == null) {
                     list.clear();
+                } else if (activeOnly.get()) {
+                    ListUtils.setAll(list, ActivePredicate.list(modelList));
                 } else {
-                    if (activeOnly.get()) {
-                        ListUtils.setAll(list, ActivePredicate.list(modelList));
-                    } else {
-                        ListUtils.setAll(list, modelList);
-                    }
+                    ListUtils.setAll(list, modelList);
                 }
             }
         } else if (set) {
@@ -416,7 +413,16 @@ public class Binding {
                 blog.trace("MODEL -> UI: {}.{}=curr = {} new = {} curr identityHashCode={} new identityHashCode={}",
                         beanClass.getSimpleName(), propertyName, o, modelValue,
                         System.identityHashCode(o), System.identityHashCode(modelValue));
-                p.setValue(modelValue);
+                
+                //this is just to workaournd a TextArea quirk
+                if (modelValue instanceof String && ((String)modelValue).equals("") 
+                        && o instanceof String && ((String)o).equals("")
+                        && node instanceof TextArea) {
+                    //p.setValue(modelValue);
+                    //ignore 
+                } else {
+                    p.setValue(modelValue);
+                }
             } catch (Exception e) {
                 throw new RuntimeException("Exception binding " + propertyName + " from model", e);
             }
@@ -501,11 +507,10 @@ public class Binding {
         groupsArray = groups.toArray(groupsArray);
 
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
-        
+
         //Pablo: this call to targetBean.validate is bad
         //it is passing a groupsArray that may or may not be used if the validations were cached
         //moreover it should be done at the Binder or BindForm level, rather than on a binding per binding basis
-        
         final Set<ConstraintViolation<Object>> classViolations = targetBean.validate(groupsArray);
         long ts2 = System.currentTimeMillis();
         tlog.trace("initial validation = {} ms", ts2 - ts1);
@@ -541,7 +546,7 @@ public class Binding {
             // Only validate active entries.
 
             if (ActivatableUtils.isActive(cv.getLeafBean())) {
-                String valPropNameCleaned = ValidationUtils.getValidationPropertyName(cv);                                
+                String valPropNameCleaned = ValidationUtils.getValidationPropertyName(cv);
                 log.debug("valPropNameCleaned={}", valPropNameCleaned);
                 if (valPropNameCleaned.startsWith(propertyName)) {
                     String valPropNameRaw = cv.getPropertyPath().toString();
@@ -579,7 +584,7 @@ public class Binding {
             boolean hasError = false;
 
             for (ConstraintViolation<Object> cv : cvs) {
-                
+
                 Set<Class<?>> cvGroups = cv.getConstraintDescriptor().getGroups();
 
                 if (vlog.isDebugEnabled()) {
@@ -593,19 +598,18 @@ public class Binding {
                             cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
                             cv.getPropertyPath(), sb.toString(), cv.getMessage());
                 }
-                
+
                 //Pablo: If this binding represents a collection and one of the elements in the collection 
                 //is not active, and the bindForm backing this collection binding 
                 //has showContainerErrors set to false
                 //the binder gets marked as invalid, yet the validation error is not published.
-                
                 Set<Class<?>> tgroups = new HashSet<>(groups);
 
                 for (Class<?> group : tgroups) {
-                    log.debug("Group {}" , group);
+                    log.debug("Group {}", group);
                     if (cvGroups.contains(group)) {
-                        log.debug("Group {} contains " , group);
-                        if (Default.class.equals(group)) {                            
+                        log.debug("Group {} contains ", group);
+                        if (Default.class.equals(group)) {
                             binder.setInvalid(propertyName);
                             valid.set(false);
                         } else {
@@ -630,7 +634,8 @@ public class Binding {
                     targetBean.validationContraintPublished(cv);
                 }
             } else {
-                log.debug("Not adding message hasError={} publish={} {} {}", hasError, publishError, targetBean.getBean().get(), cvs);
+                log.debug("Not adding message hasError={} publish={} {} {}", hasError, publishError,
+                        targetBean.getBean().get(), cvs);
             }
 
             tlog.trace("publishing of error = {} ms", System.currentTimeMillis() - ts3);
@@ -685,7 +690,9 @@ public class Binding {
             try {
                 value = converter.getAsNodeModelValue(node, value);
             } catch (Throwable e) {
-                throw new RuntimeException("Exception converting model value " + value + " to node value for property " + propertyName + " on Bean " + targetBean.getBean().getValue() + " node=" + node, e);
+                throw new RuntimeException(
+                        "Exception converting model value " + value + " to node value for property " + propertyName + " on Bean " + targetBean.getBean().getValue() + " node=" + node,
+                        e);
             }
         }
 
@@ -805,13 +812,12 @@ public class Binding {
             //---------------------------------------------------//
             //-------- Danger. Added by pablo to let the model adjust the value passed in the setter as well, not tested //
             //---------------------------------------------------//
-            if (bindFromModelOnChange) {                
+            if (bindFromModelOnChange) {
                 bindFromModel();
-            } 
-            
+            }
+
             //---------------------------------------------------//
 //            System.out.println("-------------------------");
-
             long ts3 = System.currentTimeMillis();
             tlog.trace("changed: setting time={} ms", ts3 - ts2);
             blog.debug("Setting validation on rootBinder.controller={}",
@@ -843,15 +849,20 @@ public class Binding {
             }
 
             if (newValue) {
-                log.debug("Gaining focus to field {}", node);
+                log.debug("field {} ha gained focus", node);
 
                 if (node instanceof Node) {
-                    log.debug("Requesting focus to field {}", node);
+                    System.out.println("node is focused = " + ((Node)node).isFocused());
+                    log.debug("Uopdating last focused field to {}", node);
                     getBinder().getRootBinder().setFocusedField((Node)node);
                 } else {
                     log.debug("Not requesting focus to field {}", node);
                 }
             } else {
+                if (true) {
+                    return;
+                }
+                log.debug("field {} has lost focus", node);
                 boolean hasViolation = false;
                 final Object modelValue = targetBean.getBean().getValue();
 
