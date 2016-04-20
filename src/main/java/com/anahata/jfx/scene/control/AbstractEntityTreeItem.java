@@ -445,18 +445,19 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
         return true;
     }
-    
+
     /**
      * Returns the entity wrapped by the parent item.
+     *
      * @return the entity wrapped by the parent item.
      */
     public Object getParentEntity() {
         return getParentEntityTreeItem().getEntity();
     }
-    
+
     /**
      * Returns the parent AbstractEntityTreeItem.
-     * 
+     *
      * @return the parent AbstractEntityTreeItem
      */
     public AbstractEntityTreeItem getParentEntityTreeItem() {
@@ -504,31 +505,31 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      * @return
      */
     protected abstract AbstractEntityTreeItem wrapChildEntity(Object entity);
-    
+
     public void setExpandedAll(boolean expanded) {
         setExpanded(expanded);
-        for (TreeItem ti: getChildren()) {
+        for (TreeItem ti : getChildren()) {
             if (ti instanceof AbstractEntityTreeItem) {
                 ((AbstractEntityTreeItem)ti).setExpandedAll(expanded);
             }
         }
     }
-    
+
     /**
      * Gets all the child tree items recursively.
-     * 
-     * @return 
+     *
+     * @return
      */
     public List<AbstractEntityTreeItem> getAllChildAbstractEntityTreeItems() {
         List<AbstractEntityTreeItem> all = new ArrayList();
         for (TreeItem ti : getChildren()) {
             if (ti instanceof AbstractEntityTreeItem) {
-                AbstractEntityTreeItem aeti = (AbstractEntityTreeItem) ti;
+                AbstractEntityTreeItem aeti = (AbstractEntityTreeItem)ti;
                 all.add(aeti);
                 all.addAll(aeti.getAllChildAbstractEntityTreeItems());
             }
         }
         return all;
     }
-    
+
 }
