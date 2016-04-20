@@ -24,10 +24,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.SnapshotParameters;
-import javafx.scene.control.Control;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
@@ -752,18 +749,29 @@ public class JfxUtils {
         }
         return false;
     }
+    
+    public static double yDistanceInAncestor(Node node, Parent ancestor) {
+        double y = node.getBoundsInParent().getMinY();
+        log.debug("y=" + y);
+        while (node.getParent() != ancestor) {
+            node = node.getParent();
+            y += node.getBoundsInParent().getMinY();
+            log.debug("y=" + y + " node.getBoundsInParent().getMinY()=" + node.getBoundsInParent().getMinY() + " node= " + node);
+        }
+        return y;
+    }
 
     //== private methods ==============================================================================================
     private static void focusNicelyImpl(Node node) {
         node.requestFocus();
 
-        if (node instanceof TextField) {
-            TextField textField = (TextField)node;
+        if (node instanceof TextInputControl) {
+            TextInputControl textField = (TextInputControl)node;
             String text = textField.getText();
             textField.positionCaret(text == null ? 0 : text.length());
         }
     }
-
+    
     //== private classes ==============================================================================================
     /**
      * Simple helper class.
