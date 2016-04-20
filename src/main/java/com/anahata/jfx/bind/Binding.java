@@ -852,7 +852,6 @@ public class Binding {
                 log.debug("field {} ha gained focus", node);
 
                 if (node instanceof Node) {
-                    System.out.println("node is focused = " + ((Node)node).isFocused());
                     log.debug("Uopdating last focused field to {}", node);
                     getBinder().getRootBinder().setFocusedField((Node)node);
                 } else {
