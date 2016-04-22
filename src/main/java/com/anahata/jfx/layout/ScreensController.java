@@ -336,6 +336,7 @@ public class ScreensController extends StackPane {
             log.debug("Loading {}", fxmlFile);
             FXMLLoader loader = JfxUtils.load(fxmlFile);
             node = loader.getRoot();
+            node.managedProperty().bind(node.visibleProperty());
             ControlledScreen cs = loader.getController();
             cs.setScreensController(screensController);
             controller = cs;
