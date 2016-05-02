@@ -7,6 +7,7 @@ import java.util.Map;
 import javafx.beans.property.Property;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.text.Text;
 import jfxtras.labs.scene.control.BigDecimalField;
 import jfxtras.labs.scene.control.BigDecimalLabel;
 import jfxtras.labs.scene.control.gauge.linear.SimpleMetroArcGauge;
@@ -41,7 +42,6 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(AutoCompleteTextField.class, AutoCompleteTextFieldNodeModel.class);
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
-//        DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(CalendarTimeTextField.class, CalendarTimeTextFieldNodeModel.class);
         DEFAULT_MODELS.put(DatePicker.class, DatePickerNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
@@ -49,6 +49,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
         DEFAULT_MODELS.put(Button.class, ButtonNodeModel.class);
         DEFAULT_MODELS.put(LocalDateTimeTextField.class, LocalDateTimeNodeModel.class);
+        DEFAULT_MODELS.put(Text.class, TextNodeModel.class);
     }
 
     /**
