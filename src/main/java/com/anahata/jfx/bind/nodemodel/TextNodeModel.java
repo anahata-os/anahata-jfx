@@ -1,15 +1,16 @@
+/*
+ *  Copyright © - 2013 Anahata Technologies.
+ */
 package com.anahata.jfx.bind.nodemodel;
 
 import javafx.beans.property.StringProperty;
-import javafx.scene.control.Button;
 import javafx.scene.text.Text;
 import javax.inject.Singleton;
 
-
 /**
- * A CheckBox node model.
+ * A Text node model.
  *
- * @author Robert Nagajek <robert@anahata-it.com.au>
+ * @author sai.dandem
  */
 @Singleton
 public class TextNodeModel implements NodeModel<Text, StringProperty> {

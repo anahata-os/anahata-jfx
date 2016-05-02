@@ -42,6 +42,8 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(AutoCompleteTextField.class, AutoCompleteTextFieldNodeModel.class);
         DEFAULT_MODELS.put(PasswordField.class, PasswordFieldNodeModel.class);
         DEFAULT_MODELS.put(Label.class, LabelNodeModel.class);
+        DEFAULT_MODELS.put(Text.class, TextNodeModel.class);
+//        DEFAULT_MODELS.put(CalendarTextField.class, CalendarTextFieldNodeModel.class);
         DEFAULT_MODELS.put(CalendarTimeTextField.class, CalendarTimeTextFieldNodeModel.class);
         DEFAULT_MODELS.put(DatePicker.class, DatePickerNodeModel.class);
         DEFAULT_MODELS.put(TableView.class, TableViewNodeModel.class);
@@ -49,7 +51,6 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
         DEFAULT_MODELS.put(Button.class, ButtonNodeModel.class);
         DEFAULT_MODELS.put(LocalDateTimeTextField.class, LocalDateTimeNodeModel.class);
-        DEFAULT_MODELS.put(Text.class, TextNodeModel.class);
     }
 
     /**
