@@ -752,11 +752,11 @@ public class JfxUtils {
     
     public static double yDistanceInAncestor(Node node, Parent ancestor) {
         double y = node.getBoundsInParent().getMinY();
-        log.debug("y=" + y);
+        //log.debug("y=" + y);
         while (node.getParent() != ancestor) {
             node = node.getParent();
             y += node.getBoundsInParent().getMinY();
-            log.debug("y=" + y + " node.getBoundsInParent().getMinY()=" + node.getBoundsInParent().getMinY() + " node= " + node);
+            //log.debug("y=" + y + " node.getBoundsInParent().getMinY()=" + node.getBoundsInParent().getMinY() + " node= " + node);
         }
         return y;
     }
