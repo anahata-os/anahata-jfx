@@ -51,12 +51,12 @@ public class TargetBean {
     
     public void validationConstraintIgnored(ConstraintViolation<Object> sv) {
         unpublishedValidations.remove(sv);
-        log.debug("validationIgnored {}, unpublished{}", sv, unpublishedValidations);
+        log.debug("validationIgnored {}, unpublished {}", sv, unpublishedValidations);
     }
     
     public void validationContraintPublished(ConstraintViolation<Object> sv) {
         unpublishedValidations.remove(sv);
-        log.debug("validationPublished {}, unpublished{}", sv, unpublishedValidations);
+        log.debug("validationPublished {}, unpublished {}", sv, unpublishedValidations);
     }
     
     public Set<ConstraintViolation<Object>> validate(Class<?>... groups) {
@@ -66,6 +66,7 @@ public class TargetBean {
             if (bean.getValue() == null) {
                 validations = Collections.emptySet();                
             } else {
+                log.trace("Validating {} ", bean.getValue());
                 validations = validator.validate(bean.getValue(), groups);
             }
             
