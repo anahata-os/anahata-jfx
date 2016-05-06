@@ -26,7 +26,10 @@ import com.anahata.yam.model.search.ExpandSearch;
 import com.anahata.yam.model.search.FullTextCriteria;
 import com.anahata.yam.service.search.PojoSearch;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -203,7 +206,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             oldValue = oldValue != null ? oldValue : "";
             String refText = newValue != null ? newValue.trim().toLowerCase() : "";
 
-            if (getControl().getDataProvider() != null && newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
+            if (getControl().getDataProvider() != null && newValue != null && oldValue.length() > 0 && newValue.startsWith(
+                    oldValue) && getControl().isFilterItems()) {
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
                 DataFormatter<T> dataToString = getControl().getDataFormatter();
@@ -302,6 +306,10 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     case ESCAPE:
                         skin.getTextField().replaceText(skin.getTextField().getSelection(), "");
                         skin.getTextField().requestFocus();
+                        skin.hidePopup();
+                        break;
+                        
+                    case TAB:
                         skin.hidePopup();
                         break;
                 }
@@ -493,9 +501,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 FullTextCriteria ftc = new FullTextCriteria(text, false, false);
                 List<PojoSearchWrapper<T>> itemsCopy = items.stream().map((e) -> new PojoSearchWrapper<T>(e,
                         dataToString.toFilterString(e))).collect(Collectors.toList());
-                
+
                 PojoSearch.processList(itemsCopy, ftc, null, true, null);
-                
+
                 if (getControl().getLimit() > 0 && itemsCopy.size() > getControl().getLimit()) {
                     itemsCopy = itemsCopy.subList(0, getControl().getLimit());
                 }
