@@ -181,6 +181,11 @@ public class Growl {
         
     }
     
+    public void clearAndAddMessage(JfxMessage message) {
+        clearAllMessages();
+        addMessage(message);
+    }
+    
     public void addMessage(JfxMessage message) {
         if (!messages.contains(message)) {
             messages.add(message);
