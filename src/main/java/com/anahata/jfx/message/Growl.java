@@ -25,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import static com.anahata.jfx.message.JfxMessage.Severity.*;
 import javafx.scene.layout.*;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Display growling messages in a dialog. This will auto-show if there are messages. Clients must create a producer
@@ -67,6 +69,10 @@ public class Growl {
     private FadeTransition fadeOut;
     
     private PauseTransition pause;
+    
+    @Getter
+    @Setter
+    private double margin = 0;
 
     public Growl(@NonNull Pane parent) {
         
@@ -171,7 +177,11 @@ public class Growl {
         }
         
         final JfxMessage message = messageContext.getMessage();
+        addMessage(message);
         
+    }
+    
+    public void addMessage(JfxMessage message) {
         if (!messages.contains(message)) {
             messages.add(message);
             
@@ -212,7 +222,7 @@ public class Growl {
         if (status == Status.HIDDEN) {
             parent.getChildren().add(group);
             group.toFront();
-            group.relocate(parent.getWidth() - WIDTH, 0);
+            group.relocate(parent.getWidth() - WIDTH - margin, margin);
             status = Status.SHOWING;
             fadeIn.playFromStart();
         } else if (status == Status.SHOWN) {
