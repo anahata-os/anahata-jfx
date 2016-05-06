@@ -37,6 +37,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(ToggleGroup.class, ToggleGroupNodeModel.class);
         DEFAULT_MODELS.put(ImageView.class, ImageViewNodeModel.class);
         DEFAULT_MODELS.put(ComboBox.class, ComboBoxNodeModel.class);
+        DEFAULT_MODELS.put(ChoiceBox.class, ChoiceBoxNodeModel.class);
         DEFAULT_MODELS.put(ToggleButton.class, ToggleButtonNodeModel.class);
         DEFAULT_MODELS.put(Hyperlink.class, HyperlinkNodeModel.class);
         DEFAULT_MODELS.put(AutoCompleteTextField.class, AutoCompleteTextFieldNodeModel.class);
