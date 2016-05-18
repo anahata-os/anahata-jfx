@@ -1,9 +1,6 @@
 package com.anahata.jfx.binding;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.binding.BooleanExpression;
 import org.apache.commons.lang3.Validate;
@@ -16,7 +13,7 @@ import org.apache.commons.lang3.Validate;
 public class BooleanArrayBinding extends BooleanBinding {
     private BindingMode bindingMode;
     
-    private List<? extends BooleanExpression> booleans;
+    private List<? extends BooleanExpression> dependencies = new ArrayList<>();
     
     /**
      * Construct with booleans to bind to.
@@ -28,12 +25,9 @@ public class BooleanArrayBinding extends BooleanBinding {
     public <T extends BooleanExpression> BooleanArrayBinding(BindingMode bindingMode, T... booleans) {
         Validate.notNull(bindingMode);
         this.bindingMode = bindingMode;
-        
         if (booleans != null) {
-            this.booleans = new ArrayList<>(Arrays.asList(booleans));
+            setDependencies(Arrays.asList(booleans));
         }
-        
-        super.bind(booleans);        
     }
 
     /**
@@ -48,13 +42,30 @@ public class BooleanArrayBinding extends BooleanBinding {
         this.bindingMode = bindingMode;
         
         if (booleans != null) {
-            this.booleans = new ArrayList<>(booleans);
-            super.bind(booleans.toArray(new BooleanExpression[booleans.size()]));
-        } else {
-            super.bind(new BooleanExpression[0]);
-        }        
+            setDependencies(booleans);
+        }
     }
-
+    
+    public void unbind() {        
+        setDependencies(Collections.EMPTY_LIST);
+    }
+    
+    public void addDependency(BooleanExpression newDependency) {        
+        ((List)dependencies).add(newDependency);//casting due to generics rubbish
+        super.bind(newDependency);
+    }
+    
+    /**
+     * Sets the new dependencies, deregistering any previous dependencies.
+     * 
+     * @param newDependencies 
+     */
+    public final void setDependencies(Collection<? extends BooleanExpression> newDependencies) {        
+        super.unbind(dependencies.toArray(new BooleanExpression[0]));
+        this.dependencies = new ArrayList(newDependencies);
+        super.bind(newDependencies.toArray(new BooleanExpression[0]));
+    }
+    
     @Override
     protected boolean computeValue() {
         if (bindingMode == BindingMode.AND) {
@@ -65,7 +76,7 @@ public class BooleanArrayBinding extends BooleanBinding {
     }
     
     private boolean computeAnd() {        
-        for (BooleanExpression bool : booleans) {            
+        for (BooleanExpression bool : dependencies) {            
             if (!bool.get()) {
                 return false;
             }
@@ -75,7 +86,7 @@ public class BooleanArrayBinding extends BooleanBinding {
     }
     
     private boolean computeOr() {
-        for (BooleanExpression bool : booleans) {
+        for (BooleanExpression bool : dependencies) {
             if (bool.get()) {
                 return true;
             }
@@ -94,7 +105,7 @@ public class BooleanArrayBinding extends BooleanBinding {
     
     public String toString() {
         String s = "BooleanArrayBinding(mode=" + this.bindingMode +", booleans=";
-        for (BooleanExpression aBoolean : booleans) {
+        for (BooleanExpression aBoolean : dependencies) {
             s+= aBoolean + ",";
         }
         return s;
