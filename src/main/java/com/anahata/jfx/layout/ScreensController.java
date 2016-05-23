@@ -50,11 +50,15 @@ public class ScreensController extends StackPane {
 
     public void reload() {
         String currentId = current.screenName;
+        unloadAll();
+        navigate(currentId);
+    }
+
+    public void unloadAll() {
         getChildren().clear();
         for (ScreenInfo si : screens.values()) {
             si.unload();
         }
-        navigate(currentId);
     }
 
     /**
@@ -119,7 +123,7 @@ public class ScreensController extends StackPane {
         ScreenInfo info = screens.get(screenName);
         return info == null ? null : (T)info.getController();
     }
-    
+
     /**
      * Get the controller of a given screen.
      *
@@ -131,7 +135,7 @@ public class ScreensController extends StackPane {
     public ScreenInfo getScreenInfo(final String screenName) {
         return screens.get(screenName);
     }
-    
+
     public boolean isScreenRegistered(String screenName) {
         return screens.get(screenName) != null;
     }
@@ -174,7 +178,7 @@ public class ScreensController extends StackPane {
     public Stage getCurrentStage() {
         return JfxUtils.getStage(getCurrent().getNode());
     }
-    
+
     /**
      * Navigate to a screen.
      *
@@ -200,12 +204,12 @@ public class ScreensController extends StackPane {
                 }
                 current.getNode().setVisible(false);
             }
-            
+
             if (!getChildren().contains(requested.getNode())) {
                 getChildren().add(requested.getNode());
             }
-            
-            requested.getNode().setVisible(true);            
+
+            requested.getNode().setVisible(true);
             current = requested;
             if (invokeOnArrival) {
                 requested.getController().onArrival();
