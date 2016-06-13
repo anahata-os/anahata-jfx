@@ -56,6 +56,7 @@ public class TextAreaDialog extends Dialog<String> {
 
         // -- textfield
         this.textArea = new TextArea(defaultValue);
+        this.textArea.setWrapText(true);
         this.textArea.setMaxWidth(Double.MAX_VALUE);
         GridPane.setHgrow(textArea, Priority.ALWAYS);
         GridPane.setFillWidth(textArea, true);
