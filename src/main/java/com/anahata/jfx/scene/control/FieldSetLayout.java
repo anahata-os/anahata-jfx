@@ -3,19 +3,21 @@ package com.anahata.jfx.scene.control;
 import com.sun.javafx.css.converters.EnumConverter;
 import com.sun.javafx.css.converters.SizeConverter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.css.*;
 import javafx.geometry.HPos;
+import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import lombok.Getter;
@@ -38,7 +40,13 @@ public class FieldSetLayout extends StackPane {
 
     //== attributes ===================================================================================================
     @Getter
+    private HBox titleBox = new HBox(10);
+    
+    @Getter
     private Label titleLabel = new Label();
+    
+    @Getter        
+    private Node titleGraphic;
 
     private StackPane leftCorner;
 
@@ -53,6 +61,12 @@ public class FieldSetLayout extends StackPane {
 
     public FieldSetLayout(String title) {
         setTitle(title);
+        init();
+    }
+    
+    public FieldSetLayout(String title, Node titleGraphic) {
+        setTitle(title);
+        this.titleGraphic = titleGraphic;
         init();
     }
 
@@ -183,9 +197,14 @@ public class FieldSetLayout extends StackPane {
         border = new StackPane();
         border.getStyleClass().add("content-area");
 
-        titleLabel.getStyleClass().add("title-area");
+        titleBox.getStyleClass().add("title-area");
 
-        getChildren().addAll(leftCorner, rightCorner, border, titleLabel);
+        getChildren().addAll(leftCorner, rightCorner, border, titleBox);      
+        titleBox.getChildren().add(titleLabel);
+        titleBox.setAlignment(Pos.CENTER);
+        if (titleGraphic != null) {
+            titleBox.getChildren().add(titleGraphic);
+        }
 
         // == NOTE: this is just a hack so we dont have to put padding on every container inside field set
         getChildren().addListener(new ListChangeListener<Node>() {
@@ -236,7 +255,8 @@ public class FieldSetLayout extends StackPane {
     protected void layoutChildren() {
         List<Node> managed = getManagedChildren();
         // remove children that will be layout manually
-        managed.removeAll(FXCollections.observableArrayList(titleLabel, rightCorner, leftCorner, border));
+        managed.removeAll(Arrays.asList(titleBox, rightCorner, leftCorner, border));
+        
         double top = getInsets().getTop();
         double right = getInsets().getRight();
         double bottom = getInsets().getBottom();
@@ -244,9 +264,9 @@ public class FieldSetLayout extends StackPane {
         double width = getWidth() - left - right;
         double height = getHeight() - top - bottom;
 
-        double titlePW = titleLabel.prefWidth(-1);
-        double titlePH = titleLabel.prefHeight(-1);
-
+        double titlePW = titleBox.prefWidth(-1);
+        double titlePH = titleBox.prefHeight(-1);
+        
         double titleHalfHeight = titlePH / 2.0d;
         double leftHeight = titleHalfHeight;
         double rightHeight = titleHalfHeight;
@@ -264,14 +284,14 @@ public class FieldSetLayout extends StackPane {
                 HPos.CENTER, VPos.CENTER);
 
         // layout title
-        titleLabel.resize(titlePW, titlePH);
-        positionInArea(titleLabel,
+        titleBox.resize(titlePW, titlePH);
+        positionInArea(titleBox,
                 left + leftWidth,
                 top,
                 titlePW,
                 titlePH,
                 0.0d,
-                HPos.CENTER, VPos.CENTER);
+                HPos.CENTER, VPos.CENTER);        
         // layout right corener
         rightCorner.resize(rightWidth, rightHeight);
         positionInArea(rightCorner,
