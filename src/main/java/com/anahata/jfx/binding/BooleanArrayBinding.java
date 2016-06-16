@@ -53,6 +53,8 @@ public class BooleanArrayBinding extends BooleanBinding {
     public void addDependency(BooleanExpression newDependency) {        
         ((List)dependencies).add(newDependency);//casting due to generics rubbish
         super.bind(newDependency);
+        //Pablo adding this as it otehrwise doesn't update the value
+        super.invalidate();
     }
     
     /**
