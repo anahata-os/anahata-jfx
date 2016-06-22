@@ -47,18 +47,17 @@ public class ComboBoxUtils {
 //        Validate.notNull(cellFactory);
 //        comboBox.setCellFactory(cellFactory);
 //    }
-    
     public static <T extends Displayable> void populateDisplayableCollectionComboBox(@NonNull ComboBox<T> comboBox,
             @NonNull Collection<T> values, boolean addNull) {
         DisplayableListCellFactory.setComboBoxCellFactory(comboBox);
-        
+
         if (addNull) {
             comboBox.getItems().add(null);
         }
-        
+
         comboBox.getItems().addAll(values);
     }
-    
+
     /**
      * Populate a ComboBox with values from an enum that implements Displayable, which provides a display value. Set a
      * cell renderer on the ComboBox to display the enums correctly (without an icon).
@@ -81,7 +80,20 @@ public class ComboBoxUtils {
 
         comboBox.getItems().addAll(enumClass.getEnumConstants());
     }
-    
+
+    /*
+     * Shows the combobox popup on focus of combobox.
+     */
+    public static void showListOnFocus(ComboBox... nodes) {
+        for (ComboBox node : nodes) {
+            node.focusedProperty().addListener((obs, old, focused) -> {
+                if (focused) {
+                    node.show();
+                }
+            });
+        }
+    }
+
 //      /**
 //     * Populate a ComboBox with values from an enum that implements Displayable, which provides a display value. Set a
 //     * cell renderer on the ComboBox to display the enums correctly (without an icon).
