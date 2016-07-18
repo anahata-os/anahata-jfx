@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.property.BooleanProperty;
@@ -45,8 +46,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         return entity.getValue();
     }
 
-    public void setEntity(T entity) {
-        log.trace("{} updating entity to: {}", getDisplayName(), entity);
+    public final void setEntity(T entity) {
+        //log.trace("{} updating entity to: {}", getDisplayName(), entity);
         this.entity.setValue(entity);
     }
 
@@ -120,7 +121,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      *
      * @param entity The entity to set.
      */
-    protected AbstractEntityTreeItem(T entity) {
+    protected AbstractEntityTreeItem() {
         config = Cdi.get(JavaFXConfig.class);
         deleteIcon = new Image(config.getDeleteIcon());
 
@@ -130,8 +131,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 updateDisplay(false);
             }
         });
-
-        this.entity.setValue(entity);
+        
         showDeletedChildrenProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
@@ -141,6 +141,17 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         });
     }
 
+    /**
+     * Sole constructor.
+     *
+     * @param entity The entity to set.
+     */
+    protected AbstractEntityTreeItem(T entity) {
+        this();
+        setEntity(entity);
+    }
+
+    
     //== public methods ===============================================================================================
     /**
      * Recursively refresh the state of the tree. This must be called if the contents of a filter changes.
@@ -530,6 +541,10 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
             }
         }
         return all;
+    }
+    
+    public List<T> getAllChildEntities() {
+        return (List) getAllChildAbstractEntityTreeItems().stream().map(ti -> ti.getEntity()).collect(Collectors.toList());
     }
 
 }
