@@ -1,6 +1,7 @@
 package com.anahata.jfx.scene.control;
 
 import com.anahata.jfx.ImageUtils;
+import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.config.JavaFXConfig;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.model.Activatable;
@@ -23,6 +24,7 @@ import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.TreeItem;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.Predicate;
@@ -131,7 +133,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 updateDisplay(false);
             }
         });
-        
+
         showDeletedChildrenProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
@@ -151,7 +153,6 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         setEntity(entity);
     }
 
-    
     //== public methods ===============================================================================================
     /**
      * Recursively refresh the state of the tree. This must be called if the contents of a filter changes.
@@ -251,13 +252,22 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      * @return the graphic node for the treeitem.
      */
     public final Node makeGraphic() {
+        Node base = getBaseGraphic();
+
         if (isActive()) {
-            return getBaseGraphic();
+            return base;
         }
 
-        Group overlay = ImageUtils.getOverLayedImage(getBaseGraphic(), deleteIcon, 16, 0, true,
-                Pos.BOTTOM_RIGHT);
-        return overlay;
+        if (deleteIcon != null) {
+            if (base != null) {
+                return ImageUtils.getOverLayedImage(getBaseGraphic(), deleteIcon, 16, 0, true,
+                        Pos.BOTTOM_RIGHT);
+            } else {
+                return JfxUtils.makeIcon(deleteIcon, 16);
+            }
+        }
+        
+        return null;
     }
 
     @Override
@@ -267,8 +277,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 + " active=" + isActive()
                 + " identityHashCode=" + System.identityHashCode(this);
     }
-
     //== private methods ==============================================================================================
+
     /**
      * Finds the item for a given entity in a list of items.
      *
@@ -542,9 +552,9 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         }
         return all;
     }
-    
+
     public List<T> getAllChildEntities() {
-        return (List) getAllChildAbstractEntityTreeItems().stream().map(ti -> ti.getEntity()).collect(Collectors.toList());
+        return (List)getAllChildAbstractEntityTreeItems().stream().map(ti -> ti.getEntity()).collect(Collectors.toList());
     }
 
 }
