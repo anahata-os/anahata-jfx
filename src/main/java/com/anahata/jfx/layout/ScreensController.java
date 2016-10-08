@@ -3,8 +3,7 @@ package com.anahata.jfx.layout;
 import com.anahata.jfx.JfxUtils;
 import com.anahata.jfx.navigation.NavigationConfirmation;
 import com.anahata.util.cdi.Cdi;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -46,6 +45,14 @@ public class ScreensController extends StackPane {
             ScreenInfo clone = entry.getValue().clone(this);
             screens.put(entry.getKey(), clone);
         }
+    }
+    
+    /**
+     * Returns a read only list of all {@link ScreenInfo} objects.
+     * @return 
+     */
+    public List<ScreenInfo> getAllScreenInfos() {
+        return (List) Collections.unmodifiableList(new ArrayList(screens.values()));
     }
 
     public void reload() {
