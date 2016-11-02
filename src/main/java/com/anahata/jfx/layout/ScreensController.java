@@ -77,7 +77,7 @@ public class ScreensController extends StackPane {
             screens.get(si).load();
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("preload took {} ms to load {} screens", ts, screenNames.length);
+        log.info("preload took {} ms to load {} screens", ts, screenNames.length);
     }
 
     /**
@@ -89,9 +89,9 @@ public class ScreensController extends StackPane {
             si.load();
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("preloadAll took {} ms to load {} screens", ts, screens.values());
+        log.info("preloadAll took {} ms to load {} screens", ts, screens.values());
     }
-
+    
     /**
      * Load a screen to manage navigation for.
      *
