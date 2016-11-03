@@ -55,7 +55,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4j.version>1.7.5</slf4j.version>
-        <anahata-util.version>1.5.11-SNAPSHOT</anahata-util.version>
+        <anahata-util.version>1.7.0-SNAPSHOT</anahata-util.version>
         <anahata-test.version>1.5.3-SNAPSHOT</anahata-test.version>
         <anahata-docs-dir>anahatadocs</anahata-docs-dir>
         <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
