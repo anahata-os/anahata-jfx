@@ -62,6 +62,9 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
 
     private boolean flag = false;
 
+    @Setter
+    private boolean nonUBD = false;
+
     /**
      * Create a PositionLayer with a specific Node that serves as the icon for
      * the location. The node can be styled using css. When the position
@@ -177,12 +180,12 @@ public class RectangleLayer extends Region implements MapLayer, InvalidationList
     }
 
     public String getOverlayColor() {
-        return Optional.ofNullable(overlayColor.get()).orElse("#F95F5D");
+        return Optional.ofNullable(overlayColor.get()).orElse(nonUBD ? "#888888" : "#F95F5D");
     }
 
     public void setOverlayColor(String overlayColor) {
         flag = true;
-        selected.set(overlayColor != null);
+        selected.set(overlayColor != null && !overlayColor.equals("#888888"));
         this.overlayColor.set(overlayColor);
         flag = false;
     }
