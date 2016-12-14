@@ -29,7 +29,7 @@ public class MapView extends BorderPane {
 
     @Getter
     private SimpleProviderPicker providerPicker;
-    
+
     @Getter
     private DefaultBaseMapProvider defaultBaseMapProvider;
 
@@ -54,14 +54,14 @@ public class MapView extends BorderPane {
             log.error("Exception in initializing MapView ", ex);
         }
     }
-    
+
     /**
      * Initializes the map on the map view.
      *
      * @throws Exception
      */
     protected void initialize() throws Exception {
-        
+
         defaultBaseMapProvider = new DefaultBaseMapProvider();
 
         providerPicker = new SimpleProviderPicker(defaultBaseMapProvider);
@@ -69,7 +69,7 @@ public class MapView extends BorderPane {
         BorderPane cbp = new BorderPane();
         cbp.setCenter(map);
         map.install(cbp);
-        
+
         Rectangle clip = new Rectangle(700, 600);
         cbp.setClip(clip);
         //cbp.setC
@@ -81,11 +81,11 @@ public class MapView extends BorderPane {
 
         map.setZoom(8);
         setPerthAsCenter();
-        
+
         licenceLayer = new LicenceLayer(defaultBaseMapProvider);
         map.getLayers().add(licenceLayer);
     }
-    
+
     /**
      * Sets Perth to the center of the map.
      */
@@ -97,16 +97,31 @@ public class MapView extends BorderPane {
      * Adds an overlay rectangle with the provided number on it at the provided coordinates.
      *
      * @param text String to display on the overlay.
-     * @param nw     NorthWest coordinates.
-     * @param se     SouthEast coordinates.
+     * @param nw   NorthWest coordinates.
+     * @param se   SouthEast coordinates.
      */
     public void addRectangleOverlay(String text, double[] nw, double[] se) {
+        addRectangleOverlay(text, nw, se, false);
+    }
+
+    /**
+     * Adds an overlay rectangle with the provided number on it at the provided coordinates.
+     *
+     * @param text String to display on the overlay.
+     * @param nw   NorthWest coordinates.
+     * @param se   SouthEast coordinates.
+     */
+    public void addRectangleOverlay(String text, double[] nw, double[] se, boolean nonUBD) {
         RectangleLayer positionLayer = new RectangleLayer(text);
         positionLayer.setId("overlay-" + text);
+        positionLayer.setNonUBD(nonUBD);
         positionLayer.setOnOverlaySelect(onOverlaySelect);
         positionLayer.setOnOverlayDeselect(onOverlayDeselect);
         map.getLayers().add(positionLayer);
         positionLayer.updatePosition(nw[0], nw[1], se[0], se[1]);
+        if (nonUBD) {
+            positionLayer.setOverlayColor("#888888");
+        }
     }
 
     /**
@@ -137,7 +152,7 @@ public class MapView extends BorderPane {
             }
         }
     }
-    
+
     /**
      * Adds an overlay rectangle with the provided number on it at the provided coordinates.
      *
@@ -149,6 +164,7 @@ public class MapView extends BorderPane {
         for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
             MapLayer next = iterator.next();
             if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
+                System.out.println("Painting overlay :: " + number);
                 ((RectangleLayer)next).setOverlayColor(color);
                 break;
             }
@@ -159,7 +175,7 @@ public class MapView extends BorderPane {
      * Removes all the overlays on the map.
      */
     public void deselectAllOverlays() {
-         for (MapLayer layer : map.getLayers()) {
+        for (MapLayer layer : map.getLayers()) {
             if (layer instanceof RectangleLayer) {
                 ((RectangleLayer)layer).setOverlayColor(null);
             }
@@ -176,7 +192,7 @@ public class MapView extends BorderPane {
         for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
             MapLayer layer = iterator.next();
             if (layer instanceof RectangleLayer && id.equals(((RectangleLayer)layer).getId())) {
-               ((RectangleLayer)layer).setOverlayColor(null);
+                ((RectangleLayer)layer).setOverlayColor(null);
                 break;
             }
         }
