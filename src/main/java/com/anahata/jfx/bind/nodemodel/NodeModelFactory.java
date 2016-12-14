@@ -52,6 +52,7 @@ public class NodeModelFactory {
         DEFAULT_MODELS.put(RadioButton.class, RadioButtonNodeModel.class);
         DEFAULT_MODELS.put(Button.class, ButtonNodeModel.class);
         DEFAULT_MODELS.put(LocalDateTimeTextField.class, LocalDateTimeNodeModel.class);
+        DEFAULT_MODELS.put(Spinner.class, SpinnerNodeModel.class);
     }
 
     /**
