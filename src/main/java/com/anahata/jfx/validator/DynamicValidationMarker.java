@@ -1,11 +1,14 @@
 package com.anahata.jfx.validator;
 
+import com.anahata.jfx.ScrollPaneUtils;
 import com.anahata.jfx.message.JfxMessage;
 import com.anahata.jfx.message.JfxMessage.Severity;
 import com.anahata.jfx.message.JfxMessageContext;
 import java.util.Map;
 import java.util.WeakHashMap;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.ScrollPane;
 import javax.enterprise.context.Dependent;
 
 /**
@@ -50,6 +53,25 @@ public class DynamicValidationMarker {
         
         bubble.show(messageEvent.getView(), node, message.getMessage());
         setStyleClass(node, message.getSeverity());
+        ensureNodeVisible(node);
+    }
+    
+    private void ensureNodeVisible(Node node) {
+        Parent currentParent = node.getParent();
+        while (currentParent != null) {            
+            if (currentParent instanceof ScrollPane) {
+                ScrollPane sp = ((ScrollPane)currentParent);
+                boolean visible = ScrollPaneUtils.isVisible(sp, node);
+                if (!visible) {
+                    ScrollPaneUtils.scrollTo(sp, node, -20d);
+                }
+                System.out.println("Node " + node + " visible in scrollPane " + visible);
+            } else {
+               // System.out.println("Node " + node + " is not inside a scroll pane");
+            }
+            currentParent = currentParent.getParent();
+            //currentNode = currentParent;
+        }
     }
     
     public void clearMessages(Node node) {
