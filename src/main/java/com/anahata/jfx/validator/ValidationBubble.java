@@ -154,7 +154,7 @@ public class ValidationBubble {
             y += bounds.getMinY();
         }
 
-        Validate.validState(currPane != null, "Pane not found for node %s", node);
+        //Validate.validState(currPane != null, "Pane not found for node %s", node);
 
         return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
     }

@@ -11,8 +11,11 @@ import javafx.beans.binding.BooleanExpression;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumn.CellDataFeatures;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
 import javafx.util.Callback;
 import lombok.Getter;
 import lombok.Setter;
@@ -123,27 +126,7 @@ public class BindingTableView implements BindForm {
                         column.setCellFactory(new Callback<TableColumn, TableCell>() {
                             @Override
                             public TableCell call(TableColumn tc) {
-                                return new TableCell() {
-                                    @Override
-                                    protected void updateItem(Object item, boolean empty) {
-                                        super.updateItem(item, empty);
-                                        final TableRow row = super.getTableRow();
-                                        Node graphic = null;
-                                        log.debug("item= {}", item);
-                                        
-                                        if (row != null && row.getItem() != null) {
-                                            BindingTableRow bindingTableRow = (BindingTableRow)row;
-                                            graphic = (Node)bindingTableRow.getTarget(column.getId());
-                                            log.debug("graphic= {}", graphic);
-                                            String styleClass = bindingTableRow.getStyleClass(column.getId());
-                                            if (styleClass != null) {
-                                                getStyleClass().add(styleClass);
-                                            }
-                                        }
-
-                                        setGraphic(graphic);
-                                    }
-                                };
+                                return new BindingTableCell();
                             }
                         });
                     }

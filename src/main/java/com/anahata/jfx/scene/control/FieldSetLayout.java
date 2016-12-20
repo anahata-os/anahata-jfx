@@ -196,7 +196,7 @@ public class FieldSetLayout extends StackPane {
 
         border = new StackPane();
         border.getStyleClass().add("content-area");
-
+        
         titleBox.getStyleClass().add("title-area");
 
         getChildren().addAll(leftCorner, rightCorner, border, titleBox);      
