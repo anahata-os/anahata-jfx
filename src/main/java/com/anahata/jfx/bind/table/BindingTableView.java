@@ -282,13 +282,18 @@ public class BindingTableView implements BindForm {
     }
 
     @Override
-    public void validate(boolean publishError, Object... excludeNodes) {        
+    public void validate(boolean publishError, Object... excludeNodes) {
         Set<Object> excluded = BindUtils.getAllControllers(excludeNodes);
-
-        for (BindingTableRow tableRow : new ArrayList<>(tableRows)) {
-            if (!excluded.contains(tableRow)) {
-                tableRow.validate(publishError, excludeNodes);
+        //looping through items and enforcing the tablerow to be created
+        for (Object o : tableView.getItems()) {
+            BindingTableRow tr = getRow(o);
+            if (tr == null) {
+                log.error("Could not find table row for table item " + o);
+            } else if (!excluded.contains(tr)) {
+                tr.validate(publishError, excludeNodes);
             }
+
+            //System.out.println("Table Row after sroll is " + tr);
         }
     }
 
@@ -511,6 +516,5 @@ public class BindingTableView implements BindForm {
     public String toString() {
         return "BindingTableView{" + "parentBinding=" + tableRowClass.getSimpleName() + '}';
     }
-    
-    
+
 }
