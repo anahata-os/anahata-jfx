@@ -43,6 +43,8 @@ public class ValidationBubble {
 
     private View view = null;
 
+    private Node node = null;
+
     public ValidationBubble() {
         message = LabelBuilder.create()
                 .styleClass("validationBubbleMessage")
@@ -88,40 +90,45 @@ public class ValidationBubble {
         if (!inParent) {
             inParent = true;
             this.view = view;
+            this.node = node;
             log.debug("show: Adding group {} node {} to pane {}", System.identityHashCode(group),
-                      System.identityHashCode(node), view.getPane());
+                    System.identityHashCode(node), view.getPane());
             message.setText(text);
             group.relocate(0, 0);
             view.getPane().getChildren().add(group);
             group.setMouseTransparent(true);
             group.toFront();
-            // We need to take a snapshot here to force the bubble to render, otherwise groupBounds.getWidth() returns
-            // 0 the first time it is shown, and is only correct the second time.
-            try {
-                group.snapshot(null, null);
-            } catch (Exception e) {
-                log.warn("Exceptio taking component snapshot");
-            }
-
-            Bounds bounds = getNodeBoundsInPane(node, view.getPane());
-            double x = bounds.getMaxX() - X_OFFSET;
-            double y = bounds.getMinY() - Y_OFFSET;
-            Bounds viewBounds = view.getPane().getBoundsInLocal();
-            Bounds groupBounds = group.getBoundsInLocal();
-
-            // if it is to the right move to left
-            if (x + groupBounds.getWidth() > viewBounds.getWidth()) {
-                x = bounds.getMinX() - groupBounds.getWidth();
-                if (x < 0) {
-                    x = viewBounds.getWidth() - groupBounds.getWidth();
-                }
-            }
-
-            log.debug("show: x={} y={} view width={} height={} group x={} y={} width={} height={}",
-                      x, y, viewBounds.getWidth(), viewBounds.getHeight(),
-                      groupBounds.getMinX(), groupBounds.getMinY(), groupBounds.getWidth(), groupBounds.getHeight());
-            group.relocate(x, y);
+            updateCoords();
         }
+    }
+
+    private void updateCoords() {
+        // We need to take a snapshot here to force the bubble to render, otherwise groupBounds.getWidth() returns
+        // 0 the first time it is shown, and is only correct the second time.
+        try {
+            group.snapshot(null, null);
+        } catch (Exception e) {
+            log.warn("Exceptio taking component snapshot");
+        }
+
+        Bounds bounds = getNodeBoundsInPane(node, view.getPane());
+        double x = bounds.getMaxX() - X_OFFSET;
+        double y = bounds.getMinY() - Y_OFFSET;
+        Bounds viewBounds = view.getPane().getBoundsInLocal();
+        Bounds groupBounds = group.getBoundsInLocal();
+
+        // if it is to the right move to left
+        if (x + groupBounds.getWidth() > viewBounds.getWidth()) {
+            x = bounds.getMinX() - groupBounds.getWidth();
+            if (x < 0) {
+                x = viewBounds.getWidth() - groupBounds.getWidth();
+            }
+        }
+
+        log.debug("show: x={} y={} view width={} height={} group x={} y={} width={} height={}",
+                x, y, viewBounds.getWidth(), viewBounds.getHeight(),
+                groupBounds.getMinX(), groupBounds.getMinY(), groupBounds.getWidth(), groupBounds.getHeight());
+        group.relocate(x, y);
     }
 
     public void hide() {
@@ -132,17 +139,38 @@ public class ValidationBubble {
         }
     }
 
+//    private ChangeListener<Object> updateCoordsListener = new ChangeListener<Object>(){
+//        @Override
+//        public void changed(
+//                ObservableValue<? extends Object> observable, Object oldValue, Object newValue) {
+//            System.out.println("Bounds in parent changed for node " + node);
+//            if (inParent) {
+//                //updateCoords();
+//                //Platform.runLater(() -> updateCoords());
+//            } else {
+//                System.out.println("Not displaying so not showing");
+//            }
+//            
+//        }
+//    };
     private Bounds getNodeBoundsInPane(Node node, Pane pane) {
+
         Pane currPane = (node instanceof Pane ? (Pane)node : null);
         Bounds nodeBounds = node.getBoundsInParent();
+        //addListener(node);
         double x = nodeBounds.getMinX();
         double y = nodeBounds.getMinY();
 
+        //System.out.println("Processing node " + node);
         while (node.getParent() != null) {
+
             node = node.getParent();
+            //addListener(node);
+            //System.out.println("Parent is " + node);
 
             if (node instanceof Pane) {
                 currPane = (Pane)node;
+                //System.out.println("currPane " + currPane);
             }
 
             if (currPane != null && currPane.equals(pane)) {
@@ -154,6 +182,9 @@ public class ValidationBubble {
             y += bounds.getMinY();
         }
 
+        if (currPane == null) {
+            log.error("Ancestor Pane note found for node {}. View pane = {} ", node, pane);
+        }
         //Validate.validState(currPane != null, "Pane not found for node %s", node);
 
         return new BoundingBox(x, y, nodeBounds.getWidth(), nodeBounds.getHeight());
