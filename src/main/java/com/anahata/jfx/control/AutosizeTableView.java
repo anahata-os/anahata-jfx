@@ -1,8 +1,10 @@
 package com.anahata.jfx.control;
 
 
+import com.anahata.jfx.bind.nodemodel.NodeModel;
 import com.sun.javafx.scene.control.skin.TableViewSkin;
 import com.sun.javafx.scene.control.skin.VirtualFlow;
+import javafx.beans.property.Property;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 
@@ -10,7 +12,7 @@ import javafx.scene.control.TableView;
  *
  * @author pablo
  */
-public class AutosizeTableView<S> extends TableView {
+public class AutosizeTableView<S> extends TableView implements NodeModel<AutosizeTableView, Property> {
     
     @Override
     protected AutosizeTableViewSkin createDefaultSkin() {
@@ -78,4 +80,8 @@ public class AutosizeTableView<S> extends TableView {
         };
     }
 
+    @Override
+    public Property getNodeModelValueProperty(AutosizeTableView node) {
+        return node.itemsProperty();
+    }
 }
