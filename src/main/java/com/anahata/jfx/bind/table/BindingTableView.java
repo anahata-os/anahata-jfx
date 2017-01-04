@@ -288,7 +288,7 @@ public class BindingTableView implements BindForm {
         for (Object o : tableView.getItems()) {
             BindingTableRow tr = getRow(o);
             if (tr == null) {
-                log.error("Could not find table row for table item " + o);
+                log.warn("Could not find table row for table item " + o);
             } else if (!excluded.contains(tr)) {
                 tr.validate(publishError, excludeNodes);
             }
