@@ -70,13 +70,12 @@ public class TargetBean {
                 validations = validator.validate(bean.getValue(), groups);
             }
             
-            unpublishedValidations = new HashSet();
-            unpublishedValidations.addAll(validations);
-
+            unpublishedValidations = new HashSet(validations);
             requiresValidation = false;
+            log.trace("validation = {} ms. contsraints {}", System.currentTimeMillis() - ts, validations);
         }
 
-        log.trace("validation = {} ms", System.currentTimeMillis() - ts);
+        
         return validations;
     }
 }
