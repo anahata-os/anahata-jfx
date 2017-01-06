@@ -15,6 +15,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
 import javax.enterprise.context.Dependent;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Markup validated fields with errors dynamically.
@@ -22,6 +23,7 @@ import javax.enterprise.context.Dependent;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Dependent
+@Slf4j
 public class DynamicValidationMarker {
     private static final String STYLE_NONE = "-fx-border-color: null; -fx-border-radius: null;";
 
@@ -71,22 +73,21 @@ public class DynamicValidationMarker {
             if (currentParent instanceof ScrollPane) {
                 ScrollPane sp = ((ScrollPane)currentParent);
                 boolean visible = ScrollPaneUtils.isVisible(sp, node);
-                System.out.println("Node " + node + " visible in ancestor scrollPane " + sp + ": " + visible);
+                log.debug("Node " + node + " visible in ancestor scrollPane " + sp + ": " + visible);
                 if (!visible) {
                     ScrollPaneUtils.scrollTo(sp, node, -20d);
                 }
-
             } else if (currentParent instanceof TabPane) {
                 TabPane tp = (TabPane)currentParent;
                 for (Tab t : tp.getTabs()) {
                     if (!t.isSelected()) {
                         Node tabContent = t.getContent();
                         if (tabContent == node || JfxUtils.isInAncestor(node, tabContent)) {
-                            System.out.println("Node " + node + " not visible in tab " + t.getText());
+                            log.debug("Node " + node + " not visible in tab " + t.getText());
                             tp.getSelectionModel().select(t);
                             break;
                         } else {
-                            System.out.println("Node " + node + " not in tab " + t.getText());
+                            log.debug("Node " + node + " not in tab " + t.getText());
                         }
                     }
                 }
@@ -96,9 +97,9 @@ public class DynamicValidationMarker {
                 TableView tableView = btc.getTableView();
                 tableView.scrollToColumn(btc.getTableColumn());
                 tableView.scrollTo(btc.getBindingTableRow().getModel());
-                System.out.println("Node " + node + ": ancestor " + currentParent + ". scrolled to row for item " + btc.getBindingTableRow().getModel() + " and to column " + btc.getTableColumn().getText());
+                log.debug("Node " + node + ": ancestor " + currentParent + ". scrolled to row for item " + btc.getBindingTableRow().getModel() + " and to column " + btc.getTableColumn().getText());
             } else {
-                System.out.println("Node " + node + ": ancestor " + currentParent + " is not scroll pane");
+                log.debug("Node " + node + ": ancestor " + currentParent + " is not scroll pane");
             }
             currentParent = currentParent.getParent();
             //currentNode = currentParent;
