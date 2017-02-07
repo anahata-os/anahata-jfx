@@ -164,7 +164,6 @@ public class MapView extends BorderPane {
         for (Iterator<MapLayer> iterator = map.getLayers().iterator(); iterator.hasNext();) {
             MapLayer next = iterator.next();
             if (next instanceof RectangleLayer && id.equals(((RectangleLayer)next).getId())) {
-                System.out.println("Painting overlay :: " + number);
                 ((RectangleLayer)next).setOverlayColor(color);
                 break;
             }

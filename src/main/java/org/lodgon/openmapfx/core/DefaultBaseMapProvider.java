@@ -33,7 +33,6 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import org.lodgon.openmapfx.providers.FileProvider;
-import org.lodgon.openmapfx.providers.MapQuestTileProvider;
 import org.lodgon.openmapfx.providers.OSMTileProvider;
 import org.lodgon.openmapfx.providers.StamenTileProvider;
 
@@ -50,7 +49,7 @@ public class DefaultBaseMapProvider implements BaseMapProvider {
     private static final List<TileProvider> tileProviders = new LinkedList<>();
     static {
         tileProviders.add(new OSMTileProvider());
-        tileProviders.add(new MapQuestTileProvider());
+        //tileProviders.add(new MapQuestTileProvider()); // TODO: Temporarily disabling as generating heaps of logs.
 	tileProviders.add(new StamenTileProvider());
         if (System.getProperty("fileProvider")!= null) {
             FileProvider fp = new FileProvider("OSM local", System.getProperty("fileProvider"));
