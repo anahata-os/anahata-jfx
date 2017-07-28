@@ -56,7 +56,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4j.version>1.7.5</slf4j.version>
         <anahata-util.version>1.7.0-SNAPSHOT</anahata-util.version>
-        <anahata-test.version>1.5.3-SNAPSHOT</anahata-test.version>
+        <anahata-test.version>1.7.0-SNAPSHOT</anahata-test.version>
         <anahata-docs-dir>anahatadocs</anahata-docs-dir>
         <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
         <scmPublish.checkoutDirectory>${project.build.directory}/scmpublish</scmPublish.checkoutDirectory> 
@@ -136,6 +136,17 @@
             <version>8.40.12</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.languagetool</groupId>
+            <artifactId>language-en</artifactId>
+            <version>3.2</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.fxmisc.richtext</groupId>
+            <artifactId>richtextfx</artifactId>
+            <version>0.6.10</version>
+        </dependency>
     </dependencies>
     
 </project>
