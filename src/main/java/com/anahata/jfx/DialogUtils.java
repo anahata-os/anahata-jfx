@@ -6,6 +6,9 @@ package com.anahata.jfx;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Optional;
+import java.util.function.Consumer;
+import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
@@ -137,4 +140,31 @@ public class DialogUtils {
         return result.isPresent() ? result.get() : null;
     }
 
+    public static Alert createAlertWithCheckBox(AlertType type, String title, String headerText,
+            String message, String checkBoxText, boolean checkBoxSelected, Consumer<Boolean> checkBoxAction,
+            ButtonType... buttonTypes) {
+        Alert alert = new Alert(type);
+        alert.getDialogPane().applyCss();
+        Node graphic = alert.getDialogPane().getGraphic();
+        // Create a new dialog pane that has a checkbox instead of the hide/show details button
+        // Use the supplied callback for the action of the checkbox
+        alert.setDialogPane(new DialogPane() {
+            @Override
+            protected Node createDetailsButton() {
+                CheckBox checkBox = new CheckBox();
+                checkBox.setSelected(checkBoxSelected);
+                checkBox.setText(checkBoxText);
+                checkBox.setOnAction(e -> checkBoxAction.accept(checkBox.isSelected()));
+                return checkBox;
+            }
+        });
+        alert.getDialogPane().getButtonTypes().addAll(buttonTypes);
+        alert.getDialogPane().setContentText(message);
+        alert.getDialogPane().setExpandableContent(new Group());
+        alert.getDialogPane().setExpanded(true);
+        alert.getDialogPane().setGraphic(graphic);
+        alert.setTitle(title);
+        alert.setHeaderText(headerText);
+        return alert;
+    }
 }
