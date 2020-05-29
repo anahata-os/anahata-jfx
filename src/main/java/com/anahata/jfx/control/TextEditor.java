@@ -50,7 +50,8 @@ public class TextEditor extends VBox {
         textArea.getStyleClass().add("text-editor-text-area");
         getStyleClass().add("text-editor");
 
-        textArea.textProperty().addListener(o -> {
+        textArea.textProperty().addListener((ov, o, n) -> {
+            System.out.println("Text property changed " + textArea.getText());
             check();
             styleTextArea();
             renderBottom();
@@ -89,7 +90,9 @@ public class TextEditor extends VBox {
 
     private void check() {
         try {
+            //System.out.println("Checking " + textArea.getText());
             rules = languageTool.check(textArea.getText());
+            //System.out.println("Checked " + textArea.getText() + " got " + rules);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -97,9 +100,10 @@ public class TextEditor extends VBox {
 
     private void styleTextArea() {
         textArea.clearStyle(0, textArea.getText().length());
-        rules.forEach((rm) -> {
+        rules.forEach(rm -> {
             //log.info("------------------- \nRule Id : {}\nRule Category : {}\nRule Description : {}",
             //        rm.getRule().getId(), rm.getRule().getCategory(), rm.getRule().getDescription());
+            
             boolean typo = rm.getRule().getId().startsWith("MORFOLOGIK_RULE");
             String style = typo ? "spell-typo" : "spell-other";
             textArea.setStyle(rm.getFromPos(), rm.getToPos(), Collections.singletonList(style));
