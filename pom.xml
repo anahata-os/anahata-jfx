@@ -139,7 +139,7 @@
         <dependency>
             <groupId>org.languagetool</groupId>
             <artifactId>language-en</artifactId>
-            <version>3.2</version>
+            <version>4.9</version>
         </dependency>
         
         <dependency>
