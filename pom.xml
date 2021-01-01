@@ -3,13 +3,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.anahata</groupId>
-        <artifactId>anahata-pom</artifactId>
-        <version>1.7.0-SNAPSHOT</version>
+        <groupId>uno.anahata</groupId>
+        <artifactId>anahata-os-pom</artifactId>
+        <version>8.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
-    <version>1.7.9-SNAPSHOT</version>
+    <version>8.0.0-SNAPSHOT</version>
 
     <description>Anahata JavaFX library.</description>
 
@@ -54,8 +54,7 @@
     
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <slf4j.version>1.7.5</slf4j.version>
-        <anahata-util.version>1.7.9-SNAPSHOT</anahata-util.version>
+        <anahata-util.version>8.0.0-SNAPSHOT</anahata-util.version>
         <anahata-test.version>1.7.0-SNAPSHOT</anahata-test.version>
         <anahata-docs-dir>anahatadocs</anahata-docs-dir>
         <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
@@ -99,6 +98,12 @@
 
     <dependencies>
         
+        <!-- Incoherent deps -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>            
+        </dependency>
+        
         <!-- Unit tests -->
         
         <dependency>
@@ -112,7 +117,7 @@
         <!-- Anahata libs -->
 
         <dependency>
-            <groupId>com.anahata</groupId>
+            <groupId>uno.anahata</groupId>
             <artifactId>anahata-util</artifactId>
             <version>${anahata-util.version}</version>            
         </dependency>
@@ -121,25 +126,32 @@
         <dependency>
             <groupId>org.jfxtras</groupId>
             <artifactId>jfxtras-all</artifactId>
-            <version>8.0-r4</version>
+            <version>8.0-r6</version>
         </dependency>
         
         <dependency>
             <groupId>org.jfxtras</groupId>
             <artifactId>jfxtras-labs</artifactId>
-            <version>8.0-r4</version>
+            <version>8.0-r6</version>
         </dependency>
         
         <dependency>
             <groupId>org.controlsfx</groupId>
             <artifactId>controlsfx</artifactId>
-            <version>8.40.12</version>
+            <version>8.40.18</version>
         </dependency>
 
+        <!-- Text area with spell - check .. -->
         <dependency>
             <groupId>org.languagetool</groupId>
             <artifactId>language-en</artifactId>
-            <version>4.9</version>
+            <version>5.2</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.languagetool</groupId>
+            <artifactId>language-es</artifactId>
+            <version>5.2</version>
         </dependency>
         
         <dependency>

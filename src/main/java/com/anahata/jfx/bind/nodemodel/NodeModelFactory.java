@@ -10,9 +10,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 import jfxtras.labs.scene.control.BigDecimalField;
 import jfxtras.labs.scene.control.BigDecimalLabel;
-import jfxtras.labs.scene.control.gauge.linear.SimpleMetroArcGauge;
 import jfxtras.scene.control.CalendarTimeTextField;
 import jfxtras.scene.control.LocalDateTimeTextField;
+import jfxtras.scene.control.gauge.linear.SimpleMetroArcGauge;
 import org.apache.commons.lang3.Validate;
 
 /**

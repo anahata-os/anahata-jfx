@@ -4,7 +4,7 @@
 package com.anahata.jfx.bind.nodemodel;
 
 import javafx.beans.property.DoubleProperty;
-import jfxtras.labs.scene.control.gauge.linear.SimpleMetroArcGauge;
+import jfxtras.scene.control.gauge.linear.SimpleMetroArcGauge;
 /**
  *
  * @author pablo

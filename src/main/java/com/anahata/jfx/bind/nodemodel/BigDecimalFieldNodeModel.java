@@ -1,4 +1,4 @@
-package com.anahata.jfx.bind.nodemodel;
+ package com.anahata.jfx.bind.nodemodel;
 
 import java.math.BigDecimal;
 import javafx.beans.property.ObjectProperty;
