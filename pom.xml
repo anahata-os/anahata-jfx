@@ -5,11 +5,11 @@
     <parent>
         <groupId>uno.anahata</groupId>
         <artifactId>anahata-os-pom</artifactId>
-        <version>8.0.0-SNAPSHOT</version>
+        <version>8.8.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-jfx</artifactId>
-    <version>8.0.0-SNAPSHOT</version>
+    <version>8.8.0-SNAPSHOT</version>
 
     <description>Anahata JavaFX library.</description>
 
@@ -54,7 +54,7 @@
     
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <anahata-util.version>8.0.0-SNAPSHOT</anahata-util.version>
+        <anahata-util.version>8.8.0-SNAPSHOT</anahata-util.version>
         <anahata-test.version>1.7.0-SNAPSHOT</anahata-test.version>
         <anahata-docs-dir>anahatadocs</anahata-docs-dir>
         <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
@@ -106,14 +106,7 @@
         
         <!-- Unit tests -->
         
-        <dependency>
-            <groupId>com.anahata</groupId>
-            <artifactId>anahata-test</artifactId>
-            <version>${anahata-test.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-
+        
         <!-- Anahata libs -->
 
         <dependency>
