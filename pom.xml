@@ -138,19 +138,21 @@
         <dependency>
             <groupId>org.languagetool</groupId>
             <artifactId>language-en</artifactId>
-            <version>5.2</version>
+            <version>6.4</version>
+            <optional>true</optional>
         </dependency>
         
         <dependency>
             <groupId>org.languagetool</groupId>
             <artifactId>language-es</artifactId>
-            <version>5.2</version>
+            <version>6.4</version>
+            <optional>true</optional>
         </dependency>
         
         <dependency>
             <groupId>org.fxmisc.richtext</groupId>
             <artifactId>richtextfx</artifactId>
-            <version>0.10.5</version>
+            <version>0.10.9</version>
         </dependency>
         
         <dependency>
